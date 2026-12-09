@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .studio { display: grid; grid-template-columns: 7rem 1fr 7rem; gap: 1rem; height: calc(100vh - 7.5rem); }
+  .tools { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; overflow-y: auto; }
+  .sw { width: 4.6rem; height: 4.6rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: 0 0 0 0.2rem var(--line); flex: none; }
+  .sw.on { box-shadow: 0 0 0 0.35rem var(--ink); }
+  .tool { width: 5.4rem; height: 4.6rem; border-radius: 1rem; border: 0.2rem solid var(--line); background: #fff; font-size: 2.2rem; flex: none; }
+  .tool.on { background: #fff4cc; border-color: var(--yellow); }
+  .canvas-box { position: relative; border-radius: var(--radius); border: 0.25rem solid var(--line); overflow: hidden; touch-action: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .say-box { position: absolute; left: 1rem; top: 1rem; background: rgba(255, 255, 255, 0.9); border-radius: 1rem; padding: 0.4rem 1rem; font-size: 1.4rem; font-weight: 700; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="studio stage" style="max-width:none;padding-top:0.8rem">
+  <div class="tools" id="colours"></div>
+  <div class="canvas-box" id="box"><canvas id="bg"></canvas><canvas id="cv"></canvas>
+    <div class="say-box">1. Draw fruits ✏️ &nbsp; 2. Tear paper bits 📄 and stick them inside &nbsp; 3. Add stickers!</div></div>
+  <div class="tools" id="stamps"></div>
+</div>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Make a Table Mat', subtitle: 'Madhu’s Wish · Let us do', back: '../../index.html#c3-ch9' });
+
+const COLORS = ['#2b2140', '#e63946', '#ff8a3d', '#ffc93c', '#2bb673', '#2f7de1', '#8a5cf6', '#ff6fa8', '#8b5a2b'];
+const STAMPS = ['🍎', '🥭', '🍐', '🍌', '🍇', '🍉', '🥕', '🍅', '🍆', '🌽', '🥦', '🌶️'];
+let color = COLORS[1], mode = 'paper', stamp = '🍎', size = 12;
+
+G.$('#colours').innerHTML = COLORS.map((c) => `<button class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('') +
+  '<button class="tool on" data-m="paper">📄</button><button class="tool" data-m="pen">✏️</button><button class="tool" data-m="fat">🖌️</button><button class="tool" data-m="eraser">🧽</button><button class="tool" data-m="clear">🗑️</button>';
+G.$('#stamps').innerHTML = STAMPS.map((s) => `<button class="tool" data-m="stamp" data-s="${s}">${s}</button>`).join('') + '<button class="tool" id="done">⭐</button>';
+
+const box = G.$('#box'), bg = G.$('#bg'), cv = G.$('#cv'), bctx = bg.getContext('2d'), ctx = cv.getContext('2d');
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+/* Background: grass, sky and the three playing children from the book's picture. Drawing goes on the top canvas, so the eraser never removes them. */
+function scene() {
+  const w = (bg.width = cv.width = box.clientWidth * dpr), h = (bg.height = cv.height = box.clientHeight * dpr);
+  bctx.fillStyle = '#f6efe2'; bctx.fillRect(0, 0, w, h);
+  // The A4 sheet (landscape) with a dotted border, like a real table mat.
+  const mw = Math.min(w * 0.9, h * 0.9 * 1.414), mh = mw / 1.414, mx = (w - mw) / 2, my = (h - mh) / 2 + h * 0.03;
+  bctx.fillStyle = '#fff'; bctx.shadowColor = 'rgba(0,0,0,.15)'; bctx.shadowBlur = 20 * dpr; bctx.fillRect(mx, my, mw, mh); bctx.shadowBlur = 0;
+  bctx.setLineDash([12 * dpr, 10 * dpr]); bctx.strokeStyle = '#d9cbb3'; bctx.lineWidth = 4 * dpr; bctx.strokeRect(mx + 18 * dpr, my + 18 * dpr, mw - 36 * dpr, mh - 36 * dpr); bctx.setLineDash([]);
+  // Light outlines of an apple, a mango and a pear for the children to fill.
+  bctx.strokeStyle = '#b9b2c9'; bctx.lineWidth = 5 * dpr; bctx.lineJoin = 'round';
+  const r = mh * 0.2, cy = my + mh * 0.52;
+  const apple = (x) => { bctx.beginPath(); bctx.moveTo(x, cy - r * 0.7); bctx.bezierCurveTo(x - r * 1.3, cy - r * 1.3, x - r * 1.4, cy + r * 0.9, x, cy + r); bctx.bezierCurveTo(x + r * 1.4, cy + r * 0.9, x + r * 1.3, cy - r * 1.3, x, cy - r * 0.7); bctx.moveTo(x, cy - r * 0.7); bctx.lineTo(x + r * 0.15, cy - r * 1.2); bctx.stroke(); };
+  const mango = (x) => { bctx.beginPath(); bctx.ellipse(x, cy, r * 0.75, r * 1.05, -0.5, 0, Math.PI * 2); bctx.stroke(); };
+  const pear = (x) => { bctx.beginPath(); bctx.moveTo(x, cy - r * 0.85); bctx.bezierCurveTo(x - r * 0.45, cy - r * 0.85, x - r * 0.3, cy - r * 0.1, x - r * 0.75, cy + r * 0.45); bctx.bezierCurveTo(x - r * 1, cy + r * 1.05, x + r * 1, cy + r * 1.05, x + r * 0.75, cy + r * 0.45); bctx.bezierCurveTo(x + r * 0.3, cy - r * 0.1, x + r * 0.45, cy - r * 0.85, x, cy - r * 0.85); bctx.moveTo(x, cy - r * 0.85); bctx.lineTo(x + r * 0.12, cy - r * 1.15); bctx.stroke(); };
+  apple(mx + mw * 0.22); mango(mx + mw * 0.5); pear(mx + mw * 0.78);
+  bctx.fillStyle = '#9a8fb0'; bctx.font = `700 ${mh * 0.06}px sans-serif`; bctx.textAlign = 'center';
+  ['apple', 'mango', 'pear'].forEach((t, i) => bctx.fillText(t, mx + mw * (0.22 + i * 0.28), my + mh * 0.92));
+}
+scene();
+window.addEventListener('resize', () => { const keep = ctx.getImageData(0, 0, cv.width, cv.height); scene(); ctx.putImageData(keep, 0, 0); });
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.tools button');
+  if (!b) return;
+  if (b.id === 'done') { G.star(3); G.sfx('win'); G.confetti(); G.say('What a lovely table mat! Tell the class which fruits you made.'); return; }
+  if (b.dataset.c) { color = b.dataset.c; G.$$('.sw').forEach((x) => x.classList.toggle('on', x === b)); if (mode === 'eraser' || mode === 'stamp') pick('paper'); return; }
+  if (b.dataset.m === 'clear') { if (confirm('Clear your drawing?')) ctx.clearRect(0, 0, cv.width, cv.height); return; }
+  pick(b.dataset.m, b);
+});
+function pick(m, b = G.$(`.tool[data-m="${m}"]`)) {
+  mode = m;
+  if (b.dataset.s) stamp = b.dataset.s;
+  size = m === 'fat' ? 30 : m === 'eraser' ? 46 : m === 'paper' ? 22 : 12;
+  G.$$('.tool').forEach((x) => x.classList.toggle('on', x === b));
+}
+
+let last = null;
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+/* A torn-paper bit: a small uneven shape in the chosen colour with a white paper edge. */
+function bit([x, y]) {
+  ctx.globalCompositeOperation = 'source-over';
+  const s = (16 + Math.random() * 14) * dpr, n = 6 + Math.floor(Math.random() * 3), rot = Math.random() * 6;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) { const a = rot + (i / n) * Math.PI * 2, d = s * (0.6 + Math.random() * 0.5); ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); }
+  ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+}
+let travelled = 0;
+function line(a, b) {
+  if (mode === 'paper') { travelled += Math.hypot(b[0] - a[0], b[1] - a[1]); if (travelled > 16 * dpr || a === b) { travelled = 0; bit(b); } return; }
+  ctx.globalCompositeOperation = mode === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = color; ctx.lineWidth = size * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+}
+cv.addEventListener('pointerdown', (e) => {
+  const p = pos(e);
+  if (mode === 'stamp') {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.font = `${80 * dpr}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(stamp, ...p); G.sfx('pop'); return;
+  }
+  cv.setPointerCapture(e.pointerId); last = p; line(p, p);
+});
+cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pos(e); line(last, p); last = p; });
+cv.addEventListener('pointerup', () => (last = null));
+cv.addEventListener('pointercancel', () => (last = null));
+</script>
+</body>
+</html>

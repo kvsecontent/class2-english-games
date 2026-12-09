@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.8rem; }
+  .pyr { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; margin: 0.6rem 0; min-height: 15rem; }
+  .pyr div { font-family: var(--read); font-size: 3.4rem; font-weight: 700; animation: pop 0.35s; }
+  .pyr b { color: var(--red); }
+  .letters { display: flex; gap: 1rem; justify-content: center; }
+  .letters button, .abc button { font-family: var(--read); font-size: 3rem; font-weight: 700; min-width: 7rem; min-height: 6rem; border-radius: 1.2rem; border: 0.25rem solid var(--line); background: #fff; color: var(--ink); }
+  .letters button.no { border-color: var(--red); animation: shake 0.4s; }
+  .letters button.yes { border-color: var(--green); background: #d9f7e8; }
+  .abc { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; max-width: 100rem; }
+  .abc button { font-size: 2.6rem; min-width: 6rem; min-height: 5rem; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; max-width: 100rem; }
+  .pick .col { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 0.7rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .pick h3 { margin: 0; font-size: 1.5rem; }
+  .pick .choice { font-family: var(--read); font-size: 2rem; }
+  .pick .choice.on { background: #fff4cc; border-color: var(--yellow); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mBook">🥕 Chandu Cut Carrots</button>
+    <button class="big-btn orange" id="mMake">✨ Make your own</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Fun with Words', subtitle: 'Madhu’s Wish · Same first letter', back: '../../index.html#c3-ch9' });
+
+const area = G.$('#area');
+const bold = (w) => `<b>${w[0]}</b>${w.slice(1)}`;
+
+/* The book's two examples. */
+const BOOK = [{ w: ['Chandu', 'Cut', 'Carrots'], l: 'C', opts: ['C', 'K', 'S'] }, { w: ['Anu', 'Ate', 'Apples'], l: 'A', opts: ['E', 'A', 'U'] }];
+function book(k = 0) {
+  const it = BOOK[k];
+  area.innerHTML = `<p class="hint">Tap ➕ to grow the sentence. Then find the first letter of each word.</p>
+    <div class="card center" style="width:100%;max-width:80rem"><div class="pyr" id="pyr"></div>
+    <div class="row"><button class="big-btn green" id="grow">➕ Grow</button></div>
+    <p class="prompt" id="ask" style="display:none">The first letter of each word is …</p><div class="letters" id="letters"></div></div>`;
+  let n = 0;
+  G.$('#grow').onclick = () => {
+    if (n >= 3) return;
+    n++;
+    const line = it.w.slice(3 - n);
+    G.$('#pyr').insertAdjacentHTML('beforeend', `<div>${line.map(bold).join(' ')}</div>`);
+    G.say(line.join(' ')); G.sfx('pop');
+    if (n === 3) {
+      G.$('#grow').style.display = 'none';
+      G.$('#ask').style.display = '';
+      G.$('#letters').innerHTML = it.opts.map((l) => `<button>${l}</button>`).join('');
+      G.$$('#letters button').forEach((b) => (b.onclick = () => {
+        if (b.textContent === it.l) {
+          b.classList.add('yes'); G.sfx('good'); G.star(2);
+          G.say(`The first letter of each word is ${it.l}.`, { onend: () => setTimeout(() => (k + 1 < BOOK.length ? book(k + 1) : make()), 800) });
+        } else { b.classList.add('no'); G.sfx('bad'); setTimeout(() => b.classList.remove('no'), 450); }
+      }));
+    }
+  };
+}
+
+/* Make your own: a name, an action word and a thing that all start with the same letter. */
+const WORDS = {
+  A: [['Anu', 'Amit', 'Asha'], ['ate', 'asked for', 'arranged'], ['apples', 'almonds', 'ants']],
+  B: [['Badal', 'Bina', 'Bunty'], ['bought', 'baked', 'bounced'], ['bananas', 'balls', 'buns']],
+  C: [['Chandu', 'Chitra', 'Charu'], ['cut', 'cooked', 'carried'], ['carrots', 'cakes', 'cabbages']],
+  D: [['Dolma', 'Deepak', 'Divya'], ['drew', 'dropped', 'drank'], ['ducks', 'dolls', 'dahi']],
+  G: [['Gita', 'Gopal', 'Gauri'], ['grew', 'grabbed', 'gave'], ['grapes', 'guavas', 'gifts']],
+  M: [['Madhu', 'Meena', 'Mohan'], ['made', 'munched', 'mixed'], ['mangoes', 'melons', 'muffins']],
+  P: [['Pramod', 'Prerna', 'Pinky'], ['picked', 'painted', 'packed'], ['peaches', 'pears', 'pots']],
+  R: [['Rajesh', 'Rani', 'Ravi'], ['rolled', 'read', 'rang'], ['rotis', 'rings', 'radishes']],
+  S: [['Sam', 'Sita', 'Sonu'], ['sold', 'shared', 'saw'], ['samosas', 'sweets', 'shells']],
+  T: [['Tina', 'Tarun', 'Tara'], ['took', 'tasted', 'threw'], ['tomatoes', 'toys', 'tops']],
+};
+function make() {
+  area.innerHTML = `<p class="hint">Choose a letter – maybe the first letter of your name!</p>
+    <div class="abc">${Object.keys(WORDS).map((l) => `<button>${l}</button>`).join('')}</div>`;
+  G.$$('.abc button').forEach((b) => (b.onclick = () => choose(b.textContent)));
+}
+function choose(L) {
+  const [names, acts, things] = WORDS[L];
+  const pick = { 0: null, 1: null, 2: null };
+  area.innerHTML = `<p class="hint">Pick one word from each box. Every word starts with <b style="color:var(--red);font-size:1.6em">${L}</b>!</p>
+    <div class="pick">${[['👤 Who?', names], ['🏃 Did what?', acts], ['🍎 What?', things]].map(([h, list], c) =>
+      `<div class="col"><h3>${h}</h3>${list.map((w) => `<button class="choice" data-c="${c}">${bold(w)}</button>`).join('')}</div>`).join('')}</div>
+    <div class="card center" style="width:100%;max-width:80rem;margin-top:1rem"><div class="pyr" id="pyr" style="min-height:0"></div></div>
+    <div class="row"><button class="big-btn ghost" id="back">🔤 Another letter</button></div>`;
+  G.$('#back').onclick = make;
+  G.$$('.pick .choice').forEach((b) => (b.onclick = () => {
+    const c = b.dataset.c;
+    G.$$(`.pick .choice[data-c="${c}"]`).forEach((x) => x.classList.toggle('on', x === b));
+    pick[c] = b.textContent; G.say(b.textContent); G.sfx('pop');
+    if (pick[0] && pick[1] && pick[2]) {
+      const w = [pick[0], pick[1], pick[2]];
+      G.$('#pyr').innerHTML = [w.slice(2), w.slice(1), w].map((l) => `<div>${l.map(bold).join(' ')}</div>`).join('');
+      G.star(); G.confetti(20);
+      G.say(`${w[2]}. ${w[1]} ${w[2]}. ${w.join(' ')}!`);
+    }
+  }));
+}
+
+G.$('#mBook').onclick = () => book(0);
+G.$('#mMake').onclick = make;
+book(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.8rem; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; width: 100%; max-width: 110rem; }
+  .flip { border: 0; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.2rem; min-height: 20rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; color: var(--ink); }
+  .flip .e { font-size: 5rem; line-height: 1; }
+  .flip .s { font-family: var(--read); font-size: 2rem; }
+  .flip .w { font-family: var(--read); font-size: 3rem; font-weight: 700; color: var(--purple); visibility: hidden; }
+  .flip.open .w { visibility: visible; animation: pop 0.35s; }
+  .q .e { font-size: 6rem; line-height: 1; }
+  .q .s { font-family: var(--read); font-size: 2.6rem; margin: 0.4rem 0; }
+  .q .s2 { font-family: var(--read); font-size: 2.6rem; margin-bottom: 1rem; }
+  .q .gap { color: var(--orange); border-bottom: 0.3rem dashed var(--orange); padding: 0 1.2rem; }
+  .choice { font-family: var(--read); font-size: 2.4rem; min-width: 11rem; }
+  @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mLearn">📖 kind · greedy · generous</button>
+    <button class="big-btn orange" id="mGame">🎯 Describe the person</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Describing Words', subtitle: 'Madhu’s Wish · Let us learn · B and C', back: '../../index.html#c3-ch9' });
+
+const area = G.$('#area');
+const LEARN = [
+  { e: '👦🏽🍱👴🏽', s: 'Madhu shared his food with the old man.', w: 'kind' },
+  { e: '👦🏽🍩🍇🥟', s: 'Madhu wanted to eat everything.', w: 'greedy' },
+  { e: '👴🏽🎁', s: 'The old man gave a special gift to Madhu.', w: 'generous' },
+];
+function learn() {
+  area.innerHTML = `<p class="hint">These words tell us what a person is like. Tap a card to find the word.</p>
+    <div class="cards">${LEARN.map((c, k) => `<button class="flip" data-k="${k}"><div class="e">${c.e}</div><div class="s">${c.s}</div><div class="w">He is ${c.w}.</div></button>`).join('')}</div>`;
+  let opened = 0;
+  G.$$('.flip').forEach((b) => (b.onclick = () => {
+    const c = LEARN[b.dataset.k];
+    G.say(`${c.s} He is ${c.w}.`);
+    if (b.classList.contains('open')) return;
+    b.classList.add('open'); G.sfx('pop'); G.star();
+    if (++opened === LEARN.length) setTimeout(() => { G.confetti(); G.say('Now play: describe the person!'); }, 3500);
+  }));
+}
+
+/* The four sentences from the book (box: brave, polite, selfish, lazy), then a few more. */
+const ITEMS = [
+  { e: '🧸🙅🏽‍♂️', s: 'Pramod doesn’t share his toys with anyone.', p: 'He', w: 'selfish' },
+  { e: '🦸🏽‍♀️👦🏽', s: 'The woman saved the boy from the robber.', p: 'She', w: 'brave' },
+  { e: '🛌😴', s: 'Advait is always lying in bed and doing nothing.', p: 'She', w: 'lazy' },
+  { e: '🌅🙏🏽', s: 'Prerna always wishes everyone in the morning.', p: 'She', w: 'polite' },
+  { e: '👦🏽🍱👴🏽', s: 'Madhu shared his food with the old man.', p: 'He', w: 'kind' },
+  { e: '🍩🍩🍩', s: 'Madhu wanted to eat everything.', p: 'He', w: 'greedy' },
+  { e: '👴🏽🎁', s: 'The old man gave a special gift to Madhu.', p: 'He', w: 'generous' },
+];
+const BOX = ['brave', 'polite', 'selfish', 'lazy', 'kind', 'greedy', 'generous'];
+function game() {
+  area.innerHTML = '<p class="hint">Choose a word to describe each person.</p><div class="card" id="game" style="width:100%;max-width:84rem"></div>';
+  G.quiz({
+    el: G.$('#game'),
+    items: ITEMS,
+    shuffleItems: false,
+    question: (it) => `<div class="e">${it.e}</div><div class="s">${it.s}</div><div class="s2">${it.p} is <span class="gap">?</span>.</div>`,
+    options: (it) => G.shuffle([it.w, ...G.shuffle(BOX.filter((x) => x !== it.w)).slice(0, 2)]).map((o) => ({ label: o, value: o })),
+    answer: (it) => it.w,
+    onShow: (it, el) => {
+      G.say(it.s);
+      G.$$('.choice', el).forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('right')) G.$('.gap', el).textContent = it.w; }));
+    },
+    explain: (it) => `${it.p} is <b>${it.w}</b>.`,
+    endMsg: 'You can describe people!',
+  });
+}
+
+G.$('#mLearn').onclick = learn;
+G.$('#mGame').onclick = game;
+learn();
+</script>
+</body>
+</html>

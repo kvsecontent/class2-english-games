@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .rows { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; max-width: 116rem; }
+  .line { display: grid; grid-template-columns: 1.1fr 7.5rem 1fr; gap: 0.8rem; align-items: center; }
+  .start { font-family: var(--read); font-size: 1.8rem; line-height: 1.25; background: #fff; border-radius: 1.2rem; box-shadow: var(--shadow); padding: 0.6rem 1rem; text-align: left; }
+  .bc { font-weight: 800; color: var(--purple); font-size: 1.7rem; text-align: center; }
+  .slot { font-family: var(--read); font-size: 1.9rem; border: 0.25rem dashed var(--orange); background: #fffaf0; border-radius: 1.2rem; min-height: 4.4rem; padding: 0.4rem 1rem; display: flex; align-items: center; color: var(--orange); }
+  .slot.filled { border-style: solid; border-color: var(--green); background: #d9f7e8; color: #117a4a; font-weight: 700; animation: pop 0.35s; }
+  .slot.nope { border-color: var(--red); animation: shake 0.4s; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1rem; }
+  .chip { border: 0; border-radius: 1rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 1.7rem; font-weight: 700; padding: 0.3rem 1rem; min-height: 3.6rem; box-shadow: 0 0.35rem 0 rgba(0, 0, 0, 0.2); }
+  .chip.used { visibility: hidden; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint"><b style="color:var(--purple)">because</b> tells us the <b>reason</b>. Drag each reason to finish the sentence (or tap the reason, then the gap).</p>
+  <div class="rows" id="rows"></div>
+  <div class="bank" id="bank"></div>
+  <div class="row" style="margin-top:0.8rem"><button class="big-btn ghost" id="reset">🔁 Start again</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Because …', subtitle: 'Madhu’s Wish · Let us write · Complete the sentences', back: '../../index.html#c3-ch9' });
+
+/* The book's four sentences, with one good reason each from the story. */
+const LINES = [
+  ['Madhu shared his food with the old man', 'he felt sorry for him'],
+  ['Madhu was happy', 'the tree would grant his wish'],
+  ['After eating fruits, Madhu asked for savouries', 'he got bored eating only fruits'],
+  ['Madhu asked for water', 'he had hiccups and was thirsty'],
+];
+
+function build() {
+  G.$('#rows').innerHTML = LINES.map(([a], k) => `<div class="line"><div class="start">${a}</div><div class="bc">because</div><div class="slot" data-k="${k}">?</div></div>`).join('');
+  G.$('#bank').innerHTML = G.shuffle(LINES.map(([, b], k) => ({ b, k }))).map((x) => `<button class="chip" data-k="${x.k}">${x.b}</button>`).join('');
+  let done = 0;
+  G.tapDrag(G.$$('.chip'), G.$$('.slot'), (chip, slot) => {
+    if (slot.classList.contains('filled')) return;
+    if (chip.dataset.k === slot.dataset.k) {
+      slot.textContent = chip.textContent + '.'; slot.classList.add('filled');
+      chip.classList.add('used'); chip.dataset.locked = 1;
+      G.sfx('good'); G.star();
+      G.say(`${LINES[chip.dataset.k][0]} because ${LINES[chip.dataset.k][1]}.`);
+      if (++done === LINES.length) setTimeout(() => G.end({ title: 'Great reasons!', msg: 'Now say your own reason with “because”.', onReplay: build }), 3000);
+    } else {
+      slot.classList.add('nope'); G.sfx('bad');
+      setTimeout(() => slot.classList.remove('nope'), 450);
+    }
+  });
+}
+G.$('#reset').onclick = build;
+build();
+</script>
+</body>
+</html>

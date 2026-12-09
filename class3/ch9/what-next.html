@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .part { font-family: var(--read); font-size: 2.4rem; background: #fff4cc; border-radius: 1.2rem; padding: 0.6rem 1.2rem; margin-bottom: 0.3rem; }
+  .q .ask { font-size: 1.8rem; font-weight: 800; color: var(--purple); margin: 0.3rem 0 0.7rem; }
+  .choice { font-family: var(--read); font-size: 1.8rem; max-width: 38rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">🎧 Listen to a part of the story. What happened after that? Tap the answer, then tell the class in your own words.</p>
+  <div class="card" id="game" style="width:100%;max-width:90rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'What Happened Next?', subtitle: 'Madhu’s Wish · Let us listen', back: '../../index.html#c3-ch9' });
+
+/* The first two parts are the ones in the book; the others follow the story in order. */
+const ITEMS = [
+  { p: 'Madhu said, “Oh tree, let me have different types of food. Nothing else.”', a: 'The tree said, “Think it over,” but Madhu still asked only for food.', w: ['The tree gave him a bicycle.', 'Madhu went home to sleep.'] },
+  { p: 'As he was eating, he suddenly got hiccups. He wanted water.', a: 'There was food everywhere but no water.', w: ['A river appeared next to him.', 'The old man brought him water.'] },
+  { p: 'One day, as Madhu was eating, an old man came.', a: 'Madhu shared his food with the old man.', w: ['Madhu ran away.', 'Madhu hid his lunch box.'] },
+  { p: 'First, Madhu asked for laddoos.', a: 'A basket full of laddoos appeared.', w: ['A jug of water appeared.', 'Nothing happened.'] },
+  { p: 'Madhu drank sharbat, kheer and badam milk.', a: 'The hiccups did not stop. They became louder.', w: ['His hiccups stopped at once.', 'He fell asleep.'] },
+  { p: 'Madhu prayed, “Please give me just water.”', a: 'A jug of water appeared and his hiccups stopped.', w: ['More laddoos appeared.', 'The tree fell down.'] },
+];
+
+G.quiz({
+  el: G.$('#game'),
+  items: ITEMS,
+  shuffleItems: false,
+  question: (it) => `<div class="part">📖 ${it.p}</div><div class="ask">What happened after that?</div>`,
+  options: (it) => G.shuffle([it.a, ...it.w]).map((o) => ({ label: o, value: o })),
+  answer: (it) => it.a,
+  onShow: (it) => G.say(it.p + ' What happened after that?', { rate: 0.85 }),
+  explain: (it) => it.a,
+  endMsg: 'You were a great listener!',
+});
+</script>
+</body>
+</html>

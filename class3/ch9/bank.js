@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 9 "Madhu's Wish" (o[0] is the right answer).
+   Used by story-quiz.html (first 8), tug-of-war.html and wish-race.html. */
+const BANK = [
+  { e: '😋', t: 'What did Madhu enjoy?', o: ['eating different kinds of food', 'playing football', 'reading books'] },
+  { e: '🧙🏽', t: 'Did the old man have magical powers? How do we know?', o: ['Yes – the tree granted Madhu’s wishes.', 'No – nothing magical happened.', 'Yes – he could fly.'] },
+  { e: '🌳', t: 'Why did the tree ask Madhu to “think it over”?', o: ['He asked only for food and nothing else.', 'He asked for too much water.', 'He was very rude to the tree.'] },
+  { e: '🌳', t: 'Where did Madhu eat his lunch every day?', o: ['under a banyan tree', 'in the kitchen', 'on a boat'] },
+  { e: '👴🏽', t: 'Why was the old man happy with Madhu?', o: ['Madhu shared his food with him.', 'Madhu sang a song for him.', 'Madhu gave him money.'] },
+  { e: '🧺', t: 'What did Madhu ask for first?', o: ['laddoos', 'water', 'samosas'] },
+  { e: '😖', t: 'What did Madhu suddenly get while eating?', o: ['hiccups', 'a fever', 'a toy'] },
+  { e: '💧', t: 'What stopped Madhu’s hiccups?', o: ['a jug of water', 'badam milk', 'sharbat'] },
+  { e: '🍎', t: 'Which of these is a fruit?', o: ['guava', 'kachori', 'kheer'] },
+  { e: '🥟', t: 'Which of these is a salty snack?', o: ['samosa', 'laddoo', 'banana'] },
+  { e: '🍮', t: 'Which of these is a sweet?', o: ['kheer', 'vada', 'melon'] },
+  { e: '🤝', t: 'Madhu shared his food with the old man. He is ____.', o: ['kind', 'lazy', 'selfish'] },
+  { e: '🎁', t: 'The old man gave a special gift to Madhu. He is ____.', o: ['generous', 'greedy', 'lazy'] },
+  { e: '🍩', t: 'Madhu wanted to eat everything. He is ____.', o: ['greedy', 'brave', 'polite'] },
+  { e: '🧸', t: 'Pramod doesn’t share his toys with anyone. He is ____.', o: ['selfish', 'brave', 'polite'] },
+  { e: '🦸🏽‍♀️', t: 'The woman saved the boy from the robber. She is ____.', o: ['brave', 'lazy', 'selfish'] },
+  { e: '🛌', t: 'Advait is always lying in bed doing nothing. She is ____.', o: ['lazy', 'polite', 'brave'] },
+  { e: '🙏🏽', t: 'Prerna always wishes everyone in the morning. She is ____.', o: ['polite', 'selfish', 'lazy'] },
+  { e: '🔗', t: 'Anita plays volleyball ____ Anju plays volleyball.', o: ['and', 'but', 'because'] },
+  { e: '🔗', t: 'I like cartoons ____ my sister likes movies.', o: ['but', 'and', 'or'] },
+  { e: '🥕', t: 'Chandu Cut Carrots. Every word starts with ____.', o: ['C', 'A', 'K'] },
+  { e: '🍏', t: 'Anu Ate Apples. Every word starts with ____.', o: ['A', 'E', 'U'] },
+];

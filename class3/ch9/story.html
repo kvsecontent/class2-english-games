@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .page { display: grid; grid-template-columns: 22rem 1fr; gap: 1.6rem; align-items: center; width: 100%; max-width: 110rem; min-height: 28rem; }
+  .pic { font-size: 7rem; line-height: 1.2; text-align: center; background: linear-gradient(#e2f3ff, #f3fbe8); border-radius: var(--radius); padding: 1.4rem 0.6rem; }
+  .text { font-family: var(--read); font-size: 2.3rem; line-height: 1.6; }
+  .s { border-radius: 0.5rem; padding: 0 0.15rem; transition: background 0.2s; cursor: pointer; }
+  .s.now { background: #ffd34d; }
+  .hw { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .nav { margin-top: 1rem; }
+  .page.think .text { font-size: 3rem; color: var(--purple); font-weight: 700; }
+  .meaning { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; font-size: 1.7rem;
+    border-radius: 1.2rem; padding: 0.8rem 1.4rem; display: none; max-width: 90vw; }
+  .meaning b { color: var(--yellow); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="card page" id="page"></div>
+  <div class="row nav">
+    <button class="big-btn ghost" id="prev">◀</button>
+    <span class="prompt" id="num" style="margin:0"></span>
+    <button class="big-btn ghost" id="next">▶</button>
+    <button class="big-btn green" id="read">▶ Read</button>
+    <button class="big-btn ghost" id="stop">⏹</button>
+  </div>
+  <p class="hint">Tap a sentence to hear it. Tap a <span class="hw">purple word</span> to see what it means.</p>
+  <div class="meaning" id="meaning"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Story: Madhu’s Wish', subtitle: 'Madhu’s Wish · Let us read · by Sudha Murty', back: '../../index.html#c3-ch9' });
+
+const PAGES = [
+  { pic: '👦🏽😋<br>🍱🍪🍩', text: 'Madhu loved food. He always wanted to eat different kinds of food and snacks. He was never tired of eating. Every day, at noon, he would sit under a banyan tree and eat his lunch.' },
+  { pic: '🌳<br>👦🏽🍱👴🏽', text: 'One day, as he was eating, an old man came. Madhu felt sorry for him and shared his food with him. The old man was so happy that as he was leaving, he said, “My child, you have been so kind. In return, you can wish for anything from this tree and it will be granted.”' },
+  { pic: '👦🏽😌<br>🌳✨', text: 'Madhu felt very happy. He thought, “I can ask for different types of food and enjoy them forever.” He sat there and closing his eyes said, “Oh tree, let me have different types of food. Nothing else.”' },
+  { pic: '🤔', think: true, text: 'Stop and think! What do you think will happen now?' },
+  { pic: '🌳🗣️<br>🧺🟠🟠', text: 'He heard a voice from the tree. “You don’t want anything else? Think it over.” Without thinking, Madhu said, “Nothing else.” First, he asked for laddoos. At once, a basket full of laddoos appeared. He happily started eating. After some time, he got bored.' },
+  { pic: '🍇🥭🍎<br>🍌🍈🍊', text: 'Then he thought of colourful fruits. Immediately, fruit in baskets appeared. He started eating them. There were grapes, mangoes, apples, bananas, jackfruit, melons, guavas, oranges and many more.' },
+  { pic: '🥟🥔<br>🧺🧺', text: 'Then he got bored eating only fruits. He asked for savouries. Immediately, savouries like matri, samosas, kachori, potato chips and vada appeared in huge baskets. He happily started eating them.' },
+  { pic: '👦🏽😖<br>💧❓', text: 'As he was eating, he suddenly got hiccups. He wanted water. He looked around. There was food everywhere but no water. He asked for water but the tree said, “You wanted only food, not water.”' },
+  { pic: '🥤🍚🥛', text: '“So what if I don’t get water? I will have sharbat, kheer and badam milk for my thirst,” thought Madhu. Soon, all these appeared in jugs. Madhu drank them all but the hiccups did not stop. They became louder. He was now desperate for water.' },
+  { pic: '🙏🏽🌳', text: 'He prayed to the tree, “May all this food disappear, and let me have water instead.” “Are you sure?” the voice from the tree asked. “Yes, I am sure. Now I know the importance of water. No other drink can replace water. Please give me just water.”' },
+  { pic: '🫗💧<br>👦🏽😊', text: 'A jug of water appeared. Thirsty Madhu drank as though he had never seen water. His hiccups stopped. He was no longer thirsty.' },
+];
+const WORDS = {
+  forever: 'for all time, always', immediately: 'at once, right now', appeared: 'came into sight suddenly', savouries: 'salty or spicy snacks',
+  hiccups: 'sudden “hic” sounds from your throat', disappear: 'to go out of sight', instead: 'in place of something else', replace: 'to take the place of',
+  thirsty: 'wanting to drink water', thirst: 'the need to drink', granted: 'given, made true', desperate: 'needing something very badly', banyan: 'a big tree with roots hanging from its branches',
+};
+let i = 0, token = 0;
+
+function draw() {
+  const p = PAGES[i];
+  const sentences = p.text.match(/[^.?!]+[.?!]+[”"]?(\s|$)/g) || [p.text];
+  G.$('#page').innerHTML = `<div class="pic">${p.pic}</div><div class="text">${sentences.map((s) =>
+    `<span class="s">${s.replace(/[A-Za-z’']+/g, (w) => (WORDS[w.toLowerCase()] ? `<span class="hw" data-w="${w.toLowerCase()}">${w}</span>` : w))}</span>`).join('')}</div>`;
+  G.$('#page').classList.toggle('think', !!p.think);
+  G.$('#num').textContent = `${i + 1} / ${PAGES.length}`;
+  G.$$('.s').forEach((s, k) => (s.onclick = (e) => {
+    if (e.target.classList.contains('hw')) return showWord(e.target.dataset.w);
+    stop(); readFrom(k, true);
+  }));
+}
+function showWord(w) {
+  const m = G.$('#meaning');
+  m.innerHTML = `<b>${w}</b> – ${WORDS[w]}`;
+  m.style.display = 'block';
+  G.say(w + '. ' + WORDS[w]);
+  clearTimeout(showWord.t);
+  showWord.t = setTimeout(() => (m.style.display = 'none'), 4000);
+}
+function readFrom(k, only) {
+  const my = token, ss = G.$$('.s');
+  if (k >= ss.length) { ss.forEach((x) => x.classList.remove('now')); return; }
+  ss.forEach((x, j) => x.classList.toggle('now', j === k));
+  G.say(ss[k].textContent, { rate: 0.8, onend: () => { if (my !== token) return; if (only) ss[k].classList.remove('now'); else setTimeout(() => readFrom(k + 1), 250); } });
+}
+function stop() { token++; speechSynthesis.cancel(); G.$$('.s.now').forEach((x) => x.classList.remove('now')); }
+
+G.$('#prev').onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+G.$('#next').onclick = () => {
+  stop();
+  if (i < PAGES.length - 1) { i++; draw(); } else { G.star(3); G.end({ title: 'The End!', msg: 'No other drink can replace water!', onReplay: () => { i = 0; draw(); } }); }
+};
+G.$('#read').onclick = () => { stop(); readFrom(0); };
+G.$('#stop').onclick = stop;
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 1rem; }
+  .qcard { width: 100%; max-width: 84rem; min-height: 18rem; justify-content: center; gap: 1rem; }
+  .qcard .emo { font-size: 4.5rem; line-height: 1; }
+  .qcard .qq { font-family: var(--read); font-size: 2.6rem; font-weight: 700; }
+  .qcard .starter { font-family: var(--read); font-size: 1.9rem; background: #fff4cc; border-radius: 1rem; padding: 0.6rem 1rem; }
+  .pets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; width: 100%; max-width: 100rem; }
+  .pet { border: 0.25rem solid var(--line); background: #fff; border-radius: 1.4rem; font-size: 1.5rem; font-weight: 800; padding: 0.6rem; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; }
+  .pet span { font-size: 4rem; line-height: 1.1; }
+  .pet.on { border-color: var(--orange); background: #fff4e6; }
+  .why { margin-top: 1rem; font-family: var(--read); font-size: 2rem; }
+  .why .choice { font-size: 1.6rem; min-height: 3.6rem; padding: 0.4rem 1rem; }
+  @media (max-width: 900px) { .pets { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mTalk">💬 Think and discuss</button>
+    <button class="big-btn orange" id="mPet">🌳 Make a wish</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Think and Say', subtitle: 'Madhu’s Wish · Let us think · B', back: '../../index.html#c3-ch9' });
+
+const QS = [
+  { e: '😖', q: 'Have you ever had hiccups?', s: 'Yes, I got hiccups when I ______.' },
+  { e: '💧', q: 'What do you do when you get hiccups? What do your parents and elders tell you to do?', s: 'When I get hiccups, I ______. My ______ tells me to ______.' },
+  { e: '🚰', q: 'Do you think water is important? Why do you think so?', s: 'Yes, water is important because ______.' },
+  { e: '🌳✨', q: 'If you were in Madhu’s place, what would you wish for and why?', s: 'I would wish for ______ because ______.' },
+];
+const PETS = [['books', '📚'], ['a bicycle', '🚲'], ['a garden', '🌻'], ['good health', '💪'], ['clean water for all', '🚰'], ['a library', '🏫'], ['toys for all children', '🧸'], ['trees', '🌳'], ['a cricket bat', '🏏'], ['a puppy', '🐶'], ['food for the poor', '🍲'], ['rain', '🌧️']];
+const WHY = ['it will make me happy', 'it will help everyone', 'I love it', 'I can share it with friends', 'it is good for the Earth', 'I can learn a lot'];
+const area = G.$('#area');
+
+function talk() {
+  let i = 0;
+  const draw = () => {
+    const t = QS[i];
+    area.innerHTML = `<div class="card center qcard"><div class="progress" id="pg"></div>
+        <div class="emo">${t.e}</div><div class="qq">${t.q}</div><div class="starter">💬 ${t.s}</div>
+        <div class="row"><button class="big-btn ghost" id="prev">◀</button><button class="say" id="sayq">🔊</button><button class="big-btn green" id="good">⭐ Good answer!</button><button class="big-btn ghost" id="next">▶</button></div></div>`;
+    G.progress(G.$('#pg'), i, QS.length);
+    G.say(t.q);
+    G.$('#sayq').onclick = () => G.say(t.q);
+    G.$('#good').onclick = (e) => { G.star(); G.sfx('good'); G.confetti(15); e.currentTarget.disabled = true; };
+    G.$('#prev').onclick = () => { i = Math.max(0, i - 1); draw(); };
+    G.$('#next').onclick = () => { if (i < QS.length - 1) { i++; draw(); } else pet(); };
+  };
+  draw();
+}
+
+function pet() {
+  area.innerHTML = `<p class="hint">You are under the magic tree! What would you wish for? Tap it, then tap a reason.</p>
+    <div class="pets">${PETS.map(([n, e]) => `<button class="pet" data-n="${n}"><span>${e}</span>${n}</button>`).join('')}</div>
+    <div class="why card" id="why" style="display:none"></div>`;
+  G.$$('.pet').forEach((b) => (b.onclick = () => {
+    G.$$('.pet').forEach((x) => x.classList.toggle('on', x === b));
+    const n = b.dataset.n;
+        G.say(`I would wish for ${n}. Why?`);
+    const why = G.$('#why');
+    why.style.display = '';
+    why.innerHTML = `I would wish for <b>${n}</b> because …<div class="row" style="margin-top:0.6rem">${WHY.map((w) => `<button class="choice">${w}</button>`).join('')}</div>`;
+    G.$$('.choice', why).forEach((c) => (c.onclick = () => {
+      const s = `I would wish for ${n} because ${c.textContent}.`;
+      why.innerHTML = `💬 <b>${s}</b>`;
+      G.say(s);
+      G.star();
+      G.sfx('good');
+    }));
+  }));
+}
+
+G.$('#mTalk').onclick = talk;
+G.$('#mPet').onclick = pet;
+talk();
+</script>
+</body>
+</html>

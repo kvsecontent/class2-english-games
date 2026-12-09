@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.8rem; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin: 0.6rem 0 1rem; min-height: 5rem; }
+  .chip { border: 0; border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 2rem; font-weight: 700; padding: 0.4rem 1.1rem;
+    min-height: 4.2rem; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); line-height: 1; }
+  .chip span { font-size: 2.4rem; }
+  .bins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; width: 100%; max-width: 110rem; }
+  .bin { border-radius: 2rem 2rem 3rem 3rem; padding: 0.8rem; min-height: 17rem; border: 0.35rem solid; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; }
+  .bin h3 { margin: 0 0 0.2rem; font-size: 2rem; text-align: center; }
+  .bin .basket { font-size: 4rem; line-height: 1; }
+  .bin .chip { box-shadow: none; font-size: 1.7rem; min-height: 3.4rem; }
+  .bin.nope { animation: shake 0.4s; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; width: 100%; max-width: 100rem; }
+  .food { border: 0.3rem solid var(--line); background: #fff; border-radius: 1.4rem; box-shadow: var(--shadow); font-size: 1.7rem; font-weight: 800; padding: 0.5rem; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+  .food span { font-size: 4rem; line-height: 1.15; }
+  .food.yes { border-color: var(--green); background: #d9f7e8; }
+  .food.no { border-color: var(--red); animation: shake 0.4s; opacity: 0.45; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mSort">🧺 Fill the baskets</button>
+    <button class="big-btn orange" id="mAte">😋 What did Madhu eat?</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Food Baskets', subtitle: 'Madhu’s Wish · Let us learn · A · Let us think · A4', back: '../../index.html#c3-ch9' });
+
+const area = G.$('#area');
+/* The book's Help Box, sorted into its three baskets. */
+const BINS = {
+  fruit: { t: 'Fruits', c: '#2bb673', bg: '#e6f8ee', b: '🍎', items: [['banana', '🍌'], ['melon', '🍈'], ['guava', '🍐'], ['jackfruit', '🟢']] },
+  sweet: { t: 'Sweets', c: '#ff6fa8', bg: '#ffe9f2', b: '🍬', items: [['kheer', '🍮'], ['laddoo', '🟠']] },
+  salty: { t: 'Salty snacks', c: '#ff8a3d', bg: '#fff1e4', b: '🧂', items: [['kachori', '🫓'], ['potato chips', '🥔'], ['vada', '🍩'], ['samosa', '🥟']] },
+};
+
+function sortGame() {
+  area.innerHTML = `<p class="hint">Madhu enjoyed all these. Put each one in the correct basket! Drag it, or tap it and then tap the basket.</p>
+    <div class="bank" id="bank"></div>
+    <div class="bins">${Object.entries(BINS).map(([k, b]) => `<div class="bin" data-k="${k}" style="border-color:${b.c};background:${b.bg}">
+      <div class="basket">🧺${b.b}</div><h3 style="color:${b.c}">${b.t}</h3></div>`).join('')}</div>`;
+  const all = Object.entries(BINS).flatMap(([k, b]) => b.items.map(([w, e]) => ({ k, w, e })));
+  G.$('#bank').innerHTML = G.shuffle(all).map((x) => `<button class="chip" data-k="${x.k}" data-w="${x.w}"><span>${x.e}</span>${x.w}</button>`).join('');
+  G.$$('#bank .chip').forEach((c) => c.addEventListener('pointerdown', () => G.say(c.dataset.w)));
+  let done = 0;
+  G.tapDrag(G.$$('#bank .chip'), G.$$('.bin'), (chip, bin) => {
+    if (chip.dataset.k === bin.dataset.k) {
+      chip.dataset.locked = 1;
+      bin.append(chip);
+      G.sfx('good'); G.star();
+      G.say(`${chip.dataset.w} is ${chip.dataset.k === 'fruit' ? 'a fruit' : chip.dataset.k === 'sweet' ? 'a sweet' : 'a salty snack'}`);
+      if (++done === all.length) setTimeout(() => G.end({ title: 'Baskets full!', msg: 'Fruits, sweets and salty snacks – all sorted.', onReplay: sortGame }), 1200);
+    } else {
+      bin.classList.add('nope'); G.sfx('bad');
+      setTimeout(() => bin.classList.remove('nope'), 450);
+    }
+  });
+}
+
+/* Name some of the things that Madhu ate (Let us think A4). */
+const ATE = [['laddoo', '🟠'], ['grapes', '🍇'], ['mangoes', '🥭'], ['apples', '🍎'], ['bananas', '🍌'], ['oranges', '🍊'], ['samosa', '🥟'], ['potato chips', '🥔'], ['kheer', '🍮'], ['badam milk', '🥛']];
+const NOT = [['pizza', '🍕'], ['burger', '🍔'], ['ice cream', '🍦'], ['noodles', '🍜'], ['cake', '🎂']];
+function ateGame() {
+  area.innerHTML = `<p class="hint">Tap everything Madhu ate or drank in the story. Careful – some were <b>not</b> in the story!</p>
+    <div class="grid" id="grid"></div><div class="feedback" id="fb"></div>`;
+  const items = G.shuffle([...ATE.map((x) => [...x, 1]), ...NOT.map((x) => [...x, 0])]);
+  G.$('#grid').innerHTML = items.map(([w, e, ok]) => `<button class="food" data-ok="${ok}"><span>${e}</span>${w}</button>`).join('');
+  let found = 0;
+  G.$$('.food').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('yes') || b.classList.contains('no')) return;
+    const w = b.textContent.trim();
+    if (b.dataset.ok === '1') {
+      b.classList.add('yes'); G.sfx('good'); G.star(); G.say(`Madhu ate ${w}`);
+      if (++found === ATE.length) setTimeout(() => G.end({ title: 'Well remembered!', msg: 'Madhu ate so much food – but he needed water!', onReplay: ateGame }), 1000);
+    } else {
+      b.classList.add('no'); G.sfx('bad');
+      G.feedback(G.$('#fb'), false, `No ${w} in the story!`);
+    }
+  }));
+}
+
+G.$('#mSort').onclick = sortGame;
+G.$('#mAte').onclick = ateGame;
+sortGame();
+</script>
+</body>
+</html>

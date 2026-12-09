@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .story { font-family: var(--read); font-size: 2.2rem; line-height: 1.7; text-align: left; width: 100%; max-width: 104rem; min-height: 14rem; }
+  .story .given { color: var(--muted); }
+  .story .mine { color: var(--ink); font-weight: 700; animation: pop 0.35s; display: inline; }
+  .step { margin-top: 0.8rem; width: 100%; max-width: 104rem; }
+  .step h3 { margin: 0 0 0.5rem; font-size: 1.7rem; }
+  .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+  .opts .choice { font-family: var(--read); font-size: 1.8rem; text-align: left; min-height: 6rem; }
+  .opts .choice span { font-size: 2.6rem; margin-right: 0.4rem; }
+  @media (max-width: 900px) { .opts { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Complete the story of Vijaya! At each step, choose what happens. Every class can make a different story.</p>
+  <div class="card story" id="story"></div>
+  <div class="step" id="step"></div>
+  <div class="row" style="margin-top:0.8rem"><button class="big-btn green" id="read">🔊 Read our story</button><button class="big-btn ghost" id="again">🔁 New story</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Complete the Story', subtitle: 'Madhu’s Wish · Let us write · A', back: '../../index.html#c3-ch9' });
+
+/* The book gives the first two sentences and "Each day …"; the children choose the rest. */
+const START = 'Vijaya is a young girl. She lives with her father, mother, grandmother and grandfather in a small village.';
+const STEPS = [
+  { h: 'Each day …', o: [['🐄', 'Each day, she helps her grandfather feed the cows.'], ['🎒', 'Each day, she walks to school with her friends.'], ['🌻', 'Each day, she waters the plants with her grandmother.']] },
+  { h: 'One day …', o: [['🌳', 'One day, she found a small puppy under a big tree.'], ['👵🏽', 'One day, she met an old woman who was very hungry.'], ['🌧️', 'One day, it rained so much that the village pond was full.']] },
+  { h: 'What did Vijaya do?', o: [['🍲', 'Vijaya shared her food and water.'], ['🏠', 'Vijaya ran home and called her family to help.'], ['💧', 'Vijaya gave fresh water to everyone who was thirsty.']] },
+  { h: 'How did it end?', o: [['😊', 'Everyone thanked her. Vijaya felt very happy.'], ['🎁', 'Her grandmother hugged her and said, “You are so kind!”'], ['⭐', 'From that day, Vijaya was the village’s little helper.']] },
+];
+let k;
+function start() {
+  k = 0;
+  G.$('#story').innerHTML = `<span class="given">${START}</span> `;
+  G.say(START);
+  next();
+}
+function next() {
+  const step = G.$('#step');
+  if (k >= STEPS.length) {
+    step.innerHTML = '<h3 style="text-align:center">🎉 The End! Tap “Read our story”, then tell it in your own words.</h3>';
+    G.star(3); G.sfx('win'); G.confetti();
+    return;
+  }
+  const s = STEPS[k];
+  step.innerHTML = `<h3>${k + 1}. ${s.h}</h3><div class="opts">${s.o.map(([e, t]) => `<button class="choice"><span>${e}</span>${t}</button>`).join('')}</div>`;
+  G.$$('.opts .choice', step).forEach((b, j) => (b.onclick = () => {
+    const t = s.o[j][1];
+    G.$('#story').insertAdjacentHTML('beforeend', `<span class="mine">${t}</span> `);
+    G.sfx('good'); G.say(t);
+    k++; next();
+  }));
+}
+G.$('#read').onclick = () => G.say(G.$('#story').textContent, { rate: 0.85 });
+G.$('#again').onclick = start;
+start();
+</script>
+</body>
+</html>
