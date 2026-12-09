@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .story { font-family: var(--read); font-size: 2rem; line-height: 1.75; max-width: 100rem; text-align: left; }
+  .gap { display: inline-flex; min-width: 8.5rem; height: 3.6rem; vertical-align: middle; align-items: center; justify-content: center; border-radius: 0.8rem;
+    border: 0.25rem dashed var(--orange); background: #fffaf0; color: var(--orange); padding: 0 0.5rem; }
+  .gap.filled { border-style: solid; border-color: var(--green); background: #d9f7e8; color: #117a4a; font-weight: 700; animation: pop 0.35s; }
+  .gap.nope { border-color: var(--red); animation: shake 0.4s; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin: 0.6rem 0; }
+  .chip { border: 0; border-radius: 1rem; background: var(--teal); color: #fff; font-family: var(--read); font-size: 2.2rem; font-weight: 700; padding: 0.4rem 1.4rem; min-height: 4rem; box-shadow: 0 0.35rem 0 rgba(0, 0, 0, 0.2); }
+  .chip.used { visibility: hidden; }
+  .pics { font-size: 2.6rem; letter-spacing: 0.4rem; margin-bottom: 0.4rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Fill in the blanks to complete the story of the dove and the ant. Drag a word (or tap the word, then the gap).</p>
+  <div class="pics">🕊️🌳 · 🐜🌊 · 🍃 · 🏹 · 🐜✋ · 🕊️💨</div>
+  <div class="card story" id="story"></div>
+  <div class="bank" id="bank"></div>
+  <div class="row"><button class="big-btn green" id="read">🔊 Read the story</button><button class="big-btn ghost" id="reset">🔁 Start again</button>
+    <a class="big-btn orange" href="story-order.html#dove" style="text-decoration:none">🔀 Put the pictures in order</a></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'The Dove and the Ant', subtitle: 'Badal and Moti · Let us write · B', back: '../../index.html#c3-ch2' });
+
+/* The book's story; [word] marks a gap. Words in the box: leaf, flew, branch, climbed, fell, stream, hunter. */
+const TEXT = 'A dove was resting on a [branch] of a tree near a [stream]. An ant [fell] into the stream and cried for help. The dove dropped a [leaf] into the stream. The ant [climbed] on the leaf and landed safely. Another day the ant saw a [hunter] aiming at the dove. She quickly climbed up and bit the hunter’s hand. The dove [flew] away unhurt.';
+const WORDS = ['leaf', 'flew', 'branch', 'climbed', 'fell', 'stream', 'hunter'];
+
+function build() {
+  G.$('#story').innerHTML = TEXT.replace(/\[(\w+)\]/g, '<span class="gap" data-w="$1">?</span>');
+  G.$('#bank').innerHTML = G.shuffle(WORDS).map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join('');
+  let done = 0;
+  G.tapDrag(G.$$('.chip'), G.$$('.gap'), (chip, gap) => {
+    if (gap.classList.contains('filled')) return;
+    if (chip.dataset.w === gap.dataset.w) {
+      gap.textContent = chip.dataset.w; gap.classList.add('filled');
+      chip.classList.add('used'); chip.dataset.locked = 1;
+      G.sfx('good'); G.star(); G.say(chip.dataset.w);
+      if (++done === WORDS.length) setTimeout(() => G.end({ title: 'Story complete!', msg: 'The dove and the ant helped each other.', onReplay: build }), 1500);
+    } else {
+      gap.classList.add('nope'); G.sfx('bad');
+      setTimeout(() => gap.classList.remove('nope'), 450);
+    }
+  });
+}
+G.$('#read').onclick = () => G.say(G.$('#story').textContent.replace(/\?/g, 'blank'));
+G.$('#reset').onclick = build;
+build();
+</script>
+</body>
+</html>

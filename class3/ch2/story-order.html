@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.4rem; }
+  .sent { min-height: 0; }
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; max-width: 110rem; align-items: start; }
+  .col h3 { margin: 0 0 0.3rem; font-size: 1.6rem; }
+  .list { display: flex; flex-direction: column; gap: 0.45rem; min-height: 6rem; }
+  .done-list { background: #f2fbf6; border: 0.25rem dashed var(--green); border-radius: var(--radius); padding: 0.7rem; }
+  .sent { border: 0.25rem solid var(--line); background: #fff; border-radius: 1.2rem; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.4rem;
+    text-align: left; padding: 0.25rem 0.7rem; display: flex; gap: 0.8rem; align-items: center; color: var(--ink); }
+  .sent .n { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--line); display: inline-flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 800; }
+  .sent .e { font-size: 2rem; flex: none; }
+  .done-list .sent { border-color: var(--green); }
+  .done-list .sent .n { background: var(--green); color: #fff; }
+  .sent.no { border-color: var(--red); animation: shake 0.4s; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" data-s="badal">🐕 Badal and Moti</button>
+    <button class="big-btn orange" data-s="dove">🕊️ The Dove and the Ant</button>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="board">
+    <div class="col"><h3>Mixed up 🔀</h3><div class="list" id="pool"></div></div>
+    <div class="col"><h3>In order ✅</h3><div class="list done-list" id="done"></div></div>
+  </div>
+  <div class="feedback" id="fb"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Story Order', subtitle: 'Badal and Moti · Let us listen · Let us write A', back: '../../index.html#c3-ch2' });
+
+/* Each list is in the right order. The first sentence starts already placed, as in the book. */
+const STORIES = {
+  badal: {
+    hint: 'Listen to the story again. Tap the sentences in the order they happen.',
+    s: [
+      ['🐶', 'Badal came across a puppy by the side of the road.'],
+      ['🏷️', 'Badal and his mother named the puppy Moti.'],
+      ['🕳️', 'One rainy day, he slipped and fell into a deep pit.'],
+      ['👩🏽🐕', 'Moti accompanied Badal’s mother to search for him.'],
+      ['👃', 'Moti followed Badal’s scent and went near the pit and started barking.'],
+      ['🤗', 'Badal hugged Moti.'],
+    ],
+  },
+  dove: {
+    hint: 'A story of two friends, a dove and an ant. The pictures are jumbled. Put them in order!',
+    s: [
+      ['🕊️🌳', 'A dove was resting on a branch of a tree near a stream.'],
+      ['🐜🌊', 'An ant fell into the stream and cried for help.'],
+      ['🕊️🍃', 'The dove dropped a leaf into the stream.'],
+      ['🐜🍃', 'The ant climbed on the leaf and landed safely.'],
+      ['🏹🕊️', 'Another day, the ant saw a hunter aiming at the dove.'],
+      ['🐜✋', 'The ant bit the hunter’s hand and the dove flew away unhurt.'],
+    ],
+  },
+};
+let story, next, mistakes;
+const row = ([e, t], n) => `<span class="n">${n || '?'}</span><span class="e">${e}</span><span>${t}</span>`;
+
+function start(key) {
+  story = STORIES[key];
+  G.$$('.modes button').forEach((b) => b.classList.toggle('ghost', b.dataset.s !== key));
+  G.$('#hint').textContent = story.hint;
+  G.$('#fb').textContent = '';
+  next = 1; mistakes = 0;
+  G.$('#done').innerHTML = `<div class="sent">${row(story.s[0], 1)}</div>`;
+  const pool = G.$('#pool');
+  pool.innerHTML = '';
+  G.shuffle(story.s.slice(1).map((s, k) => ({ s, k: k + 1 }))).forEach(({ s, k }) => {
+    const b = document.createElement('button');
+    b.className = 'sent';
+    b.innerHTML = row(s);
+    b.onclick = () => pick(b, k);
+    pool.append(b);
+  });
+  G.say(story.s[0][1]);
+}
+function pick(b, k) {
+  if (k === next) {
+    b.onclick = null;
+    b.querySelector('.n').textContent = k + 1;
+    G.$('#done').append(b);
+    G.sfx('good');
+    G.say(story.s[k][1]);
+    next++;
+    if (next === story.s.length) {
+      G.star(mistakes ? 2 : 3);
+      setTimeout(() => G.end({ title: 'Story in order!', msg: mistakes ? 'You put the whole story in order.' : 'Perfect – no mistakes!', onReplay: () => start(Object.keys(STORIES).find((x) => STORIES[x] === story)) }), 2500);
+    }
+  } else {
+    mistakes++;
+    b.classList.add('no');
+    G.sfx('bad');
+    G.feedback(G.$('#fb'), false, 'What happened next? Try another one.');
+    setTimeout(() => b.classList.remove('no'), 450);
+  }
+}
+G.$$('.modes button').forEach((b) => (b.onclick = () => start(b.dataset.s)));
+start(location.hash === '#dove' ? 'dove' : 'badal');
+</script>
+</body>
+</html>

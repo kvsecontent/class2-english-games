@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 1rem; }
+  .para { font-family: var(--read); font-size: 2.4rem; line-height: 1.8; max-width: 96rem; text-align: left; }
+  .gap { display: inline-flex; min-width: 8rem; height: 3.6rem; vertical-align: middle; align-items: center; justify-content: center; border-radius: 0.8rem;
+    border: 0.25rem dashed var(--orange); background: #fffaf0; color: var(--orange); padding: 0 0.5rem; }
+  .gap.filled { border-style: solid; border-color: var(--green); background: #d9f7e8; color: #117a4a; font-weight: 700; }
+  .gap.nope { border-color: var(--red); animation: shake 0.4s; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin: 1rem 0; }
+  .chip { border: 0; border-radius: 1rem; background: var(--blue); color: #fff; font-family: var(--read); font-size: 2rem; font-weight: 700; padding: 0.4rem 1.2rem; min-height: 3.8rem; box-shadow: 0 0.35rem 0 rgba(0, 0, 0, 0.2); }
+  .chip.used { visibility: hidden; }
+  .bins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; }
+  .bin { border-radius: var(--radius); padding: 0.8rem; min-height: 14rem; border: 0.3rem dashed; display: flex; flex-direction: column; gap: 0.5rem; align-items: stretch; }
+  .bin h3 { margin: 0 0 0.3rem; font-size: 1.8rem; text-align: center; }
+  .bin .chip { background: #fff; color: var(--ink); font-size: 1.6rem; box-shadow: none; }
+  .bin.nope { animation: shake 0.4s; }
+  @media (max-width: 900px) { .bins { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mPara">🌅 Every day I …</button>
+    <button class="big-btn orange" id="mSort">🗂️ Before · During · After school</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'My Day', subtitle: 'Badal and Moti · Let us speak', back: '../../index.html#c3-ch2' });
+
+const area = G.$('#area');
+
+/* The book's clue paragraph. A gap with several ok words accepts any of them. */
+const PARA = [
+  'Every day I', ['wake', 'get'], 'up at', ['6 o’clock', '7 o’clock'], 'in the morning. Then I', ['brush'], 'my teeth and go to the', ['toilet'],
+  '. After that, I take a', ['bath'], 'and dress up for school. I', ['eat', 'have'], 'breakfast and I', ['go', 'walk'], 'to school.',
+];
+const CHIPS = ['wake', '6 o’clock', '7 o’clock', 'brush', 'toilet', 'bath', 'eat', 'go', 'sleep', 'sing'];
+
+function para() {
+  area.innerHTML = `<p class="hint">Talk about your day! Drag a word into each gap (or tap a word, then tap the gap). Then read it to your partner.</p>
+    <div class="card para" id="para"></div><div class="bank" id="bank"></div>
+    <div class="row"><button class="big-btn green" id="read">🔊 Read my day</button><button class="big-btn ghost" id="again">🔁 Start again</button></div>`;
+  G.$('#para').innerHTML = PARA.map((p) => (typeof p === 'string' ? p : `<span class="gap" data-ok="${p.join('|')}">?</span>`)).join(' ').replace(/ \./g, '.');
+  G.$('#bank').innerHTML = G.shuffle(CHIPS).map((c) => `<button class="chip" data-w="${c}">${c}</button>`).join('');
+  const gaps = G.$$('.gap');
+  let filled = 0;
+  G.tapDrag(G.$$('#bank .chip'), gaps, (chip, gap) => {
+    if (gap.classList.contains('filled')) return;
+    const w = chip.dataset.w;
+    if (gap.dataset.ok.split('|').includes(w)) {
+      gap.textContent = w; gap.classList.add('filled');
+      // Only one time can be used: hide the other time chip once a time is placed.
+      chip.classList.add('used'); chip.dataset.locked = 1;
+      if (/o’clock/.test(w)) G.$$('#bank .chip').filter((c) => /o’clock/.test(c.dataset.w)).forEach((c) => { c.classList.add('used'); c.dataset.locked = 1; });
+      G.sfx('good'); G.star(); G.say(w);
+      if (++filled === gaps.length) setTimeout(() => { G.say(G.$('#para').textContent); G.confetti(); }, 800);
+    } else {
+      gap.classList.add('nope'); G.sfx('bad');
+      setTimeout(() => gap.classList.remove('nope'), 450);
+    }
+  });
+  G.$('#read').onclick = () => G.say(G.$('#para').textContent.replace(/\?/g, 'blank'));
+  G.$('#again').onclick = para;
+}
+
+const SORT = {
+  before: { t: '🌅 Before school', c: '#ff8a3d', bg: '#fff4e6', items: ['brush my teeth', 'take a bath', 'wear my uniform', 'eat breakfast'] },
+  during: { t: '🏫 During school', c: '#2f7de1', bg: '#e7f1ff', items: ['learn English', 'write in my notebook', 'eat lunch with friends', 'stand in the assembly'] },
+  after: { t: '🏡 After school', c: '#8a5cf6', bg: '#f1ebff', items: ['do my homework', 'play in the park', 'eat dinner', 'go to sleep'] },
+};
+function sort() {
+  area.innerHTML = `<p class="hint">When do you do it? Drag each card to the right box (or tap the card, then the box).</p>
+    <div class="bank" id="bank"></div>
+    <div class="bins">${Object.entries(SORT).map(([k, s]) => `<div class="bin" data-k="${k}" style="border-color:${s.c};background:${s.bg}"><h3 style="color:${s.c}">${s.t}</h3></div>`).join('')}</div>`;
+  const all = Object.entries(SORT).flatMap(([k, s]) => s.items.map((t) => ({ k, t })));
+  G.$('#bank').innerHTML = G.shuffle(all).map((x) => `<button class="chip" data-k="${x.k}">${x.t}</button>`).join('');
+  let done = 0;
+  G.tapDrag(G.$$('#bank .chip'), G.$$('.bin'), (chip, bin) => {
+    if (chip.dataset.k === bin.dataset.k) {
+      chip.dataset.locked = 1;
+      bin.append(chip);
+      G.sfx('good'); G.star(); G.say('I ' + chip.textContent);
+      if (++done === all.length) setTimeout(() => G.end({ title: 'Great day!', msg: 'Now tell your partner about your day.', onReplay: sort }), 900);
+    } else {
+      bin.classList.add('nope'); G.sfx('bad');
+      setTimeout(() => bin.classList.remove('nope'), 450);
+    }
+  });
+}
+
+G.$('#mPara').onclick = para;
+G.$('#mSort').onclick = sort;
+para();
+</script>
+</body>
+</html>

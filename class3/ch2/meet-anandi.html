@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .chat { width: 100%; max-width: 90rem; display: flex; flex-direction: column; gap: 1rem; min-height: 30rem; }
+  .msg { display: flex; gap: 0.8rem; align-items: flex-end; animation: pop 0.35s; }
+  .msg .who { font-size: 4rem; line-height: 1; flex: none; }
+  .msg .b { font-family: var(--read); font-size: 2.3rem; border-radius: 1.6rem; padding: 0.7rem 1.3rem; max-width: 70rem; box-shadow: var(--shadow); }
+  .msg.anandi .b { background: #fff; border-bottom-left-radius: 0.3rem; }
+  .msg.me { flex-direction: row-reverse; }
+  .msg.me .b { background: #d9f7e8; border-bottom-right-radius: 0.3rem; }
+  .msg.me .b .blank { color: var(--orange); border-bottom: 0.25rem dashed var(--orange); padding: 0 1.4rem; }
+  .bar { margin-top: 1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Anandi wants to make a new friend! Listen to her, then say your answer aloud. Fill the gap with your own words.</p>
+  <div class="chat" id="chat"></div>
+  <div class="row bar">
+    <button class="big-btn green" id="said">✅ I said it!</button>
+    <button class="big-btn ghost" id="again">🔊 Hear Anandi again</button>
+    <button class="big-btn ghost" id="restart">🔁 Start again</button>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Meet Anandi', subtitle: 'Badal and Moti · Complete the conversation', back: '../../index.html#c3-ch2' });
+
+/* Anandi's lines and the reply the child says (____ = their own words), following the book. */
+const TALK = [
+  ['Namaste! I am Anandi. What is your name?', 'Namaste! I am ____. I go to ____ school.'],
+  ['Yes, I study in that school too! Which class are you in?', 'I am in class ____.'],
+  ['I am in class three. I live in Bhopal. Where do you live?', 'I live in ____.'],
+  ['Nice meeting you! See you in school tomorrow.', 'Nice meeting you too! See you tomorrow.'],
+];
+let i = 0;
+const chat = G.$('#chat');
+
+function add(cls, who, html) {
+  chat.insertAdjacentHTML('beforeend', `<div class="msg ${cls}"><span class="who">${who}</span><div class="b">${html}</div></div>`);
+  chat.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+function anandi() {
+  const [line, reply] = TALK[i];
+  add('anandi', '👧🏽', '<b>Anandi:</b> ' + line);
+  G.say(line);
+  setTimeout(() => add('me', '🧒', reply.replace(/____/g, '<span class="blank">&nbsp;</span>')), 900);
+}
+G.$('#said').onclick = () => {
+  G.star(); G.sfx('good');
+  i++;
+  if (i < TALK.length) anandi();
+  else G.end({ title: 'New friend!', msg: 'You talked with Anandi in English. Now try it with your partner!', onReplay: restart });
+};
+G.$('#again').onclick = () => G.say(TALK[Math.min(i, TALK.length - 1)][0]);
+function restart() { chat.innerHTML = ''; i = 0; anandi(); }
+G.$('#restart').onclick = restart;
+restart();
+</script>
+</body>
+</html>

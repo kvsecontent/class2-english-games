@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .rule { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .rule div { background: #fff; border-radius: 1.2rem; box-shadow: var(--shadow); padding: 0.5rem 1.2rem; font-size: 1.5rem; font-weight: 700; }
+  .rule b { font-size: 2.4rem; }
+  .q .st { font-family: var(--read); font-size: 3rem; margin: 0.4rem 0 1rem; }
+  .q .st .gap { display: inline-block; min-width: 3rem; color: var(--orange); border-bottom: 0.3rem dashed var(--orange); text-align: center; }
+  .choice { font-size: 4.4rem; min-width: 10rem; min-height: 6.5rem; font-family: var(--read); }
+  .choice small { display: block; font-size: 1.2rem; font-family: var(--head); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="rule">
+    <div><b style="color:var(--purple)">?</b> A <b>question</b> asks something. "Can this puppy stay with us, Maa?"</div>
+    <div><b style="color:var(--blue)">.</b> A <b>statement</b> tells something. "I like to eat mangoes."</div>
+  </div>
+  <div class="card" id="game" style="width:100%;max-width:80rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: '? or .', subtitle: 'Badal and Moti · Let us write · C', back: '../../index.html#c3-ch2' });
+
+/* The six sentences from the book, then a few more. */
+const ITEMS = [
+  ['The sun rises in the east', '.'], ['What is your name', '?'], ['I like to eat mangoes', '.'],
+  ['May I borrow your English textbook', '?'], ['Brinda and Namrata are good friends', '.'], ['Whose shoes are these', '?'],
+  ['Moti is a good dog', '.'], ['Where is Badal', '?'], ['Can you swim', '?'], ['Badal loves his mother', '.'],
+];
+
+G.quiz({
+  el: G.$('#game'),
+  items: ITEMS.map(([s, p], k) => ({ s, p, k })),
+  shuffleItems: false,
+  question: (it) => `<div class="st">${it.s}<span class="gap">&nbsp;</span></div>`,
+  options: () => [{ label: '?<small>question</small>', value: '?' }, { label: '.<small>statement</small>', value: '.' }],
+  answer: (it) => it.p,
+  onShow: (it, el) => {
+    G.say(it.s);
+    G.$$('.choice', el).forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('right')) G.$('.gap', el).textContent = it.p; }));
+  },
+  explain: (it) => (it.p === '?' ? 'It is a <b>question</b>.' : 'It is a <b>statement</b>.'),
+  endMsg: 'You know when to use ? and .',
+});
+</script>
+</body>
+</html>

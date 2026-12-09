@@ -39,5 +39,43 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 11 }, (_, i) => ({ n: i + 2, title: 'Coming soon', sections: [] })),
+  {
+    n: 2, unit: 'Unit 1 · Fun with Friends', title: 'Badal and Moti',
+    sections: [
+      { key: 'recite', name: '📖 Let us read', games: [
+        { href: 'class3/ch2/story.html', ic: '🐕', t: 'Story Time', d: 'Read and listen: Badal and Moti' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch2/story-quiz.html', ic: '❓', t: 'Story Quiz', d: 'What did Badal fall into?' },
+        { href: 'class3/ch2/true-false.html', ic: '✅', t: 'True or False', d: 'Moti caught Badal’s photo. T or F?' },
+        { href: 'class3/ch2/pet-talk.html', ic: '🐾', t: 'Talk in Pairs', d: 'Which pet would you choose? Why?' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch2/ed-words.html', ic: '➕', t: 'Add "ed"', d: 'walk + ed = walked' },
+        { href: 'class3/ch2/word-pairs.html', ic: '🔒', t: 'Word Pairs', d: 'lock and key · idli and sambar' },
+      ]},
+      { key: 'listen', name: '👂 Let us listen', games: [
+        { href: 'class3/ch2/story-order.html', ic: '🔢', t: 'Story Order', d: 'Number the sentences in order' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch2/my-day.html', ic: '🌅', t: 'My Day', d: 'Every day I wake up at …' },
+        { href: 'class3/ch2/meet-anandi.html', ic: '👧🏽', t: 'Meet Anandi', d: 'Namaste! What is your name?' },
+      ]},
+      { key: 'write', name: '✏️ Let us write', games: [
+        { href: 'class3/ch2/story-order.html#dove', ic: '🕊️', t: 'Dove and Ant: Order', d: 'Put the picture story in order' },
+        { href: 'class3/ch2/dove-ant.html', ic: '🐜', t: 'Dove and Ant: Fill In', d: 'leaf · branch · stream · hunter …' },
+        { href: 'class3/ch2/punctuation.html', ic: '❔', t: '? or .', d: 'Question or statement?' },
+      ]},
+      { key: 'think', name: '🎨 Let us do', games: [
+        { href: 'class3/ch2/add-picture.html', ic: '🖍️', t: 'Add to the Picture', d: 'Three children are playing – what will you add?' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch2/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch2/moti-race.html', ic: '🏆', t: 'Moti Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 10 }, (_, i) => ({ n: i + 3, title: 'Coming soon', sections: [] })),
 ];

@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 2 "Badal and Moti" (o[0] is the right answer).
+   Used by story-quiz.html (first 8), tug-of-war.html and moti-race.html. */
+const BANK = [
+  { e: '🐶', t: 'What did Badal come across by the side of the road?', o: ['a puppy shivering in the cold', 'a kitten in a box', 'a bird with a hurt wing'] },
+  { e: '🏷️', t: 'What did Badal and his mother name the puppy?', o: ['Moti', 'Badal', 'Tommy'] },
+  { e: '🕳️', t: 'What did Badal fall into?', o: ['a deep pit', 'a river', 'a well'] },
+  { e: '👃', t: 'How did Moti find Badal?', o: ['He followed Badal’s scent.', 'He saw Badal’s photo.', 'He heard a song.'] },
+  { e: '🏡', t: 'Who did Badal live with?', o: ['his mother', 'his grandmother', 'his uncle'] },
+  { e: '🌧️', t: 'What kind of day was it when Badal fell?', o: ['a rainy day', 'a sunny day', 'a windy day'] },
+  { e: '🪢', t: 'What did the neighbours use to pull Badal out?', o: ['a rope', 'a ladder', 'a stick'] },
+  { e: '🐕', t: 'What did Moti do near the pit?', o: ['He started barking.', 'He went to sleep.', 'He ran away.'] },
+  { e: '🤗', t: 'At the end, Badal hugged and ____ Moti.', o: ['thanked', 'scolded', 'left'] },
+  { e: '➕', t: 'walk + ed = ?', o: ['walked', 'walkd', 'walking'] },
+  { e: '➕', t: 'play + ed = ?', o: ['played', 'plaied', 'playd'] },
+  { e: '➕', t: 'ask + ed = ?', o: ['asked', 'askt', 'askd'] },
+  { e: '🔒', t: 'lock and ____', o: ['key', 'ball', 'thread'] },
+  { e: '🧵', t: 'needle and ____', o: ['thread', 'table', 'pencil'] },
+  { e: '🍛', t: 'idli and ____', o: ['sambar', 'key', 'chair'] },
+  { e: '🏏', t: 'bat and ____', o: ['ball', 'sambar', 'paper'] },
+  { e: '❓', t: 'What is your name __', o: ['?', '.', '!'] },
+  { e: '☀️', t: 'The sun rises in the east __', o: ['.', '?', ','] },
+  { e: '👟', t: 'Whose shoes are these __', o: ['?', '.', ','] },
+  { e: '🕊️', t: 'Who dropped a leaf into the stream?', o: ['the dove', 'the ant', 'the hunter'] },
+  { e: '🐜', t: 'Who bit the hunter’s hand?', o: ['the ant', 'the dove', 'the dog'] },
+  { e: '🍃', t: 'The ant climbed on the ____ and landed safely.', o: ['leaf', 'branch', 'rope'] },
+];

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .studio { display: grid; grid-template-columns: 7rem 1fr 7rem; gap: 1rem; height: calc(100vh - 7.5rem); }
+  .tools { display: flex; flex-direction: column; gap: 0.5rem; align-items: center; overflow-y: auto; }
+  .sw { width: 4.6rem; height: 4.6rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: 0 0 0 0.2rem var(--line); flex: none; }
+  .sw.on { box-shadow: 0 0 0 0.35rem var(--ink); }
+  .tool { width: 5.4rem; height: 4.6rem; border-radius: 1rem; border: 0.2rem solid var(--line); background: #fff; font-size: 2.2rem; flex: none; }
+  .tool.on { background: #fff4cc; border-color: var(--yellow); }
+  .canvas-box { position: relative; border-radius: var(--radius); border: 0.25rem solid var(--line); overflow: hidden; touch-action: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .say-box { position: absolute; left: 1rem; top: 1rem; background: rgba(255, 255, 255, 0.9); border-radius: 1rem; padding: 0.4rem 1rem; font-size: 1.4rem; font-weight: 700; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="studio stage" style="max-width:none;padding-top:0.8rem">
+  <div class="tools" id="colours"></div>
+  <div class="canvas-box" id="box"><canvas id="bg"></canvas><canvas id="cv"></canvas>
+    <div class="say-box">Three children are playing. What would you add? 🌳 🐕 🪁 ☀️</div></div>
+  <div class="tools" id="stamps"></div>
+</div>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Add to the Picture', subtitle: 'Badal and Moti · Let us do', back: '../../index.html#c3-ch2' });
+
+const COLORS = ['#2b2140', '#e63946', '#ff8a3d', '#ffc93c', '#2bb673', '#2f7de1', '#8a5cf6', '#ff6fa8', '#8b5a2b'];
+const STAMPS = ['🌳', '🌸', '🐕', '⚽', '🪁', '☁️', '🦋', '🏠', '🐦', '☀️', '🌈', '🛝'];
+let color = COLORS[4], mode = 'pen', stamp = '🌳', size = 12;
+
+G.$('#colours').innerHTML = COLORS.map((c) => `<button class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('') +
+  '<button class="tool on" data-m="pen">✏️</button><button class="tool" data-m="fat">🖌️</button><button class="tool" data-m="eraser">🧽</button><button class="tool" data-m="clear">🗑️</button>';
+G.$('#stamps').innerHTML = STAMPS.map((s) => `<button class="tool" data-m="stamp" data-s="${s}">${s}</button>`).join('') + '<button class="tool" id="done">⭐</button>';
+
+const box = G.$('#box'), bg = G.$('#bg'), cv = G.$('#cv'), bctx = bg.getContext('2d'), ctx = cv.getContext('2d');
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+/* Background: grass, sky and the three playing children from the book's picture. Drawing goes on the top canvas, so the eraser never removes them. */
+function scene() {
+  const w = (bg.width = cv.width = box.clientWidth * dpr), h = (bg.height = cv.height = box.clientHeight * dpr);
+  const sky = bctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#cfeeff'); sky.addColorStop(0.6, '#effaff'); sky.addColorStop(0.6, '#9ad77a'); sky.addColorStop(1, '#6fbf52');
+  bctx.fillStyle = sky; bctx.fillRect(0, 0, w, h);
+  bctx.font = `${h * 0.2}px serif`; bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
+  [['⛹️', 0.28], ['🤸', 0.5], ['🏃', 0.72]].forEach(([e, x]) => bctx.fillText(e, w * x, h * 0.66));
+}
+scene();
+window.addEventListener('resize', () => { const keep = ctx.getImageData(0, 0, cv.width, cv.height); scene(); ctx.putImageData(keep, 0, 0); });
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.tools button');
+  if (!b) return;
+  if (b.id === 'done') { G.star(3); G.sfx('win'); G.confetti(); G.say('Lovely! Tell the class what you added.'); return; }
+  if (b.dataset.c) { color = b.dataset.c; G.$$('.sw').forEach((x) => x.classList.toggle('on', x === b)); if (mode === 'eraser' || mode === 'stamp') pick('pen'); return; }
+  if (b.dataset.m === 'clear') { if (confirm('Clear your drawing?')) ctx.clearRect(0, 0, cv.width, cv.height); return; }
+  pick(b.dataset.m, b);
+});
+function pick(m, b = G.$(`.tool[data-m="${m}"]`)) {
+  mode = m;
+  if (b.dataset.s) stamp = b.dataset.s;
+  size = m === 'fat' ? 30 : m === 'eraser' ? 46 : 12;
+  G.$$('.tool').forEach((x) => x.classList.toggle('on', x === b));
+}
+
+let last = null;
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+function line(a, b) {
+  ctx.globalCompositeOperation = mode === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = color; ctx.lineWidth = size * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+}
+cv.addEventListener('pointerdown', (e) => {
+  const p = pos(e);
+  if (mode === 'stamp') {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.font = `${80 * dpr}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(stamp, ...p); G.sfx('pop'); return;
+  }
+  cv.setPointerCapture(e.pointerId); last = p; line(p, p);
+});
+cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pos(e); line(last, p); last = p; });
+cv.addEventListener('pointerup', () => (last = null));
+cv.addEventListener('pointercancel', () => (last = null));
+</script>
+</body>
+</html>

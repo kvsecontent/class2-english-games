@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 5rem; width: 100%; max-width: 70rem; }
+  .w { border: 0.3rem solid var(--line); background: #fff; border-radius: 1.4rem; box-shadow: var(--shadow); font-family: var(--read); font-size: 2.1rem; font-weight: 700;
+    min-height: 3.9rem; padding: 0.2rem 1rem; display: flex; align-items: center; justify-content: center; gap: 0.8rem; color: var(--ink); }
+  .w, .w span { line-height: 1; }
+  .w span { font-size: 2.4rem; }
+  .w.picked { border-color: var(--orange); background: #fff4e6; outline: none; }
+  .w.done { color: #fff; border-color: transparent; animation: pop 0.35s; }
+  .w.no { border-color: var(--red); animation: shake 0.4s; }
+  .made { font-family: var(--read); font-size: 2rem; margin: 0.4rem 0; min-height: 2.6rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Match the words to make pairs. Tap a word on the left, then its partner on the right. Each pair gets the same colour!</p>
+  <div class="cols" id="cols"></div>
+  <div class="row"><div class="made" id="made"></div><button class="big-btn ghost" id="reset">🔁 Start again</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Word Pairs', subtitle: 'Badal and Moti · Let us learn · B', back: '../../index.html#c3-ch2' });
+
+/* The six pairs from the book. */
+const PAIRS = [['paper', '📄', 'pencil', '✏️'], ['chair', '🪑', 'table', '🟫'], ['bat', '🏏', 'ball', '⚾'], ['needle', '🪡', 'thread', '🧵'], ['lock', '🔒', 'key', '🔑'], ['idli', '🍘', 'sambar', '🍲']];
+const COLS = ['#e63946', '#2f7de1', '#2bb673', '#ff8a3d', '#8a5cf6', '#13b5b1'];
+let picked = null, done = 0;
+
+function build() {
+  picked = null; done = 0;
+  G.$('#made').textContent = '';
+  const left = G.shuffle(PAIRS), right = G.shuffle(PAIRS);
+  G.$('#cols').innerHTML = left.map((p, k) =>
+    `<button class="w" data-side="l" data-p="${p[0]}"><span>${p[1]}</span>${p[0]}</button>` +
+    `<button class="w" data-side="r" data-p="${right[k][0]}"><span>${right[k][3]}</span>${right[k][2]}</button>`).join('');
+  G.$$('.w').forEach((b) => (b.onclick = () => tap(b)));
+}
+function tap(b) {
+  if (b.classList.contains('done')) return;
+  if (!picked || picked.dataset.side === b.dataset.side) {
+    if (picked) picked.classList.remove('picked');
+    picked = b; b.classList.add('picked'); G.sfx('pop');
+    G.say(b.textContent.replace(/\p{Extended_Pictographic}/gu, '').trim());
+    return;
+  }
+  if (picked.dataset.p === b.dataset.p) {
+    const c = COLS[done % COLS.length];
+    [picked, b].forEach((x) => { x.classList.remove('picked'); x.classList.add('done'); x.style.background = c; });
+    const p = PAIRS.find((x) => x[0] === b.dataset.p);
+    G.$('#made').innerHTML = `🎉 <b>${p[0]} and ${p[2]}</b>`;
+    G.say(`${p[0]} and ${p[2]}`);
+    G.star(); G.sfx('good');
+    picked = null;
+    if (++done === PAIRS.length) setTimeout(() => G.end({ title: 'Perfect pairs!', msg: 'You matched all six pairs.', onReplay: build }), 1200);
+  } else {
+    b.classList.add('no'); G.sfx('bad');
+    setTimeout(() => b.classList.remove('no'), 450);
+  }
+}
+G.$('#reset').onclick = build;
+build();
+</script>
+</body>
+</html>

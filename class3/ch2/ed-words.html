@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 1rem; }
+  .lesson { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin: 0.6rem 0 1.2rem; }
+  .lesson button { border: 0; border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 2.6rem; padding: 0.5rem 1.4rem; }
+  .lesson b, .machine .ed, .q .past b { color: var(--red); }
+  .machine { display: flex; align-items: center; justify-content: center; gap: 1rem; font-family: var(--read); font-size: 4rem; font-weight: 700; margin: 1rem 0; flex-wrap: wrap; }
+  .machine .base { background: #e7f1ff; border-radius: 1rem; padding: 0.2rem 1.2rem; }
+  .machine .ed { background: #ffe1e3; border-radius: 1rem; padding: 0.2rem 1rem; border: 0; font-family: var(--read); font-size: 4rem; font-weight: 700; box-shadow: var(--shadow); }
+  .machine .out { min-width: 14rem; color: var(--green); border-bottom: 0.3rem dashed var(--line); }
+  .q .e { font-size: 6rem; line-height: 1; }
+  .q .day { font-family: var(--read); font-size: 2.6rem; margin: 0.3rem 0; }
+  .q .past { font-family: var(--read); font-size: 2.6rem; margin-bottom: 1.2rem; }
+  .q .past .gap { color: var(--orange); border-bottom: 0.3rem dashed var(--orange); padding: 0 1rem; }
+  .choice { font-family: var(--read); }
+  .rule { font-size: 1.6rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mMake">➕ Add "ed"</button>
+    <button class="big-btn orange" id="mGame">🎯 Yesterday game</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Add "ed"', subtitle: 'Badal and Moti · Let us learn · A', back: '../../index.html#c3-ch2' });
+
+const LESSON = ['lived', 'loved', 'shared', 'gathered', 'thanked'];
+const BOOK = ['walk', 'play', 'talk', 'ask', 'touch'];
+const MORE = [['jump', '🦘'], ['help', '🤝'], ['open', '🚪'], ['look', '👀'], ['cook', '🍳'], ['kick', '⚽'], ['clean', '🧹'], ['paint', '🎨']];
+const EMO = { walk: '🚶', play: '⚽', talk: '🗣️', ask: '🙋', touch: '✋' };
+const area = G.$('#area');
+
+function make() {
+  area.innerHTML = `<p class="rule">These words from the lesson end with <b style="color:var(--red)">ed</b>. These actions have <b>already happened</b>.</p>
+    <div class="lesson">${LESSON.map((w) => `<button data-w="${w}">${w.slice(0, -2)}<b>${w.slice(-2)}</b></button>`).join('')}</div>
+    <div class="card center" style="width:100%;max-width:80rem">
+      <div class="progress" id="pg"></div>
+      <div class="machine"><span class="base" id="base"></span>+<button class="ed" id="ed">ed</button>=<span class="out" id="out">?</span></div>
+      <p class="hint">Tap <b>ed</b> to add it!</p>
+      <div class="feedback" id="fb"></div>
+    </div>`;
+  G.$$('.lesson button').forEach((b) => (b.onclick = () => G.say(b.dataset.w)));
+  let i = 0;
+  const show = () => {
+    if (i >= BOOK.length) { G.end({ title: 'Well done!', msg: 'walked, played, talked, asked, touched!', onReplay: make }); return; }
+    G.progress(G.$('#pg'), i, BOOK.length);
+    G.$('#base').textContent = EMO[BOOK[i]] + ' ' + BOOK[i];
+    G.$('#out').textContent = '?';
+    G.$('#fb').textContent = '';
+    G.say(BOOK[i]);
+  };
+  G.$('#ed').onclick = () => {
+    if (i >= BOOK.length || G.$('#out').textContent !== '?') return;
+    const w = BOOK[i] + 'ed';
+    G.$('#out').textContent = w;
+    G.star();
+    G.sfx('good');
+    G.feedback(G.$('#fb'), true, `🎉 Yesterday I <b>${w}</b>.`);
+    G.say(`${BOOK[i]} plus e d. ${w}. Yesterday I ${w}.`);
+    i++;
+    setTimeout(show, 2600);
+  };
+  show();
+}
+
+function game() {
+  area.innerHTML = '<p class="hint">Today I do it. Yesterday I … did it! Tap the right word.</p><div class="card" id="game" style="width:100%;max-width:76rem"></div>';
+  const items = [...BOOK.map((w) => [w, EMO[w]]), ...MORE];
+  G.quiz({
+    el: G.$('#game'),
+    items: items.map(([w, e]) => ({ w, e })),
+    question: (it) => `<div class="e">${it.e}</div><div class="day">Today I <b>${it.w}</b>.</div>
+      <div class="past">Yesterday I <span class="gap">?</span>.</div>`,
+    options: (it) => G.shuffle([it.w + 'ed', it.w + 'ing', it.w + 's']).map((o) => ({ label: o, value: o })),
+    answer: (it) => it.w + 'ed',
+    onShow: (it, el) => {
+      G.say(`Today I ${it.w}. Yesterday I …`);
+      G.$$('.choice', el).forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('right')) G.$('.gap', el).innerHTML = `<b>${it.w}ed</b>`; }));
+    },
+    explain: (it) => `Yesterday I ${it.w}<b>ed</b>.`,
+    endMsg: 'You can talk about things that already happened!',
+  });
+}
+
+G.$('#mMake').onclick = make;
+G.$('#mGame').onclick = game;
+make();
+</script>
+</body>
+</html>

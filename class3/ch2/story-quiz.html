@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .e { font-size: 6rem; line-height: 1; }
+  .q .t { font-family: var(--read); font-size: 2.6rem; margin: 0.4rem 0 1.2rem; }
+  .choice { font-family: var(--read); font-size: 2rem; max-width: 36rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Answer the questions about "Badal and Moti".</p>
+  <div class="card" id="game" style="width:100%;max-width:84rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="bank.js"></script>
+<script>
+G.init({ title: 'Story Quiz', subtitle: 'Badal and Moti · Let us think · A', back: '../../index.html#c3-ch2' });
+
+/* The first four are the book's questions; the next four check more of the story. */
+G.quiz({
+  el: G.$('#game'),
+  items: BANK.slice(0, 8),
+  shuffleItems: false,
+  question: (it) => `<div class="e">${it.e}</div><div class="t">${it.t}</div>`,
+  options: (it) => G.shuffle(it.o).map((o) => ({ label: o, value: o })),
+  answer: (it) => it.o[0],
+  onShow: (it) => G.say(it.t),
+  endMsg: 'You remember the story of Badal and Moti!',
+});
+</script>
+</body>
+</html>
