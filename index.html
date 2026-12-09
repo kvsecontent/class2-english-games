@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Class 2 English – Mridang Games</title>
+<title>English Fun Games – Class 2 & 3</title>
 <link rel="stylesheet" href="assets/style.css">
 <style>
   .hero {
@@ -50,6 +50,14 @@
   .game .ic { font-size: 3rem; line-height: 1.1; }
   .game b { font-size: 1.5rem; }
   .game em { font-style: normal; color: var(--muted); font-size: 1.05rem; font-weight: 600; }
+  .classes { display: flex; gap: 0.8rem; padding: 0.8rem 1.6rem 0; background: #fff; }
+  .cls {
+    border: 0.25rem solid var(--line); background: #fff; border-radius: 1.2rem;
+    font-size: 1.5rem; font-weight: 800; padding: 0.4rem 1.6rem; min-height: 3.8rem;
+  }
+  .cls small { font-size: 0.95rem; font-weight: 700; color: var(--muted); margin-left: 0.4rem; }
+  .cls.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .cls.on small { color: #fff3e6; }
   .soon-box { text-align: center; padding: 3rem 1rem; font-size: 1.6rem; color: var(--muted); }
   .soon-box div { font-size: 5rem; }
 </style>
@@ -59,15 +67,17 @@
     <div class="logo">🎒</div>
     <div>
       <h1>English Fun Games</h1>
-      <p>Class 2 · Mridang · Tap a chapter, then tap a game!</p>
+      <p id="sub">Tap your class, then a chapter, then a game!</p>
     </div>
     <div class="spacer"></div>
     <button class="tb-btn" onclick="document.documentElement.requestFullscreen?.()">⛶ Full screen</button>
   </div>
 
+  <nav class="classes" id="classes"></nav>
   <nav class="tabs" id="tabs"></nav>
   <main class="stage" id="main"></main>
 
+<script src="class3/chapters.js"></script>
 <script>
 /* Chapters of Mridang (Class 2). Add games to a chapter to switch its tab on. */
 const COLORS = { recite: '#e63946', speak: '#2f7de1', listen: '#13b5b1', read: '#ff8a3d', write: '#2bb673', think: '#8a5cf6', play: '#ff6fa8', tug: '#8b5a2b' };
@@ -559,19 +569,40 @@ const CHAPTERS = [
   },
 ];
 
+/* Class 3 chapters live in class3/chapters.js (CHAPTERS3); their links already start with class3/. */
+const CLASSES = [
+  { id: 2, book: 'Mridang', chapters: CHAPTERS },
+  { id: 3, book: 'Santoor', chapters: typeof CHAPTERS3 !== 'undefined' ? CHAPTERS3 : [] },
+];
+const classesNav = document.getElementById('classes');
 const tabs = document.getElementById('tabs');
 const main = document.getElementById('main');
+let cls = CLASSES[0];
+
+/* Hash: #ch5 = Class 2 chapter 5 (old links keep working), #c3-ch1 = Class 3 chapter 1. */
+function fromHash() {
+  const m = location.hash.match(/(?:c(\d+)-)?ch(\d+)/);
+  return { c: +(m?.[1] || 2), n: +(m?.[2] || 1) };
+}
+
+function pickClass(id, n = 1) {
+  cls = CLASSES.find((c) => c.id === id) || CLASSES[0];
+  [...classesNav.children].forEach((b) => b.classList.toggle('on', +b.dataset.c === cls.id));
+  tabs.innerHTML = cls.chapters.map((c) => `
+    <button class="tab ${c.sections.length ? '' : 'soon'}" data-n="${c.n}">Chapter ${c.n}<small>${c.title}</small></button>`).join('');
+  show(n);
+}
 
 function show(n) {
-  const ch = CHAPTERS.find((c) => c.n === n) || CHAPTERS[0];
+  const ch = cls.chapters.find((c) => c.n === n) || cls.chapters[0];
   [...tabs.children].forEach((b) => b.classList.toggle('on', +b.dataset.n === ch.n));
-  history.replaceState(null, '', '#ch' + ch.n);
+  history.replaceState(null, '', (cls.id === 2 ? '#ch' : `#c${cls.id}-ch`) + ch.n);
   if (!ch.sections.length) {
-    main.innerHTML = `<div class="soon-box"><div>🚧</div>Chapter ${ch.n} games are coming soon!</div>`;
+    main.innerHTML = `<div class="soon-box"><div>🚧</div>Class ${cls.id} · Chapter ${ch.n} games are coming soon!</div>`;
     return;
   }
   main.innerHTML = `
-    <div class="chap-head"><h2>Chapter ${ch.n} · ${ch.title}</h2><span>${ch.unit}</span></div>
+    <div class="chap-head"><h2>Chapter ${ch.n} · ${ch.title}</h2><span>Class ${cls.id} · ${cls.book} · ${ch.unit}</span></div>
     <div class="grid">${ch.sections.map((s) => s.games.map((g) => `
       <a class="game" href="${g.href}" style="border-color:${COLORS[s.key]}55">
         <span class="tag" style="background:${COLORS[s.key]}">${s.name}</span>
@@ -580,12 +611,13 @@ function show(n) {
     </div>`;
 }
 
-tabs.innerHTML = CHAPTERS.map((c) => `
-  <button class="tab ${c.sections.length ? '' : 'soon'}" data-n="${c.n}">Chapter ${c.n}<small>${c.title}</small></button>`).join('');
+classesNav.innerHTML = CLASSES.map((c) => `<button class="cls" data-c="${c.id}">Class ${c.id}<small>${c.book}</small></button>`).join('');
+classesNav.addEventListener('click', (e) => { const b = e.target.closest('.cls'); if (b) pickClass(+b.dataset.c); });
 tabs.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) show(+b.dataset.n); });
 
-show(+(location.hash.match(/ch(\d+)/)?.[1] || 1));
-window.addEventListener('hashchange', () => show(+(location.hash.match(/ch(\d+)/)?.[1] || 1)));
+const start = () => { const h = fromHash(); pickClass(h.c, h.n); };
+start();
+window.addEventListener('hashchange', start);
 </script>
 </body>
 </html>

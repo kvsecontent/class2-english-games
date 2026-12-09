@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .poem-wrap { display: grid; grid-template-columns: 1fr 22rem; gap: 1.4rem; align-items: start; }
+  .poem { font-family: var(--read); font-size: 2.8rem; line-height: 1.6; }
+  .poem h2 { font-family: var(--head); margin: 0 0 0.6rem; font-size: 2.4rem; }
+  .stanza { margin: 0 0 1.2rem; padding: 0.4rem 1rem; border-radius: 1rem; }
+  .stanza.now { background: #fff4cc; }
+  .line { display: block; border-radius: 0.6rem; padding: 0 0.3rem; transition: background 0.2s; }
+  .line.now { background: #ffd34d; }
+  .w { cursor: pointer; border-radius: 0.4rem; }
+  .show-colours .w.col { font-weight: 700; padding: 0 0.3rem; border-radius: 0.5rem; }
+  .side { display: flex; flex-direction: column; gap: 0.8rem; position: sticky; top: 6rem; }
+  .side .big-btn { width: 100%; }
+  .pack { font-size: 4rem; text-align: center; letter-spacing: -0.6rem; }
+  @media (max-width: 900px) { .poem-wrap { grid-template-columns: 1fr; } .side { position: static; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="poem-wrap">
+    <div class="card poem" id="poem"><h2>Colours</h2></div>
+    <div class="side">
+      <div class="pack">🖍️🖍️🖍️🖍️🖍️🖍️</div>
+      <button class="big-btn green" id="readAll">▶ Read the poem</button>
+      <button class="big-btn orange" id="echo">🗣️ My turn, your turn</button>
+      <button class="big-btn ghost" id="stop">⏹ Stop</button>
+      <button class="big-btn purple" id="cols">🌈 Show the colours</button>
+      <div class="card" style="font-size:1.2rem"><b>Tap any word to hear it.</b><br>Two friends share their crayons — then they have a full pack!</div>
+    </div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Poem Time: Colours', subtitle: 'Colours · Let us recite', back: '../../index.html#c3-ch1' });
+
+const POEM = [
+  ['You have a few crayons,', 'Red, yellow and blue.', 'Green, purple and black,', 'I have some too.'],
+  ['I need the red', 'and you need the black.', 'If we share our crayons,', 'we have a full pack!'],
+];
+const COL = { red: '#e63946', yellow: '#f2b705', blue: '#2f7de1', green: '#2bb673', purple: '#8a5cf6', black: '#222' };
+
+const poemEl = G.$('#poem');
+poemEl.insertAdjacentHTML('beforeend', POEM.map((st) => `<div class="stanza">` + st.map((ln) =>
+  `<span class="line">` + ln.split(' ').map((w) => {
+    const bare = w.toLowerCase().replace(/[^a-z]/g, '');
+    return COL[bare] ? `<span class="w col" data-w="${bare}" data-c="${COL[bare]}">${w}</span>` : `<span class="w" data-w="${bare}">${w}</span>`;
+  }).join(' ') + '</span>').join('') + '</div>').join(''));
+
+poemEl.addEventListener('click', (e) => { const w = e.target.closest('.w'); if (w) { stopAll(); G.say(w.dataset.w, { rate: 0.7 }); } });
+
+const lines = G.$$('.line');
+let token = 0;
+const clearMarks = () => G.$$('.now').forEach((e) => e.classList.remove('now'));
+function stopAll() { token++; speechSynthesis.cancel(); clearMarks(); }
+function readFrom(i, pauseMs) {
+  const my = token;
+  if (i >= lines.length) { clearMarks(); if (pauseMs) { G.star(3); G.confetti(20); } return; }
+  clearMarks();
+  lines[i].classList.add('now');
+  lines[i].parentElement.classList.add('now');
+  G.say(lines[i].textContent, { rate: 0.75, onend: () => { if (my === token) setTimeout(() => readFrom(i + 1, pauseMs), pauseMs || 350); } });
+}
+G.$('#readAll').onclick = () => { stopAll(); readFrom(0, 0); };
+G.$('#echo').onclick = () => { stopAll(); readFrom(0, 3200); };
+G.$('#stop').onclick = stopAll;
+G.$('#cols').onclick = () => {
+  const on = poemEl.classList.toggle('show-colours');
+  G.$$('.w.col').forEach((w) => { w.style.background = on ? w.dataset.c : ''; w.style.color = on ? '#fff' : ''; });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .e { font-size: 6rem; line-height: 1; }
+  .q .t { font-family: var(--read); font-size: 2.6rem; margin: 0.4rem 0 1.2rem; }
+  .choice { font-family: var(--read); font-size: 2rem; max-width: 34rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Answer the questions about the poem "Colours".</p>
+  <div class="card" id="game" style="width:100%;max-width:84rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Poem Quiz', subtitle: 'Colours · Let us recite · A', back: '../../index.html#c3-ch1' });
+
+/* o[0] is the right answer. */
+const ITEMS = [
+  { e: '👧🧒', t: 'How many children are there in the poem?', o: ['two', 'one', 'five'] },
+  { e: '🖍️', t: 'You have a few crayons: red, yellow and ____.', o: ['blue', 'pink', 'white'] },
+  { e: '🖍️', t: 'Green, purple and ____, I have some too.', o: ['black', 'brown', 'orange'] },
+  { e: '🔴', t: 'I need the ____.', o: ['red', 'green', 'purple'] },
+  { e: '⚫', t: 'And you need the ____.', o: ['black', 'yellow', 'blue'] },
+  { e: '🤝', t: 'Why did the children want to share the crayons?', o: ['Each one needed a colour the other had.', 'They did not like their crayons.', 'They wanted to break them.'] },
+  { e: '📦', t: 'How can the children in the poem have a full pack?', o: ['If they share their crayons.', 'If they hide their crayons.', 'If they throw their crayons.'] },
+];
+
+G.quiz({
+  el: G.$('#game'),
+  items: ITEMS,
+  shuffleItems: false,
+  question: (it) => `<div class="e">${it.e}</div><div class="t">${it.t}</div>`,
+  options: (it) => G.shuffle(it.o).map((o) => ({ label: o, value: o })),
+  answer: (it) => it.o[0],
+  onShow: (it) => G.say(it.t.replace(/_+/g, 'blank')),
+  endMsg: 'Sharing makes a full pack!',
+});
+</script>
+</body>
+</html>

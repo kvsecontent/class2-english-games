@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.8rem; }
+  .letters { display: grid; grid-template-columns: repeat(13, 1fr); gap: 0.5rem; width: 100%; max-width: 100rem; }
+  .L { border: 0; border-radius: 1rem; font-family: var(--read); font-size: 2.6rem; font-weight: 700; color: #fff; min-height: 4.6rem; box-shadow: 0 0.35rem 0 rgba(0, 0, 0, 0.18); }
+  .L.on { outline: 0.35rem solid var(--ink); outline-offset: 0.15rem; }
+  .show { margin-top: 1.2rem; width: 100%; max-width: 90rem; min-height: 18rem; display: flex; align-items: center; gap: 2rem; }
+  .show .big { font-family: var(--read); font-size: 11rem; font-weight: 700; line-height: 1; flex: none; width: 15rem; text-align: center; }
+  .show .sent { font-family: var(--read); font-size: 3.2rem; line-height: 1.4; }
+  .show .sent .hl { color: var(--red); font-weight: 700; text-decoration: underline; }
+  .q .seq { display: flex; gap: 0.8rem; justify-content: center; margin: 1rem 0 1.4rem; }
+  .q .seq span { width: 6rem; height: 6.6rem; border-radius: 1rem; background: #e7f1ff; font-family: var(--read); font-size: 4rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .q .seq span.gap { background: #fffaf0; border: 0.3rem dashed var(--orange); color: var(--orange); }
+  .choice { font-family: var(--read); font-size: 3.4rem; min-width: 7rem; }
+  @media (max-width: 900px) { .letters { grid-template-columns: repeat(7, 1fr); } .show { flex-direction: column; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mFun">🅰️ Fun lines</button>
+    <button class="big-btn orange" id="mGame">❓ Missing letter</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'A to Z Fun Lines', subtitle: 'Colours · Let us learn · C · 26 letters', back: '../../index.html#c3-ch1' });
+
+const LINES = {
+  A: 'Anu eats an apple.', B: 'Basu has a bat and a ball.', C: 'Chandu likes cabbage and carrots.', D: 'Dinesh dances day and night.',
+  E: 'Esha enjoys an elephant ride.', F: 'Faiz feeds a fish.', G: 'Govind goes to get guavas.', H: 'Hari helps Hemant.',
+  I: 'I like ice-cream.', J: 'Jack just jumps down.', K: 'Kavita keeps the kittens on her knees.', L: 'Lata loves lemonade.',
+  M: 'Madhav mixes milk and mango pulp.', N: 'Navneet writes his name on new notebooks.', O: 'Om opens a box of oranges.',
+  P: 'Prema puts a pencil in her pocket.', Q: 'Queue up quietly.', R: 'Radha rolls the red ribbon.', S: 'Six sparrows sit on a sack.',
+  T: 'The teacher tells a tale.', U: 'Usha uses an umbrella.', V: 'Vishnu visits a village in a van.',
+  W: 'We see a watchman near the white wall.', X: 'X is the last letter in ox, fox and box.', Y: 'Yasmeen and Yana are friends.', Z: 'Zebras graze in the zoo.',
+};
+const ABC = Object.keys(LINES);
+const COLS = ['#e63946', '#ff8a3d', '#f2b705', '#2bb673', '#13b5b1', '#2f7de1', '#8a5cf6', '#ff6fa8'];
+const area = G.$('#area');
+
+function fun() {
+  area.innerHTML = `<div class="letters">${ABC.map((l, k) => `<button class="L" data-l="${l}" style="background:${COLS[k % COLS.length]}">${l}</button>`).join('')}</div>
+    <div class="card show" id="show"><div class="big">🔤</div><div class="sent">There are <b>26 letters</b> in the English alphabet. Tap a letter!</div></div>
+    <div class="row" style="margin-top:1rem"><button class="big-btn green" id="sing">🎵 Say A to Z</button></div>`;
+  G.$$('.L').forEach((b) => (b.onclick = () => open(b.dataset.l)));
+  G.$('#sing').onclick = () => G.say(ABC.join(', '), { rate: 0.9 });
+}
+function open(l) {
+  G.$$('.L').forEach((b) => b.classList.toggle('on', b.dataset.l === l));
+  // Mark the letter wherever it starts a word, so children notice the repeated sound.
+  const sent = LINES[l].split(' ').map((w) => (w[0].toUpperCase() === l ? `<span class="hl">${w}</span>` : w)).join(' ');
+  G.$('#show').innerHTML = `<div class="big">${l}${l.toLowerCase()}</div><div class="sent">${sent}</div><button class="say" id="again">🔊</button>`;
+  const read = () => G.say(LINES[l], { rate: 0.75 });
+  G.$('#again').onclick = read;
+  read();
+}
+
+function game() {
+  area.innerHTML = '<p class="hint">Which letter is missing?</p><div class="card" id="game" style="width:100%;max-width:76rem"></div>';
+  const items = G.shuffle(ABC.slice(1, 25)).slice(0, 10).map((l) => {
+    const k = ABC.indexOf(l);
+    return { l, seq: [ABC[k - 1], l, ABC[k + 1]].filter(Boolean) };
+  });
+  G.quiz({
+    el: G.$('#game'),
+    items,
+    question: (it) => `<div class="seq">${it.seq.map((x) => (x === it.l ? '<span class="gap">?</span>' : `<span>${x}</span>`)).join('')}</div>`,
+    options: (it) => G.shuffle([it.l, ...G.shuffle(ABC.filter((x) => !it.seq.includes(x))).slice(0, 2)]).map((x) => ({ label: x, value: x })),
+    answer: (it) => it.l,
+    onShow: (it, el) => G.$$('.choice', el).forEach((b) => b.addEventListener('click', () => { if (b.classList.contains('right')) G.$('.gap', el).textContent = it.l; })),
+    explain: (it) => `${it.seq.join(', ')}`,
+    endMsg: 'You know the alphabet order!',
+  });
+}
+
+G.$('#mFun').onclick = fun;
+G.$('#mGame').onclick = game;
+fun();
+</script>
+</body>
+</html>

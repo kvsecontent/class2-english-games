@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .eq { display: flex; align-items: center; justify-content: center; gap: 1rem; font-family: var(--read); font-size: 3.6rem; font-weight: 700; margin: 0.6rem 0 1.2rem; flex-wrap: wrap; }
+  .eq .a { background: #e7f1ff; border-radius: 1rem; padding: 0.2rem 1rem; }
+  .eq .b { min-width: 9rem; border-radius: 1rem; padding: 0.2rem 1rem; border: 0.3rem dashed var(--orange); color: var(--orange); }
+  .eq .n { min-width: 12rem; color: var(--green); }
+  .q .clue { font-size: 8rem; line-height: 1; }
+  .q .clue.hide { filter: blur(1.2rem); }
+  .choice { font-family: var(--read); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Words have friends too! Join each word with its friend-word to make a new word.</p>
+  <div class="card" id="game" style="width:100%;max-width:80rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Friend Words', subtitle: 'Colours · Let us do · Join the words', back: '../../index.html#c3-ch1' });
+
+/* From the book: rain, blue, news, basket, earth + paper, ball, bow, worm, berry. */
+const ITEMS = [
+  { a: 'rain', b: 'bow', e: '🌈' },
+  { a: 'blue', b: 'berry', e: '🫐' },
+  { a: 'news', b: 'paper', e: '📰' },
+  { a: 'basket', b: 'ball', e: '🏀' },
+  { a: 'earth', b: 'worm', e: '🪱' },
+];
+const FRIENDS = ITEMS.map((x) => x.b);
+
+G.quiz({
+  el: G.$('#game'),
+  items: ITEMS,
+  question: (it) => `<div class="clue hide">${it.e}</div>
+    <div class="eq"><span class="a">${it.a}</span>+<span class="b">?</span>=<span class="n">?</span></div>`,
+  options: () => G.shuffle(FRIENDS).map((f) => ({ label: f, value: f })),
+  answer: (it) => it.b,
+  onShow: (it, el) => {
+    G.say(it.a + ' and which word?');
+    G.$$('.choice', el).forEach((btn) => btn.addEventListener('click', () => {
+      if (!btn.classList.contains('right')) return;
+      G.$('.b', el).textContent = it.b;
+      G.$('.n', el).textContent = it.a + it.b;
+      G.$('.clue', el).classList.remove('hide');
+    }));
+  },
+  explain: (it) => `${it.a} + ${it.b} = <b>${it.a}${it.b}</b>`,
+  endMsg: 'You made new words with friend-words!',
+});
+</script>
+</body>
+</html>

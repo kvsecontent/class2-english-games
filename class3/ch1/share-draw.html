@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .studio { display: grid; grid-template-columns: 8rem 1fr 22rem; gap: 1rem; height: calc(100vh - 7.5rem); }
+  .tools { display: flex; flex-direction: column; gap: 0.6rem; align-items: center; overflow-y: auto; }
+  .crayon { width: 6.6rem; height: 3.4rem; border: 0; border-radius: 0.6rem 2rem 2rem 0.6rem; color: #fff; font-weight: 800; font-size: 1rem; text-shadow: 0 1px 2px #000; flex: none; box-shadow: var(--shadow); }
+  .crayon.on { outline: 0.35rem solid var(--ink); outline-offset: 0.15rem; }
+  .tool { width: 5.2rem; height: 4.2rem; border-radius: 1rem; border: 0.2rem solid var(--line); background: #fff; font-size: 2rem; flex: none; }
+  .tool.on { background: #fff4cc; border-color: var(--yellow); }
+  .canvas-box { position: relative; background: #fff; border-radius: var(--radius); border: 0.25rem solid var(--line); overflow: hidden; touch-action: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .side { display: flex; flex-direction: column; gap: 0.8rem; overflow-y: auto; }
+  .round { font-size: 1.4rem; font-weight: 800; text-align: left; }
+  .round.on { background: #fff4cc; border-color: var(--yellow); }
+  .round small { display: block; font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+  .ask { font-family: var(--read); font-size: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="studio stage" style="max-width:none;padding-top:0.8rem">
+  <div class="tools" id="tools"></div>
+  <div class="canvas-box" id="box"><canvas id="cv"></canvas></div>
+  <div class="side">
+    <button class="card round" data-r="0">1️⃣ Only 3 crayons<small>green, blue, red</small></button>
+    <button class="card round" data-r="1">2️⃣ Now 6 crayons<small>blue, green, red, yellow, brown, orange</small></button>
+    <button class="card round" data-r="2">3️⃣ Share with a friend!<small>full pack – all the colours</small></button>
+    <div class="card ask" id="ask"></div>
+    <button class="big-btn green" id="done">⭐ I finished!</button>
+  </div>
+</div>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Share and Draw', subtitle: 'Colours · Think and say', back: '../../index.html#c3-ch1' });
+
+const ALL = { green: '#2bb673', blue: '#2f7de1', red: '#e63946', yellow: '#ffc93c', brown: '#8b5a2b', orange: '#ff8a3d', purple: '#8a5cf6', black: '#222222', pink: '#ff6fa8', grey: '#9aa0ad' };
+const ROUNDS = [
+  { cols: ['green', 'blue', 'red'], ask: 'You have only green, blue and red crayons. Talk in pairs: what would you draw?' },
+  { cols: ['blue', 'green', 'red', 'yellow', 'brown', 'orange'], ask: 'Now you have six crayons. What can you draw? Draw here!' },
+  { cols: Object.keys(ALL), ask: 'You shared crayons with a friend. Now you have a full pack! Do you share things with your friends?' },
+];
+let color = 'green', size = 12, mode = 'pen';
+
+const cv = G.$('#cv'), box = G.$('#box'), ctx = cv.getContext('2d');
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+function fit() {
+  const keep = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
+  cv.width = box.clientWidth * dpr; cv.height = box.clientHeight * dpr;
+  if (keep) ctx.putImageData(keep, 0, 0);
+}
+fit();
+window.addEventListener('resize', fit);
+
+function setRound(r) {
+  const R = ROUNDS[r];
+  G.$$('.round').forEach((b) => b.classList.toggle('on', +b.dataset.r === r));
+  G.$('#ask').textContent = '💬 ' + R.ask;
+  G.say(R.ask);
+  if (!R.cols.includes(color)) color = R.cols[0];
+  G.$('#tools').innerHTML = R.cols.map((c) => `<button class="crayon ${c === color ? 'on' : ''}" data-c="${c}" style="background:${ALL[c]}">${c}</button>`).join('') +
+    `<button class="tool on" data-m="pen">✏️</button><button class="tool" data-m="fat">🖌️</button><button class="tool" data-m="eraser">🧽</button><button class="tool" data-m="clear">🗑️</button>`;
+  mode = 'pen'; size = 12;
+}
+G.$('#tools').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.c) {
+    color = b.dataset.c;
+    G.$$('.crayon').forEach((x) => x.classList.toggle('on', x === b));
+    G.say(color);
+    if (mode === 'eraser') mode = 'pen';
+    return;
+  }
+  if (b.dataset.m === 'clear') { if (confirm('Clear the drawing?')) ctx.clearRect(0, 0, cv.width, cv.height); return; }
+  mode = b.dataset.m;
+  size = mode === 'fat' ? 30 : mode === 'eraser' ? 46 : 12;
+  G.$$('.tool').forEach((x) => x.classList.toggle('on', x === b));
+});
+G.$$('.round').forEach((b) => (b.onclick = () => setRound(+b.dataset.r)));
+
+let last = null;
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; };
+function stroke(a, b) {
+  ctx.globalCompositeOperation = mode === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = ALL[color]; ctx.lineWidth = size * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+}
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); last = pos(e); stroke(last, last); });
+cv.addEventListener('pointermove', (e) => { if (!last) return; const p = pos(e); stroke(last, p); last = p; });
+cv.addEventListener('pointerup', () => (last = null));
+cv.addEventListener('pointercancel', () => (last = null));
+
+G.$('#done').onclick = () => { G.star(3); G.sfx('win'); G.confetti(); G.say('Beautiful! Tell the class what you drew.'); };
+setRound(0);
+</script>
+</body>
+</html>

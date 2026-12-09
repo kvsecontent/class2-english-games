@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 1rem; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; width: 100%; }
+  .col { background: #fff; border-radius: var(--radius); border: 0.25rem solid var(--line); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .col h3 { margin: 0; font-size: 3rem; text-align: center; border-radius: 1rem; color: #fff; }
+  .word { border: 0; background: #f7f3ff; border-radius: 1rem; font-family: var(--read); font-size: 2rem; padding: 0.4rem 0.6rem; display: flex; align-items: center; gap: 0.6rem; min-height: 3.8rem; }
+  .word span { font-size: 2.4rem; }
+  .word b { color: var(--red); }
+  .q .e { font-size: 9rem; line-height: 1; }
+  .q .w { font-family: var(--read); font-size: 4rem; font-weight: 700; margin: 0.4rem 0 1rem; letter-spacing: 0.2rem; }
+  .q .w .gap { color: var(--orange); border-bottom: 0.3rem dashed var(--orange); }
+  .choice { font-family: var(--read); font-size: 3.2rem; min-width: 9rem; }
+  .say-sent { font-family: var(--read); font-size: 1.6rem; margin-top: 0.8rem; color: var(--muted); }
+  @media (max-width: 900px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mSay">🗣️ Say aloud</button>
+    <button class="big-btn orange" id="mGame">🎯 Which sound?</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'gr · cr · dr · pr', subtitle: 'Colours · Let us speak · Say aloud', back: '../../index.html#c3-ch1' });
+
+const SETS = {
+  gr: { c: '#2bb673', words: [['green', '🟩'], ['grey', '🩶'], ['grass', '🌿'], ['grapes', '🍇'], ['grandmother', '👵']] },
+  cr: { c: '#e63946', words: [['crayon', '🖍️'], ['crab', '🦀'], ['crane', '🏗️'], ['crow', '🐦‍⬛'], ['cradle', '👶']] },
+  dr: { c: '#2f7de1', words: [['draw', '✏️'], ['drum', '🥁'], ['dress', '👗'], ['drop', '💧'], ['dragon', '🐉']] },
+  pr: { c: '#8a5cf6', words: [['prince', '🤴'], ['princess', '👸'], ['prize', '🏆'], ['pray', '🙏'], ['present', '🎁']] },
+};
+const area = G.$('#area');
+
+function sayMode() {
+  area.innerHTML = `<p class="hint">Tap a word. Listen and repeat. Then make a sentence with it!</p>
+    <div class="cols">${Object.entries(SETS).map(([b, s]) => `<div class="col">
+      <h3 style="background:${s.c}">${b}</h3>
+      ${s.words.map(([w, e]) => `<button class="word" data-w="${w}"><span>${e}</span><b>${w.slice(0, 2)}</b>${w.slice(2)}</button>`).join('')}
+    </div>`).join('')}</div>
+    <p class="say-sent">💬 Example: <i>This is a green crayon. I can play the drum.</i></p>`;
+  G.$$('.word', area).forEach((b) => (b.onclick = () => G.say(b.dataset.w, { rate: 0.65 })));
+  G.$$('.col h3', area).forEach((h) => (h.onclick = () => G.say(SETS[h.textContent].words.map((x) => x[0]).join(', '), { rate: 0.7 })));
+}
+
+function game() {
+  const items = Object.entries(SETS).flatMap(([b, s]) => s.words.map(([w, e]) => ({ b, w, e })));
+  area.innerHTML = `<p class="hint">Look at the picture. Which sound does the word begin with?</p>
+    <div class="card" id="game" style="width:100%;max-width:76rem"></div>`;
+  G.quiz({
+    el: G.$('#game'),
+    items: G.shuffle(items).slice(0, 12),
+    question: (it) => `<div class="e">${it.e}</div><div class="w"><span class="gap">__</span>${it.w.slice(2)}</div>`,
+    options: () => Object.keys(SETS).map((b) => ({ label: b, value: b })),
+    answer: (it) => it.b,
+    onShow: (it, el) => {
+      G.say(it.w, { rate: 0.7 });
+      G.$$('.choice', el).forEach((b) => b.addEventListener('click', () => {
+        if (b.classList.contains('right')) G.$('.gap', el).textContent = it.b;
+      }));
+    },
+    explain: (it) => `<b>${it.b}</b> – ${it.w}`,
+    endMsg: 'You can hear gr, cr, dr and pr!',
+  });
+}
+
+G.$('#mSay').onclick = sayMode;
+G.$('#mGame').onclick = game;
+sayMode();
+</script>
+</body>
+</html>

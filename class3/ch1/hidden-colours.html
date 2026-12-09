@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .slots, .tiles { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+  .slot { width: 6rem; height: 6.6rem; border-radius: 1rem; border: 0.3rem dashed var(--orange); background: #fffaf0;
+    display: flex; align-items: center; justify-content: center; font-family: var(--read); font-size: 4rem; font-weight: 700; }
+  .slot.full { border-style: solid; border-color: var(--blue); background: #e7f1ff; }
+  .tile { width: 6rem; height: 6.6rem; border-radius: 1rem; border: 0; background: var(--purple); color: #fff;
+    font-family: var(--read); font-size: 4rem; font-weight: 700; box-shadow: 0 0.4rem 0 rgba(0, 0, 0, 0.2); }
+  .tile.used { visibility: hidden; }
+  .jumble { font-family: var(--read); font-size: 2.4rem; color: var(--muted); letter-spacing: 0.4rem; }
+  .blob { width: 9rem; height: 9rem; border-radius: 50%; margin: 0 auto; box-shadow: inset -0.8rem -0.8rem 0 rgba(0, 0, 0, 0.12); transition: background 0.4s; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+  .solved .slot { border-color: var(--green); background: #d9f7e8; animation: pop 0.35s; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Rearrange the letters to find the hidden colour. Tap the letters in the right order.</p>
+  <div class="card center" style="width:100%;max-width:80rem" id="card">
+    <div class="progress" id="pg"></div>
+    <div class="blob" id="blob">❓</div>
+    <div class="jumble" id="jumble"></div>
+    <div class="slots" id="slots"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="row"><button class="big-btn ghost" id="undo">↩ Undo</button><button class="big-btn orange" id="hint">💡 Hint</button></div>
+    <div class="feedback" id="fb"></div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Hidden Colours', subtitle: 'Colours · Let us think · Rearrange the letters', back: '../../index.html#c3-ch1' });
+
+/* The first five are from the book. */
+const WORDS = [
+  { j: 'LEBU', w: 'BLUE', c: '#2f7de1' }, { j: 'LYLEWO', w: 'YELLOW', c: '#ffc93c' }, { j: 'RENEG', w: 'GREEN', c: '#2bb673' },
+  { j: 'RUPPEL', w: 'PURPLE', c: '#8a5cf6' }, { j: 'NROBW', w: 'BROWN', c: '#8b5a2b' },
+  { j: 'DER', w: 'RED', c: '#e63946' }, { j: 'KCLAB', w: 'BLACK', c: '#222' }, { j: 'GNAROE', w: 'ORANGE', c: '#ff8a3d' }, { j: 'KNIP', w: 'PINK', c: '#ff6fa8' },
+];
+let i = 0, typed = [], firstTry = true;
+
+function round() {
+  if (i >= WORDS.length) { G.end({ title: 'Colour detective!', msg: 'You found all the hidden colours.', onReplay: () => { i = 0; round(); } }); return; }
+  const it = WORDS[i];
+  typed = []; firstTry = true;
+  G.progress(G.$('#pg'), i, WORDS.length);
+  G.$('#card').classList.remove('solved');
+  G.$('#blob').style.background = '#eee';
+  G.$('#blob').textContent = '❓';
+  G.$('#jumble').textContent = it.j;
+  G.$('#fb').textContent = '';
+  G.$('#slots').innerHTML = it.w.split('').map(() => '<div class="slot"></div>').join('');
+  G.$('#tiles').innerHTML = it.j.split('').map((ch, k) => `<button class="tile" data-k="${k}">${ch}</button>`).join('');
+  G.$$('.tile').forEach((t) => (t.onclick = () => add(t)));
+}
+function add(t) {
+  const it = WORDS[i];
+  const slots = G.$$('.slot');
+  if (typed.length >= slots.length) return;
+  typed.push(t);
+  t.classList.add('used');
+  slots[typed.length - 1].textContent = t.textContent;
+  slots[typed.length - 1].classList.add('full');
+  G.sfx('pop');
+  if (typed.length === slots.length) {
+    const word = typed.map((x) => x.textContent).join('');
+    if (word === it.w) {
+      G.$('#card').classList.add('solved');
+      G.$('#blob').style.background = it.c;
+      G.$('#blob').textContent = '';
+      if (firstTry) G.star();
+      G.sfx('good');
+      G.feedback(G.$('#fb'), true, `🎉 ${it.j} → <b>${it.w}</b>`);
+      G.say(it.w.toLowerCase());
+      i++;
+      setTimeout(round, 2200);
+    } else {
+      firstTry = false;
+      G.sfx('bad');
+      G.feedback(G.$('#fb'), false, `🙂 ${word} is not a colour. Try again!`);
+      setTimeout(clearAll, 1200);
+    }
+  }
+}
+function clearAll() { while (typed.length) undo(); }
+function undo() {
+  const t = typed.pop();
+  if (!t) return;
+  t.classList.remove('used');
+  const s = G.$$('.slot')[typed.length];
+  s.textContent = ''; s.classList.remove('full');
+}
+G.$('#undo').onclick = undo;
+G.$('#hint').onclick = () => {
+  firstTry = false;
+  const it = WORDS[i];
+  clearAll();
+  // Place the first letter for them.
+  const t = G.$$('.tile').find((x) => x.textContent === it.w[0]);
+  add(t);
+  G.say('It begins with ' + it.w[0]);
+};
+round();
+</script>
+</body>
+</html>

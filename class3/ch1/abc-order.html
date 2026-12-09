@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .title { font-size: 2rem; font-weight: 800; margin: 0.2rem 0 0.4rem; }
+  .pool, .answer { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; min-height: 6.6rem; margin: 0.8rem 0; }
+  .answer { background: #f2fbf6; border: 0.25rem dashed var(--green); border-radius: var(--radius); padding: 0.8rem; width: 100%; }
+  .wd { border: 0; border-radius: 1.2rem; background: var(--blue); color: #fff; font-family: var(--read); font-size: 2.4rem; font-weight: 700;
+    padding: 0.6rem 1.4rem; min-height: 5rem; box-shadow: 0 0.35rem 0 rgba(0, 0, 0, 0.2); }
+  .wd b { color: #ffe16b; }
+  .answer .wd { background: var(--green); animation: pop 0.3s; }
+  .wd.wrong { background: var(--red); animation: shake 0.4s; }
+  .tip { font-size: 1.4rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Look at the <b>first letter</b> of each word. Tap the words in A B C order.</p>
+  <div class="card center" style="width:100%;max-width:90rem">
+    <div class="progress" id="pg"></div>
+    <div class="title" id="title"></div>
+    <div class="pool" id="pool"></div>
+    <div class="answer" id="answer"></div>
+    <div class="tip">💡 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</div>
+    <div class="feedback" id="fb"></div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Alphabetical Order', subtitle: 'Colours · Let us learn · Arrange the words', back: '../../index.html#c3-ch1' });
+
+/* Rounds 1 and 2 are from the book. Every word in a round starts with a different letter. */
+const ROUNDS = [
+  { t: '🍎 Fruits', w: ['CHERRY', 'APPLE', 'GRAPES', 'BANANA', 'ORANGE'] },
+  { t: '🖍️ Colours', w: ['YELLOW', 'BLUE', 'PURPLE', 'GREEN', 'RED'] },
+  { t: '🐾 Animals', w: ['HEN', 'COW', 'DUCK', 'KITTEN', 'PUPPY'] },
+  { t: '🏃 Action words', w: ['SWIM', 'JUMP', 'EAT', 'RUN', 'DANCE'] },
+  { t: '👧 Names', w: ['USHA', 'BASU', 'LATA', 'OM', 'FAIZ'] },
+];
+let r = 0, mistakes = 0;
+
+function round() {
+  if (r >= ROUNDS.length) { G.end({ title: 'A B C champion!', msg: 'You can put words in alphabetical order.', onReplay: () => { r = 0; round(); } }); return; }
+  const R = ROUNDS[r];
+  mistakes = 0;
+  G.progress(G.$('#pg'), r, ROUNDS.length);
+  G.$('#title').textContent = R.t;
+  G.$('#answer').innerHTML = '';
+  G.$('#fb').textContent = '';
+  const sorted = [...R.w].sort();
+  G.$('#pool').innerHTML = G.shuffle(R.w).map((w) => `<button class="wd" data-w="${w}"><b>${w[0]}</b>${w.slice(1)}</button>`).join('');
+  G.$$('#pool .wd').forEach((b) => (b.onclick = () => {
+    const nextWord = sorted[G.$('#answer').children.length];
+    if (b.dataset.w === nextWord) {
+      G.$('#answer').append(b);
+      b.onclick = null;
+      G.sfx('pop');
+      G.say(nextWord.toLowerCase());
+      if (G.$('#answer').children.length === sorted.length) {
+        if (!mistakes) G.star(2); else G.star();
+        G.sfx('good');
+        G.feedback(G.$('#fb'), true, '🎉 ' + sorted.join(' · '));
+        r++;
+        setTimeout(round, 2600);
+      }
+    } else {
+      mistakes++;
+      b.classList.add('wrong');
+      G.sfx('bad');
+      G.feedback(G.$('#fb'), false, `Which word starts with a letter that comes first?`);
+      setTimeout(() => b.classList.remove('wrong'), 500);
+    }
+  }));
+}
+round();
+</script>
+</body>
+</html>

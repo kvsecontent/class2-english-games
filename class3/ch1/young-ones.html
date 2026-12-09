@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .e { font-size: 9rem; line-height: 1; }
+  .q .name { font-family: var(--read); font-size: 3rem; font-weight: 700; margin: 0.3rem 0 1rem; }
+  .choice { font-family: var(--read); display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+  .choice span { font-size: 4rem; line-height: 1; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Who is the baby of this animal? Tap the young one.</p>
+  <div class="card" id="game" style="width:100%;max-width:80rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Mothers and Babies', subtitle: 'Colours · Picture reading · Match the young ones', back: '../../index.html#c3-ch1' });
+
+const PAIRS = [
+  { a: 'duck', ae: '🦆', y: 'duckling', ye: '🐤' },
+  { a: 'hen', ae: '🐔', y: 'chick', ye: '🐥' },
+  { a: 'cow', ae: '🐄', y: 'calf', ye: '🐮' },
+  { a: 'cat', ae: '🐈', y: 'kitten', ye: '🐱' },
+  { a: 'dog', ae: '🐕', y: 'puppy', ye: '🐶' },
+];
+
+G.quiz({
+  el: G.$('#game'),
+  items: PAIRS,
+  question: (it) => `<div class="e">${it.ae}</div><div class="name">a ${it.a}</div>`,
+  options: (it) => G.shuffle([it, ...G.shuffle(PAIRS.filter((p) => p !== it)).slice(0, 2)]).map((p) => ({ label: `<span>${p.ye}</span>${p.y}`, value: p.y })),
+  answer: (it) => it.y,
+  onShow: (it) => G.say('Who is the baby of the ' + it.a + '?'),
+  explain: (it) => `The young one of a ${it.a} is a <b>${it.y}</b>.`,
+  endMsg: 'You know the young ones of animals!',
+});
+</script>
+</body>
+</html>

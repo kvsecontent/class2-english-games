@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .rule { font-size: 1.7rem; font-weight: 700; margin: 0 0 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; width: 100%; max-width: 90rem; }
+  .w { border: 0.25rem solid var(--line); background: #fff; border-radius: 1.4rem; box-shadow: var(--shadow);
+    font-family: var(--read); font-size: 2.6rem; font-weight: 700; min-height: 6.4rem; position: relative; }
+  .w.yes { border-color: var(--green); background: #d9f7e8; border-radius: 50%; animation: pop 0.35s; }
+  .w.yes::after { content: attr(data-e); position: absolute; right: 0.4rem; top: -0.8rem; font-size: 2.2rem; }
+  .w.no { border-color: var(--red); background: #ffe1e3; animation: shake 0.4s; }
+  .count { font-size: 1.8rem; font-weight: 800; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="rule">🏃 Words used to show actions are called <b style="color:var(--green)">action words</b>. Tap (circle) the action words!</p>
+  <div class="grid" id="grid"></div>
+  <div class="count" id="count"></div>
+  <div class="row"><button class="big-btn ghost" id="reset">🔁 Start again</button><button class="big-btn purple" id="act">🎭 Act it out!</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Find the Action Words', subtitle: 'Colours · Let us learn · A', back: '../../index.html#c3-ch1' });
+
+/* The 20 words from the book, row by row. e = picture for action words. */
+const WORDS = [
+  ['carrot'], ['laugh', '😂'], ['dance', '💃'], ['leg'], ['eat', '🍽️'],
+  ['cry', '😢'], ['swim', '🏊'], ['potato'], ['sleep', '😴'], ['play', '⚽'],
+  ['sun'], ['dig', '⛏️'], ['jump', '🦘'], ['run', '🏃'], ['book'],
+  ['face'], ['write', '✍️'], ['cat'], ['smile', '😊'], ['push', '🫸'],
+];
+const TOTAL = WORDS.filter((w) => w[1]).length;
+let found = 0;
+
+function build() {
+  found = 0;
+  G.$('#grid').innerHTML = WORDS.map(([w, e]) => `<button class="w" data-w="${w}" data-e="${e || ''}">${w}</button>`).join('');
+  count();
+  G.$$('.w').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('yes')) return;
+    const isAction = !!b.dataset.e;
+    if (isAction) {
+      b.classList.add('yes');
+      found++;
+      G.star();
+      G.sfx('good');
+      G.say(b.dataset.w);
+      count();
+      if (found === TOTAL) setTimeout(() => G.end({ title: 'Action star!', msg: `You found all ${TOTAL} action words.`, onReplay: build }), 900);
+    } else {
+      b.classList.add('no');
+      G.sfx('bad');
+      G.say(b.dataset.w + ' is not an action. We cannot do it!');
+      setTimeout(() => b.classList.remove('no'), 500);
+    }
+  }));
+}
+function count() { G.$('#count').textContent = `Found ${found} of ${TOTAL} action words`; }
+G.$('#reset').onclick = build;
+G.$('#act').onclick = () => {
+  const acts = WORDS.filter((w) => w[1]);
+  const [w, e] = acts[Math.floor(Math.random() * acts.length)];
+  G.say('Everybody, ' + w + '!');
+  G.$('#count').innerHTML = `<span style="font-size:3rem">${e} Everybody, <b>${w}</b>!</span>`;
+};
+build();
+</script>
+</body>
+</html>

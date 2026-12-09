@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 1rem; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; width: 100%; max-width: 80rem; }
+  .board div { font-family: var(--head); font-size: 4.4rem; font-weight: 800; text-align: center; border-radius: 1rem; padding: 0.2rem; background: #fff; box-shadow: var(--shadow); }
+  .board div.now { outline: 0.4rem solid var(--ink); }
+  .big { font-family: var(--head); font-size: 9rem; font-weight: 800; margin: 0.6rem 0 1rem; line-height: 1.1; }
+  .sw { border: 0.3rem solid #fff; border-radius: 1.2rem; min-width: 9rem; min-height: 5rem; font-size: 1.5rem; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; box-shadow: var(--shadow); }
+  .sw.wrong { animation: shake 0.4s; }
+  .timer { font-size: 1.6rem; font-weight: 800; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mBook">📖 Book puzzle</button>
+    <button class="big-btn orange" id="mGame">⚡ Quick game</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Colour Trick', subtitle: 'Colours · Have fun! · Read the COLOUR, not the word', back: '../../index.html#c3-ch1' });
+
+const COLS = { RED: '#e63946', GREEN: '#2bb673', BLUE: '#2f7de1', YELLOW: '#f2b705', ORANGE: '#ff8a3d', BLACK: '#222', PURPLE: '#8a5cf6' };
+const BOOK = ['YELLOW', 'BLUE', 'ORANGE', 'BLACK', 'RED', 'GREEN', 'PURPLE', 'YELLOW', 'RED', 'BLUE', 'ORANGE', 'BLACK'];
+const names = Object.keys(COLS);
+const otherInk = (w) => G.shuffle(names.filter((n) => n !== w))[0];
+const area = G.$('#area');
+
+function book() {
+  // The book's first word is YELLOW written in green; the others get a different colour each time.
+  const inks = BOOK.map((w, k) => (k === 0 ? 'GREEN' : otherInk(w)));
+  area.innerHTML = `<p class="hint">Say the <b>colour</b> you see, not the word! Example: <b style="color:${COLS.GREEN}">YELLOW</b> → say "GREEN".</p>
+    <div class="board">${BOOK.map((w, k) => `<div data-k="${k}" style="color:${COLS[inks[k]]}">${w}</div>`).join('')}</div>
+    <div class="row" style="margin-top:1.2rem">
+      <button class="big-btn green" id="step">👉 Point to the next word</button>
+      <button class="big-btn ghost" id="reveal">🔊 Say the answer</button>
+      <button class="big-btn ghost" id="mix">🔀 New colours</button>
+    </div>`;
+  let k = -1;
+  const cells = G.$$('.board div');
+  G.$('#step').onclick = () => { k = (k + 1) % cells.length; cells.forEach((c, j) => c.classList.toggle('now', j === k)); };
+  G.$('#reveal').onclick = () => { if (k >= 0) G.say(inks[k].toLowerCase()); };
+  G.$('#mix').onclick = book;
+}
+
+function quick() {
+  let i = 0, score = 0, t0 = Date.now(), firstTry = true;
+  const N = 12;
+  area.innerHTML = `<div class="card center" style="width:100%;max-width:80rem">
+      <div class="progress" id="pg"></div>
+      <div class="timer" id="tm"></div>
+      <div class="big" id="word"></div>
+      <div class="row" id="btns"></div>
+      <div class="feedback" id="fb"></div></div>`;
+  const opts = ['RED', 'GREEN', 'BLUE', 'YELLOW', 'ORANGE', 'BLACK'];
+  G.$('#btns').innerHTML = opts.map((n) => `<button class="sw" data-n="${n}" style="background:${COLS[n]}">${n.toLowerCase()}</button>`).join('');
+  let ink;
+  const next = () => {
+    if (i >= N) {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      G.end({ title: 'Tricky brain!', msg: `You got ${score} of ${N} right in ${secs} seconds.`, onReplay: quick });
+      return;
+    }
+    firstTry = true;
+    G.progress(G.$('#pg'), i, N);
+    const w = G.shuffle(opts)[0];
+    ink = G.shuffle(opts.filter((n) => n !== w))[0];
+    const el = G.$('#word');
+    el.textContent = w;
+    el.style.color = COLS[ink];
+    G.$('#fb').textContent = '';
+  };
+  G.$$('.sw').forEach((b) => (b.onclick = () => {
+    if (b.dataset.n === ink) {
+      if (firstTry) { score++; G.star(); }
+      G.sfx('good');
+      G.feedback(G.$('#fb'), true, '🎉 ' + ink.toLowerCase() + '!');
+      i++;
+      setTimeout(next, 700);
+    } else {
+      firstTry = false;
+      G.sfx('bad');
+      b.classList.add('wrong');
+      setTimeout(() => b.classList.remove('wrong'), 400);
+      G.feedback(G.$('#fb'), false, 'Look at the colour, not the word!');
+    }
+  }));
+  const tick = setInterval(() => { const el = G.$('#tm'); if (!el) return clearInterval(tick); el.textContent = '⏱ ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 500);
+  next();
+}
+
+G.$('#mBook').onclick = book;
+G.$('#mGame').onclick = quick;
+book();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .scene { width: 100%; max-width: 90rem; min-height: 26rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+    background: linear-gradient(#d7f0ff, #eafbe0 65%, #b9e59a); border-radius: var(--radius); border: 0.25rem solid var(--line); padding: 1.4rem; position: relative; overflow: hidden; }
+  .scene.stream { background: linear-gradient(#d7f0ff, #eafbe0 45%, #6ec1ff 46%, #3f9be0); }
+  .actors { font-size: 7rem; line-height: 1; display: flex; gap: 1.2rem; align-items: flex-end; }
+  .actors .small { font-size: 4rem; }
+  .bubbles { display: flex; flex-direction: column; gap: 0.8rem; width: 100%; max-width: 70rem; }
+  .bubble { font-family: var(--read); font-size: 2.3rem; background: #fff; border-radius: 1.4rem; padding: 0.6rem 1.2rem; box-shadow: var(--shadow); display: flex; gap: 0.8rem; align-items: center; }
+  .bubble b { font-family: var(--head); font-size: 1.3rem; color: #fff; border-radius: 1rem; padding: 0.1rem 0.8rem; flex: none; }
+  .bubble.duck b { background: var(--teal); }
+  .bubble.hen b { background: var(--orange); }
+  .bubble.say-it { cursor: pointer; }
+  .nav { margin-top: 1rem; }
+  .ride { animation: swim 3s ease-in-out infinite alternate; }
+  @keyframes swim { from { transform: translateX(-4rem); } to { transform: translateX(4rem); } }
+  .q { font-family: var(--read); font-size: 2.6rem; font-weight: 700; max-width: 70rem; }
+  .q-emo { font-size: 6rem; line-height: 1; }
+  .modes { margin-bottom: 1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mStory">📖 Picture story</button>
+    <button class="big-btn orange" id="mTalk">💬 Talk about it</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'The Hen and the Duck', subtitle: 'Colours · Picture reading', back: '../../index.html#c3-ch1' });
+
+const SCENES = [
+  { actors: '<span>🦆</span><span>🐔</span>', lines: [['duck', 'Duck', 'Come dear hen, let us go to the village fair.'], ['hen', 'Hen', 'All right. Let me bring my chicks.']] },
+  { actors: '<span>🦆</span><span class="small">🐤🐤🐤</span><span>🐔</span><span class="small">🐥🐥🐥</span>', lines: [['duck', 'Duck', 'Come ducklings, let us go.']] },
+  { stream: true, actors: '<span>🐔</span><span class="small">🐥🐥</span><span>🦆</span>', lines: [['duck', 'Duck', 'We have reached the stream.'], ['hen', 'Hen', 'I cannot swim. How shall we cross the stream?'], ['duck', 'Duck', 'I have a plan …']] },
+  { stream: true, plan: true, actors: '<span class="ride">🦆<span class="small" style="position:relative;left:-5rem;top:-3rem">🐔🐥</span></span><span class="small ride">🐤🐤🐤</span>',
+    lines: [['duck', 'Look!', 'What was the duck’s plan? Tell your friend.']] },
+];
+const TALK = [
+  { e: '🔢', q: 'How many ducklings and chicks can you see in the picture?' },
+  { e: '🤝', q: 'The duck and the hen — are they friends? How do you know?' },
+  { e: '🌊', q: 'How did the hen and the chicks cross the stream?' },
+  { e: '🙋', q: 'Have you ever helped your friend? How did you help?' },
+  { e: '😊', q: 'Did you feel happy to help your friend?' },
+];
+const area = G.$('#area');
+
+function story() {
+  let i = 0;
+  const draw = () => {
+    const s = SCENES[i];
+    area.innerHTML = `<div class="scene ${s.stream ? 'stream' : ''}">
+        <div class="actors">${s.actors}</div>
+        <div class="bubbles">${s.lines.map(([k, who, t]) => `<div class="bubble say-it ${k}"><b>${who}</b><span>${t}</span></div>`).join('')}</div>
+      </div>
+      <div class="row nav">
+        <button class="big-btn ghost" id="prev">◀</button>
+        <span class="prompt" style="margin:0">${i + 1} / ${SCENES.length}</span>
+        <button class="big-btn ghost" id="next">▶</button>
+        <button class="big-btn green" id="read">🔊 Read</button>
+      </div>`;
+    G.$$('.say-it').forEach((b) => (b.onclick = () => G.say(b.querySelector('span').textContent)));
+    G.$('#prev').onclick = () => { i = Math.max(0, i - 1); draw(); };
+    G.$('#next').onclick = () => { if (i < SCENES.length - 1) { i++; draw(); } else talk(); };
+    G.$('#read').onclick = () => readAll(s.lines);
+    readAll(s.lines);
+  };
+  draw();
+}
+function readAll(lines, k = 0) {
+  if (k >= lines.length) return;
+  G.say(lines[k][2].replace('…', ''), { onend: () => setTimeout(() => readAll(lines, k + 1), 300) });
+}
+
+function talk() {
+  let i = 0;
+  const draw = () => {
+    const t = TALK[i];
+    area.innerHTML = `<div class="card center" style="width:100%;max-width:80rem;min-height:24rem;justify-content:center;gap:1rem">
+        <div class="progress" id="pg"></div>
+        <div class="q-emo">${t.e}</div><div class="q">${t.q}</div>
+        <div class="row"><button class="say" id="sayq">🔊</button><button class="big-btn green" id="good">⭐ Good answer!</button></div>
+      </div>
+      <div class="row nav"><button class="big-btn ghost" id="prev">◀</button><button class="big-btn ghost" id="next">▶</button></div>`;
+    G.progress(G.$('#pg'), i, TALK.length);
+    G.say(t.q);
+    G.$('#sayq').onclick = () => G.say(t.q);
+    G.$('#good').onclick = (e) => { G.star(); G.sfx('good'); G.confetti(15); e.currentTarget.disabled = true; };
+    G.$('#prev').onclick = () => { i = Math.max(0, i - 1); draw(); };
+    G.$('#next').onclick = () => { if (i < TALK.length - 1) { i++; draw(); } else G.end({ title: 'Well done!', msg: 'Friends help each other!', onReplay: talk }); };
+  };
+  draw();
+}
+
+G.$('#mStory').onclick = story;
+G.$('#mTalk').onclick = talk;
+story();
+</script>
+</body>
+</html>

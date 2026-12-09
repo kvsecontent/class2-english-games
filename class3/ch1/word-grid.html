@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: auto 22rem; gap: 2rem; align-items: start; justify-content: center; }
+  .grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 0.4rem; width: min(calc(100vh - 16rem), 46rem); aspect-ratio: 1; touch-action: none; }
+  .cell { border-radius: 0.8rem; background: #fff; border: 0.2rem solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-family: var(--read); font-size: 2.4rem; font-weight: 700; text-transform: lowercase; line-height: 1; min-height: 0; }
+  .cell.sel { background: #fff0b3; border-color: var(--yellow); }
+  .cell.found { color: #fff; border-color: transparent; }
+  .list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .list div { font-family: var(--read); font-size: 2rem; background: #fff; border-radius: 1rem; padding: 0.3rem 1rem; border: 0.2rem solid var(--line); display: flex; justify-content: space-between; }
+  .list div.got { text-decoration: line-through; color: var(--muted); background: #d9f7e8; border-color: var(--green); }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; justify-items: center; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Find the action words in the grid. Slide your finger along a word (or tap its first letter, then its last letter).</p>
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+    <div class="list" id="list"></div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Action Word Grid', subtitle: 'Colours · Let us learn · B', back: '../../index.html#c3-ch1' });
+
+/* The grid exactly as in the book. Every word reads across or down. */
+const ROWS = ['puppynbh', 'tyokarqp', 'xvujwalk', 'carwnose', 'otgsrpoq', 'uyieyegg', 'givetnda', 'hveqhelp'];
+const WORDS = [['walk', '🚶'], ['yawn', '🥱'], ['pour', '🫗'], ['cough', '🤧'], ['give', '🎁'], ['see', '👀'], ['open', '📖'], ['help', '🤝']];
+const COLS = ['#e63946', '#2f7de1', '#2bb673', '#ff8a3d', '#8a5cf6', '#ff6fa8', '#13b5b1', '#8b5a2b'];
+const gridEl = G.$('#grid');
+let found = new Set(), start = null;
+
+function build() {
+  found = new Set();
+  gridEl.innerHTML = ROWS.map((r, y) => r.split('').map((ch, x) => `<div class="cell" data-x="${x}" data-y="${y}">${ch}</div>`).join('')).join('');
+  G.$('#list').innerHTML = WORDS.map(([w, e]) => `<div data-w="${w}"><span>${w}</span><span>${e}</span></div>`).join('');
+}
+const cellAt = (e) => document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.classList?.contains('cell'));
+const cell = (x, y) => gridEl.children[y * 8 + x];
+
+/* Cells on the straight line from a to b (across, down or diagonal), or null. */
+function line(a, b) {
+  const dx = Math.sign(b.x - a.x), dy = Math.sign(b.y - a.y);
+  const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  if (!(a.x === b.x || a.y === b.y || Math.abs(b.x - a.x) === Math.abs(b.y - a.y))) return null;
+  return Array.from({ length: n + 1 }, (_, k) => cell(a.x + dx * k, a.y + dy * k));
+}
+const pt = (c) => ({ x: +c.dataset.x, y: +c.dataset.y });
+function mark(cells) { G.$$('.cell.sel').forEach((c) => c.classList.remove('sel')); cells?.forEach((c) => c.classList.add('sel')); }
+
+gridEl.addEventListener('pointerdown', (e) => {
+  const c = cellAt(e);
+  if (!c) return;
+  e.preventDefault();
+  if (start && start !== c) { finish(start, c); start = null; return; }   // tap first, then tap last
+  start = c;
+  mark([c]);
+  const move = (ev) => { const d = cellAt(ev); if (d) mark(line(pt(start), pt(d))); };
+  const up = (ev) => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    const d = cellAt(ev);
+    if (d && d !== start) { finish(start, d); start = null; }
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+});
+
+function finish(a, b) {
+  const cells = line(pt(a), pt(b));
+  mark(null);
+  if (!cells) return;
+  const txt = cells.map((c) => c.textContent).join('');
+  const hit = WORDS.find(([w]) => (w === txt || w === [...txt].reverse().join('')) && !found.has(w));
+  if (hit) {
+    const col = COLS[found.size % COLS.length];
+    found.add(hit[0]);
+    cells.forEach((c) => { c.classList.add('found'); c.style.background = col; });
+    G.$(`#list [data-w="${hit[0]}"]`).classList.add('got');
+    G.star();
+    G.sfx('good');
+    G.say(hit[0]);
+    if (found.size === WORDS.length) setTimeout(() => G.end({ title: 'Word hunter!', msg: 'You found all 8 action words.', onReplay: build }), 900);
+  } else {
+    G.sfx('bad');
+  }
+}
+build();
+</script>
+</body>
+</html>
