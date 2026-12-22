@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .page { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.6rem; align-items: center; width: 100%; max-width: 110rem; }
+  .pic { border-radius: var(--radius); overflow: hidden; line-height: 0; }
+  .text { font-family: var(--read); font-size: 2.4rem; line-height: 1.55; }
+  .s { border-radius: 0.5rem; padding: 0 0.15rem; cursor: pointer; }
+  .s.now { background: #ffd34d; }
+  .hw { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .nav { margin: 1rem 0 0.6rem; }
+  .meaning { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; font-size: 1.7rem; border-radius: 1.2rem; padding: 0.8rem 1.4rem; display: none; max-width: 90vw; }
+  .meaning b { color: var(--yellow); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="card page" id="page"></div>
+  <div class="row nav">
+    <button class="big-btn ghost" id="prev">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn ghost" id="next">▶</button>
+    <button class="big-btn green" id="read">▶ Read</button><button class="big-btn ghost" id="stop">⏹</button>
+  </div>
+  <p class="hint" style="margin:0">Tap a sentence to hear it. Tap a <span class="hw">purple word</span> to see what it means.</p>
+  <div class="meaning" id="meaning"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="moon.js"></script>
+<script>
+G.init({ title: 'Story Time', subtitle: 'Chanda Mama Counts the Stars · Let us read', back: '../../index.html#c3-ch11' });
+
+/* The story retold in short, simple sentences – read it along with the book. */
+const ROUND = `<circle cx="600" cy="170" r="80" fill="#ffe27a" stroke="#e0a800" stroke-width="4"/>`;
+const KIDS = ['🧒🏽', '👧🏻', '👦🏿', '👧🏽', '🧒🏻', '👦🏽', '👧🏿', '🧒🏿'].map((k, i) => `<text x="${60 + i * 92}" y="${410 + (i % 2) * 30}" font-size="76" text-anchor="middle">${k}</text>`).join('');
+const PAGES = [
+  { pic: SCENE('night', MOON('happy', 260, 230, 1.25) + ROUND), text: 'This is Chanda Mama, the Moon. Some nights he is round like a circle. Some nights he has a different shape.' },
+  { pic: SCENE('night', MOON('count', 400, 240, 1.4)), text: 'One night he began to count the stars. One, two, three … ten … ninety-nine … a hundred! He counted on and on. Then came a big yawn.' },
+  { pic: SCENE('morning', SUN(600, 200, 1.1) + MOON('sleep', 260, 280, 1.15)), text: 'Chanda Mama fell asleep! The Sun peeped out from the clouds. It was morning.' },
+  { pic: SCENE('evening', MOON('wow', 400, 240, 1.4) + '<text x="560" y="180" font-size="110">❓</text>'), text: 'He woke up in the evening and wanted to count again. Oh no! He had forgotten where he had stopped.' },
+  { pic: SCENE('night', MOON('count', 400, 240, 1.4)), text: 'He tried night after night. But each time, he lost the count.' },
+  { pic: SCENE('night', MOON('sad', 400, 240, 1.4)), text: 'One night he was very upset. Tears rolled down his face. “I can never finish my counting!” he cried.' },
+  { pic: SCENE('evening', SUN(600, 200, 1.1) + MOON('wow', 240, 260, 1.15)), text: 'The Sun saw his tears and smiled. “Do not worry! I know how many stars there are.” Chanda Mama was surprised. “How many?” he asked.' },
+  { pic: SCENE('evening', SUN(600, 190, 1.1) + MOON('happy', 240, 230, 1.15)), text: '“There are as many stars in the sky as there are lovely children,” said the Sun joyfully.' },
+  { pic: SCENE('night', MOON('happy', 400, 200, 1.2)).replace('</svg>', KIDS + '</svg>'), text: 'Chanda Mama was so happy! Now he comes out at night, looks at the stars, looks at the children, and smiles.' },
+];
+const WORDS = { round: 'shaped like a circle', count: 'to say numbers in order to find how many', tears: 'drops of water that come from our eyes when we cry', yawn: 'to open your mouth wide when you are sleepy',
+  peeped: 'looked out quickly from behind something', upset: 'sad and worried', surprised: 'feeling wonder because you did not expect it', joyfully: 'in a very happy way', forgotten: 'not able to remember' };
+let i = 0, token = 0;
+function draw() {
+  const p = PAGES[i];
+  const ss = p.text.match(/[^.?!]+[.?!]+[”"]?(\s|$)/g) || [p.text];
+  G.$('#page').innerHTML = `<div class="pic">${p.pic}</div><div class="text">${ss.map((s) => `<span class="s">${s.replace(/[A-Za-z’']+/g, (w) => (WORDS[w.toLowerCase()] ? `<span class="hw" data-w="${w.toLowerCase()}">${w}</span>` : w))}</span>`).join('')}</div>`;
+  G.$('#num').textContent = `${i + 1} / ${PAGES.length}`;
+  G.$$('.s').forEach((s, k) => (s.onclick = (e) => {
+    if (e.target.classList.contains('hw')) return showWord(e.target.dataset.w);
+    stop(); readFrom(k, true);
+  }));
+}
+function showWord(w) {
+  stop();
+  const m = G.$('#meaning');
+  m.innerHTML = `<b>${w}</b> – ${WORDS[w]}`; m.style.display = 'block';
+  G.say(w + '. ' + WORDS[w]);
+  clearTimeout(showWord.t); showWord.t = setTimeout(() => (m.style.display = 'none'), 4000);
+}
+function readFrom(k, only) {
+  const my = token, ss = G.$$('.s');
+  if (k >= ss.length) { ss.forEach((x) => x.classList.remove('now')); return; }
+  ss.forEach((x, j) => x.classList.toggle('now', j === k));
+  G.say(ss[k].textContent, { rate: 0.8, onend: () => { if (my !== token) return; if (only) ss[k].classList.remove('now'); else setTimeout(() => my === token && readFrom(k + 1), 250); } });
+}
+function stop() { token++; speechSynthesis.cancel(); G.$$('.s.now').forEach((x) => x.classList.remove('now')); }
+G.$('#prev').onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+G.$('#next').onclick = () => { stop(); if (i < PAGES.length - 1) { i++; draw(); } else { G.star(3); G.end({ title: 'The End!', msg: 'There are as many stars as lovely children!', onReplay: () => { i = 0; draw(); } }); } };
+G.$('#read').onclick = () => { stop(); readFrom(0); };
+G.$('#stop').onclick = stop;
+draw();
+</script>
+</body>
+</html>

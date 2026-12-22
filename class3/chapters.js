@@ -145,5 +145,39 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 2 }, (_, i) => ({ n: i + 11, title: 'Coming soon', sections: [] })),
+  {
+    n: 11, unit: 'Unit 4 · The Sky', title: 'Chanda Mama Counts the Stars',
+    sections: [
+      { key: 'read', name: '📖 Let us read', games: [
+        { href: 'class3/ch11/story.html', ic: '🌙', t: 'Story Time', d: 'Read and listen to Chanda Mama’s story' },
+        { href: 'class3/ch11/order.html', ic: '🔢', t: 'Story in Order', d: 'What happened first?' },
+        { href: 'class3/ch11/new-words.html', ic: '🔤', t: 'New Words', d: 'round · count · tears' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch11/story-quiz.html', ic: '❓', t: 'Story Quiz', d: 'Who helped Chanda Mama?' },
+        { href: 'class3/ch11/moon-shapes.html', ic: '🌓', t: 'The Moon Changes', d: 'Crescent, half and full moon' },
+        { href: 'class3/ch11/think-say.html', ic: '💬', t: 'Think and Say', d: 'What do you call the Moon?' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch11/here-there.html', ic: '👉', t: 'Here and There!', d: 'near = here · far = there' },
+      ]},
+      { key: 'listen', name: '👂 Let us listen', games: [
+        { href: 'class3/ch11/can-count.html', ic: '✋', t: 'Can We Count Them?', d: 'Listen and put in the right column' },
+      ]},
+      { key: 'write', name: '✍️ Let us write', games: [
+        { href: 'class3/ch11/moon-talk.html', ic: '🌕', t: 'Full Moon Night', d: 'Complete the conversation' },
+      ]},
+      { key: 'play', name: '🎐 Let us do', games: [
+        { href: 'class3/ch11/wind-chimes.html', ic: '🎐', t: 'Wind Chimes', d: 'Materials, steps, and make your own' },
+        { href: 'class3/ch11/count-stars.html', ic: '⭐', t: 'Count the Stars', d: 'Help Chanda Mama count' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch11/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch11/star-race.html', ic: '🚀', t: 'Race to the Stars', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  { n: 12, title: 'Coming soon', sections: [] },
 ];

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q3 { width: 100%; max-width: 108rem; } .qq { font-family: var(--read); font-size: 1.9rem; font-weight: 700; margin: 0 0 0.5rem; }
+  .starter { font-family: var(--read); font-size: 1.7rem; background: #fff4cc; border-radius: 1rem; padding: 0.5rem 1rem; display: inline-block; margin-bottom: 0.5rem; }
+  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.7rem; margin-bottom: 0.8rem; width: 100%; }
+  .c { border: 0.2rem solid var(--line); border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.5rem; font-weight: 700; padding: 0.5rem; min-height: 7.4rem; line-height: 1.25; }
+  .c .e { font-size: 3rem; display: block; line-height: 1.15; } .c small { display: block; color: var(--muted); font-size: 1.1rem; }
+  .c.on { background: #eafaf2; border-color: var(--green); } .c.off { opacity: 0.45; }
+  .nav .big-btn { font-size: 1.4rem; }
+</style>
+</head>
+<body>
+<main class="stage center"><div class="card q3 center" id="q"></div></main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Think and Say', subtitle: 'Chanda Mama Counts the Stars · Let us think · B', back: '../../index.html#c3-ch11' });
+
+/* The three "Think and say" questions from the book, with ideas to tap. */
+const QS = [
+  { q: 'I call the Moon Chanda Mama. What do you call him in your language?', s: 'In my language, we call the Moon ______.', hint: 'Tap to see some names. Then add yours!',
+    c: [['Hindi', 'Chaand'], ['Punjabi', 'Chann'], ['Marathi', 'Chandoba'], ['Gujarati', 'Chando'], ['Bengali', 'Chaand'], ['Odia', 'Janha'], ['Assamese', 'Jon'], ['Tamil', 'Nila'], ['Telugu', 'Chandamama'], ['Kannada', 'Chandira'], ['Malayalam', 'Ambili'], ['Sanskrit', 'Chandra']].map(([l, n]) => ['🌙', n, 1, l]) },
+  { q: 'Chanda Mama was not able to count the stars. What things can you not count?', s: 'I cannot count the ______.', hint: 'Tap the things that are too many to count.',
+    c: [['🏖️', 'sand on a beach', 1], ['🍃', 'leaves on a big tree', 1], ['🌧️', 'drops of rain', 1], ['🐜', 'ants in a garden', 1], ['🌾', 'grass in a field', 1], ['🪟', 'windows in our class', 0], ['🍚', 'rice grains in a sack', 1], ['👟', 'your shoes', 0], ['🚪', 'doors in your home', 0], ['🌊', 'waves in the sea', 1], ['🎒', 'your school bag', 0], ['👨‍👩‍👧', 'people in your home', 0]] },
+  { q: 'The Moon is visible during the night. What can you see in the night sky?', s: 'In the night sky, I can see ______ and ______.', hint: 'Tap the things you can see in the night sky.',
+    c: [['🌙', 'the Moon', 1], ['⭐', 'stars', 1], ['✈️', 'lights of an aeroplane', 1], ['🌈', 'a rainbow', 0], ['🦇', 'bats', 1], ['🌞', 'the Sun', 0], ['☁️', 'clouds', 1], ['🎆', 'fireworks', 1], ['🦉', 'an owl flying', 1], ['🪁', 'children’s kites', 0], ['🪐', 'planets', 1], ['🌠', 'a shooting star', 1]] },
+];
+let i = 0;
+function draw() {
+  const t = QS[i];
+  G.$('#q').innerHTML = `<div class="progress" id="pg"></div><div class="qq">${t.q}</div><div class="starter">💬 ${t.s}</div><p class="hint" style="margin-bottom:.6rem">${t.hint}</p>
+    <div class="cards">${t.c.map(([e, w, , l]) => `<button class="c"><span class="e">${e}</span>${l ? `<small>${l}</small><span class="nm">?</span>` : w}</button>`).join('')}</div>
+    <div class="row nav"><button class="big-btn ghost" id="prev">◀</button><button class="say" id="sayq">🔊</button><button class="big-btn green" id="good">⭐ Good answer!</button><button class="big-btn ghost" id="next">▶</button></div>`;
+  G.progress(G.$('#pg'), i, QS.length);
+  G.$$('.c').forEach((b, k) => (b.onclick = () => {
+    const [, w, ok, l] = t.c[k];
+    if (l) G.$('.nm', b).textContent = w;
+    b.classList.add(ok ? 'on' : 'off'); G.sfx(ok ? 'pop' : 'bad'); G.say(l ? w : ok ? w : `${w}? Think again!`);
+  }));
+  G.say(t.q);
+  G.$('#sayq').onclick = () => G.say(t.q);
+  G.$('#good').onclick = () => { G.star(); G.sfx('good'); G.confetti(15); };
+  G.$('#prev').onclick = () => { i = Math.max(0, i - 1); draw(); };
+  G.$('#next').onclick = () => { if (i < QS.length - 1) { i++; draw(); } else G.end({ title: 'Great talking!', msg: 'You shared lovely ideas.', onReplay: () => { i = 0; draw(); } }); };
+}
+draw();
+</script>
+</body>
+</html>

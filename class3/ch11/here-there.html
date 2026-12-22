@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  #sc { width: 100%; max-width: 62rem; border-radius: var(--radius); overflow: hidden; line-height: 0; border: 0.25rem solid var(--line); margin: 0 auto; }
+  .line { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.6rem 0; } .line b { color: var(--red); } .line b.t { color: var(--blue); }
+  .q .pic { max-width: 38rem; margin: 0 auto; border-radius: 1.2rem; overflow: hidden; line-height: 0; } .q .t { font-family: var(--read); font-size: 2.4rem; font-weight: 700; margin: 0.5rem 0 0.7rem; }
+  .choice { font-size: 2.4rem; min-height: 4.4rem; padding: 0.4rem 1.8rem; } #game .feedback { margin: 0.4rem 0 0; } #game .progress { margin-bottom: 0.6rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="mL">👀 See how it works</button><button class="big-btn orange" id="mQ">✏️ Fill in the blanks</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="learn" style="width:100%"><div id="sc"></div><div class="line" id="ln"></div>
+    <div class="row"><button class="big-btn red" id="near">👇 Bring it near</button><button class="big-btn" id="far">👉 Take it far</button><button class="big-btn ghost" id="obj">🔁 Next thing</button></div></div>
+  <div class="card" id="game" style="width:100%;max-width:90rem;display:none"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Here and There!', subtitle: 'Chanda Mama Counts the Stars · Let us learn', back: '../../index.html#c3-ch11' });
+
+/* A child stands on the left; the thing is close by (here) or far away (there). */
+const pic = (e, near, { who = '👧🏽', night = false, h = 270 } = {}) => {
+  const y = night && !near ? 90 : near ? 215 : 150, x = near ? 270 : 690, s = near ? 110 : 62;
+  return `<svg viewBox="0 0 800 ${h}"><rect width="800" height="${h}" fill="${night ? '#1b2a6b' : '#cfeaff'}"/><path d="M0 170Q200 130 420 160T800 150V${h}H0Z" fill="${night ? '#24523f' : '#9bdc8a'}"/><path d="M190 ${h}Q420 190 700 162L720 166Q480 200 330 ${h}Z" fill="${night ? '#4a4f6e' : '#ead9b5'}"/>
+    <text x="110" y="215" font-size="120" text-anchor="middle">${who}</text><text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${e}</text>
+    <text x="${near ? 185 : 205}" y="${near ? 262 : 175}" font-size="44">${near ? '👇' : '👉'}</text></svg>`;
+};
+const THINGS = [['🪑', 'chair', 'is'], ['🐕', 'dog', 'is'], ['⚽', 'ball', 'is'], ['🌳', 'tree', 'is'], ['🚌', 'bus', 'is']];
+let k = 0, near = true;
+function show(speak = true) {
+  const [e, n] = THINGS[k];
+  G.$('#sc').innerHTML = pic(e, near);
+  G.$('#ln').innerHTML = `The ${n} is <b class="${near ? '' : 't'}">${near ? 'here' : 'there'}</b>. It is ${near ? 'near' : 'far from'} me.`;
+  if (speak) G.say(G.$('#ln').textContent);
+}
+G.$('#near').onclick = () => { near = true; show(); }; G.$('#far').onclick = () => { near = false; show(); };
+G.$('#obj').onclick = () => { k = (k + 1) % THINGS.length; show(); };
+
+/* The first eight sentences are the book's; the rest are extra practice. */
+const Q = [
+  { t: 'We are ____ on the Earth.', a: 'here', s: ['🌍', true, { night: true }] }, { t: 'The Moon is ____ in the sky.', a: 'there', s: ['🌙', false, { night: true }] },
+  { t: 'I have a sharpener ____ in my pencil box.', a: 'here', s: ['✏️', true] }, { t: 'The crayons are ____ in the big box.', a: 'there', s: ['📦', false, { who: '👦🏽' }] },
+  { t: 'The students are playing kabaddi ____.', a: 'there', s: ['🤼', false, { who: '👦🏽' }] }, { t: '____ is your shirt.', a: 'here', s: ['👕', true, { who: '👩🏽' }] },
+  { t: '____ is my bicycle.', a: 'there', s: ['🚲', false] }, { t: 'I went to Chandigarh last year. My brother went ____ too.', a: 'there', s: ['🏙️', false, { who: '👦🏽' }] },
+  { t: 'This is my bench. I sit ____ with my friends.', a: 'here', s: ['🪑', true, { who: '👦🏽' }] },
+  { t: 'Look at the kite ____ in the sky!', a: 'there', s: ['🪁', false] }, { t: 'Come and sit ____ next to me.', a: 'here', s: ['🧒🏻', true] },
+];
+G.$('#mL').onclick = () => { G.$('#learn').style.display = ''; G.$('#game').style.display = 'none'; G.$('#hint').innerHTML = 'We say <b>here</b> for things that are near us. We say <b>there</b> for things that are far from us.'; show(false); };
+G.$('#mQ').onclick = () => {
+  G.$('#learn').style.display = 'none'; G.$('#game').style.display = ''; G.$('#hint').innerHTML = 'Look at the picture. Is the thing near or far? Choose <b>here</b> or <b>there</b>.';
+  G.quiz({ el: G.$('#game'), items: Q, shuffleItems: false, question: (q) => `<div class="pic">${pic(...q.s)}</div><div class="t">${q.t}</div>`,
+    options: (q) => ['here', 'there'].map((w) => ({ label: q.t.startsWith('_') ? w[0].toUpperCase() + w.slice(1) : w, value: w })), answer: (q) => q.a,
+    onShow: (q) => G.say(q.t.replace(/_+/g, 'blank')), explain: (q) => (q.a === 'here' ? 'It is near, so we say <b>here</b>.' : 'It is far, so we say <b>there</b>.'), endMsg: 'Now point to things in your class and say here or there!' });
+};
+G.$('#mL').click();
+</script>
+</body>
+</html>

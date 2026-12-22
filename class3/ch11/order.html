@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8rem; width: 100%; }
+  .slot { border: 0.3rem dashed #b9a7f5; border-radius: 1.4rem; min-height: 16.5rem; background: #f7f3ff; position: relative; padding: 0.4rem; }
+  .slot > i { font-style: normal; font-size: 4rem; font-weight: 800; color: #b9a7f5; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .slot.full { border-style: solid; border-color: var(--green); background: #eafaf2; } .slot.full > i { display: none; } .slot.nope { animation: shake 0.4s; }
+  .bank { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8rem; width: 100%; margin-top: 1rem; min-height: 16rem; }
+  .ev { border: 0.2rem solid var(--line); border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); padding: 0.4rem; font-family: var(--read); font-size: 1.45rem; font-weight: 700; line-height: 1.25; width: 100%; }
+  .ev svg { border-radius: 0.8rem; display: block; margin-bottom: 0.4rem; width: 100%; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">What happened first? Drag each picture to its number (or tap it, then the number).</p>
+  <div class="slots" id="slots"></div>
+  <div class="bank" id="bank"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="moon.js"></script>
+<script>
+G.init({ title: 'Story in Order', subtitle: 'Chanda Mama Counts the Stars · Let us read', back: '../../index.html#c3-ch11' });
+
+const EV = [
+  [SCENE('night', MOON('count', 400, 250, 1.7)), 'Chanda Mama began to count the stars.'],
+  [SCENE('morning', MOON('sleep', 400, 260, 1.7)), 'He yawned and fell asleep.'],
+  [SCENE('evening', MOON('wow', 360, 250, 1.6) + '<text x="540" y="240" font-size="190">❓</text>'), 'He woke up and forgot the count.'],
+  [SCENE('night', MOON('sad', 400, 250, 1.7)), 'He was upset and began to cry.'],
+  [SCENE('evening', SUN(590, 230, 1.4) + MOON('wow', 220, 270, 1.4)), 'The Sun told him how many stars there are.'],
+  [SCENE('night', MOON('happy', 400, 250, 1.7)), 'Chanda Mama smiled happily every night.'],
+];
+function build() {
+  let done = 0;
+  G.$('#slots').innerHTML = EV.map((_, i) => `<div class="slot" data-i="${i}"><i>${i + 1}</i></div>`).join('');
+  G.$('#bank').innerHTML = G.shuffle(EV.map((e, i) => [...e, i])).map(([p, t, i]) => `<button class="ev" data-i="${i}">${p}${t}</button>`).join('');
+  G.tapDrag(G.$$('.ev'), G.$$('.slot'), (c, z) => {
+    if (z.classList.contains('full')) return;
+    if (c.dataset.i !== z.dataset.i) { z.classList.add('nope'); G.sfx('bad'); setTimeout(() => z.classList.remove('nope'), 450); return; }
+    c.dataset.locked = 1; z.append(c); z.classList.add('full'); G.sfx('good'); G.star(); G.say(EV[c.dataset.i][1]);
+    if (++done === EV.length) setTimeout(() => G.end({ title: 'Perfect order!', msg: 'Now tell the story in your own words.', onReplay: build }), 2800);
+  });
+}
+build();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .ear { display: flex; gap: 1rem; align-items: center; justify-content: center; margin-bottom: 0.8rem; min-height: 7.6rem; }
+  .chip { border: 0.25rem solid var(--purple); border-radius: 1.4rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 2.2rem; font-weight: 700; min-height: 6rem; min-width: 30rem; padding: 0.5rem 1.4rem; }
+  .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; width: 100%; }
+  .bin { border-radius: 1.8rem; padding: 0.7rem; min-height: 23rem; border: 0.35rem solid; } .bin h3 { margin: 0 0 0.4rem; font-size: 2.1rem; } .bin.nope { animation: shake 0.4s; }
+  .bin div { font-family: var(--read); font-size: 1.7rem; font-weight: 700; background: #fff; border-radius: 0.9rem; padding: 0.3rem 0.9rem; margin-bottom: 0.4rem; animation: pop 0.35s; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">📖 List from the book</button><button class="big-btn orange" id="m2">➕ More things</button></div>
+  <p class="hint">🎧 Listen! Then tap (or drag the card to) the right column. Tap 🔊 to hear it again.</p>
+  <div class="ear"><button class="say" id="again" style="width:5rem;height:5rem;font-size:2.6rem">🔊</button><span id="hold"></span><button class="big-btn ghost" id="eye" style="font-size:1.3rem">👁️ Show words</button></div>
+  <div class="bins">
+    <div class="bin" data-k="1" style="border-color:var(--green);background:#eafaf2"><h3 style="color:#117a4a">✋ Can be counted easily</h3></div>
+    <div class="bin" data-k="0" style="border-color:var(--purple);background:#f5f0ff"><h3 style="color:#6a3fd6">✨ Too many to be counted</h3></div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Can We Count Them?', subtitle: 'Chanda Mama Counts the Stars · Let us listen · A', back: '../../index.html#c3-ch11' });
+
+const LIST = {
+  1: [['Children in the classroom', '🧒🏽', 1], ['Flowers in a garden', '🌼', 0], ['Books in the library', '📚', 0], ['Pencils in your pencil box', '✏️', 1], ['Fingers on your right hand', '🖐🏽', 1], ['Children in your city or town', '🏙️', 0], ['Pages in your English notebook', '📓', 1], ['The hairs on your head', '💇🏽', 0]],
+  2: [['Wheels on a bus', '🚌', 1], ['Grains of sand on a beach', '🏖️', 0], ['Days in a week', '📅', 1], ['Leaves on a banyan tree', '🌳', 0], ['Fans in our classroom', '🌀', 1], ['Drops of rain', '🌧️', 0], ['Benches in our classroom', '🪑', 1], ['Fish in the sea', '🐟', 0]],
+};
+let list, i, show = false, busy;
+const label = () => (show ? `${list[i][1]} ${list[i][0]}` : '🎧 What did you hear?');
+function start(n) { G.$$('.bin div').forEach((d) => d.remove()); list = LIST[n]; start.n = n; i = 0; ask(); }
+function ask() {
+  busy = false;
+  G.$('#hold').innerHTML = `<button class="chip">${label()}</button>`;
+  const old = G.$$('.bin'); old.forEach((b) => b.replaceWith(b.cloneNode(true)));  // drop the last card's listeners
+  const bins = G.$$('.bin'), chip = G.$('.chip');
+  G.tapDrag([chip], bins, (c, z) => put(z));
+  bins.forEach((b) => b.addEventListener('click', () => put(b)));
+  hear();
+}
+const hear = () => G.say(`${list[i][0]}. ... ${list[i][0]}.`, { rate: 0.75 });
+function put(z) {
+  if (busy) return; busy = true;
+  const [t, e, ok] = list[i];
+  if (String(ok) !== z.dataset.k) { z.classList.add('nope'); G.sfx('bad'); setTimeout(() => { z.classList.remove('nope'); busy = false; }, 450); return; }
+  z.insertAdjacentHTML('beforeend', `<div>${e} ${t}</div>`); G.sfx('good'); G.star(); i++;
+  if (i < list.length) setTimeout(ask, 900); else setTimeout(() => G.end({ title: 'Super listening!', msg: 'Some things are too many to count, just like the stars!', onReplay: () => start(start.n) }), 1200);
+}
+G.$('#again').onclick = () => i < list.length && hear();
+G.$('#eye').onclick = () => { show = !show; G.$('#eye').textContent = show ? '🙈 Hide words' : '👁️ Show words'; if (i < list.length) G.$('.chip').textContent = label(); };
+G.$('#m1').onclick = () => start(1); G.$('#m2').onclick = () => start(2);
+start(1);
+</script>
+</body>
+</html>

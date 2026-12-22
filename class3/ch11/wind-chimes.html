@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; width: 100%; max-width: 96rem; }
+  .m { border: 0.25rem solid var(--line); border-radius: 1.4rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.7rem; font-weight: 700; min-height: 13rem; padding: 0.5rem; line-height: 1.2; }
+  .m .e { font-size: 4.6rem; line-height: 1.2; display: block; } .m.on { background: #d9f7e8; border-color: var(--green); } .m.off { animation: shake 0.4s; opacity: 0.5; }
+  .steps { width: 100%; max-width: 90rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .st { display: flex; align-items: center; gap: 1rem; border: 0.25rem solid var(--line); border-radius: 1.4rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 2rem; font-weight: 700; padding: 0.5rem 1rem; min-height: 5.6rem; text-align: left; width: 100%; }
+  .st .n { width: 4rem; height: 4rem; border-radius: 50%; background: #eee6ff; color: var(--purple); display: inline-flex; align-items: center; justify-content: center; font-size: 2.2rem; flex: none; } .st .e { font-size: 3rem; } .st.on { background: #d9f7e8; border-color: var(--green); } .st.bad { animation: shake 0.4s; }
+  .make { display: grid; grid-template-columns: 1fr 30rem; gap: 1.2rem; width: 100%; max-width: 100rem; } #ch { background: linear-gradient(#cfeaff, #fff4dc); border-radius: var(--radius); line-height: 0; } #ch svg { height: 31rem; }
+  .tools { display: flex; flex-direction: column; gap: 0.8rem; justify-content: center; } .tools .big-btn { font-size: 1.5rem; } .cols { display: flex; gap: 0.5rem; justify-content: center; } .cols button { width: 3.8rem; height: 3.8rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: var(--shadow); } .cols .on { outline: 0.3rem solid var(--ink); }
+  .hang { transform-box: fill-box; transform-origin: top center; } .windy .hang { animation: sway 0.9s ease-in-out 4; } .hang.w2 { animation-delay: 0.15s !important; } .hang.w3 { animation-delay: 0.3s !important; }
+  @keyframes sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(7deg); } 75% { transform: rotate(-7deg); } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">🧺 What do we need?</button><button class="big-btn orange" id="m2">🔢 Steps in order</button><button class="big-btn green" id="m3">🎐 Make it here!</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="game" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="moon.js"></script>
+<script>
+G.init({ title: 'Wind Chimes', subtitle: 'Chanda Mama Counts the Stars · Let us do · Project work', back: '../../index.html#c3-ch11' });
+
+const NEED = [['📄', 'two cardboard sheets'], ['🟥🟦', 'coloured paper'], ['✂️', 'child-friendly scissors'], ['🖊️', 'marker'], ['🧵', 'thread'], ['🧴', 'glue']];
+const NOT = [['🥄', 'spoon'], ['🍎', 'apple'], ['⚽', 'football'], ['🧦', 'socks']];
+function need() {
+  G.$('#hint').innerHTML = 'Tap the <b>six</b> things we need to make moon and star wind chimes.';
+  G.$('#game').innerHTML = `<div class="grid">${G.shuffle([...NEED, ...NOT]).map(([e, w]) => `<button class="m" data-w="${w}"><span class="e">${e}</span>${w}</button>`).join('')}</div>`;
+  let left = NEED.length;
+  G.$$('.m').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('on')) return;
+    const ok = NEED.some(([, w]) => w === b.dataset.w);
+    G.say(ok ? b.dataset.w : `We do not need ${b.dataset.w}.`);
+    if (!ok) { b.classList.add('off'); G.sfx('bad'); return; }
+    b.classList.add('on'); G.sfx('good'); G.star();
+    if (!--left) { G.confetti(); G.$('#hint').innerHTML = '✂️ Use scissors only with a grown-up near you. Now tap <b>Steps in order</b>!'; }
+  }));
+}
+const STEPS = [['🌙', 'Cut a crescent-shaped moon from a cardboard sheet.'], ['⭐', 'Draw stars on cardboard and cut them out.'], ['🌞', 'Decorate the sun with coloured paper.'], ['🧵', 'Join all the shapes with thread and glue.']];
+function steps() {
+  G.$('#hint').textContent = 'Which step comes first? Tap the steps in the right order: 1, 2, 3, 4.';
+  G.$('#game').innerHTML = `<div class="steps">${G.shuffle(STEPS.map((s, i) => [...s, i])).map(([e, t, i]) => `<button class="st" data-i="${i}"><span class="n">?</span><span class="e">${e}</span>${t}</button>`).join('')}</div>`;
+  let at = 0;
+  G.$$('.st').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('on')) return;
+    if (+b.dataset.i !== at) { b.classList.add('bad'); G.sfx('bad'); setTimeout(() => b.classList.remove('bad'), 450); return; }
+    b.classList.add('on'); G.$('.n', b).textContent = ++at; b.style.order = at; G.sfx('good'); G.star(); G.say(`Step ${at}. ${STEPS[at - 1][1]}`);
+    G.$$('.st:not(.on)').forEach((x) => (x.style.order = 9));
+    if (at === 4) { G.confetti(); G.$('#hint').innerHTML = '🎐 Our wind chimes are ready! Tap <b>Make it here!</b>'; }
+  }));
+}
+let col = '#e63946', got, starCol;
+const SPOT = [[190, 185, 1], [410, 185, 2], [205, 345, 1], [205, 405, 1], [205, 465, 1], [300, 400, 2], [300, 460, 2], [300, 520, 2], [395, 345, 3], [395, 405, 3], [395, 465, 3]];
+function make() {
+  G.$('#hint').textContent = 'Pick a colour. Hang the sun, the moon and the stars. Then blow the wind!';
+  got = { sun: null, moon: null }; starCol = [];
+  G.$('#game').innerHTML = `<div class="make"><div id="ch"></div><div class="tools"><div class="cols">${['#e63946', '#2f7de1', '#2bb673', '#ffc93c', '#8a5cf6'].map((c) => `<button data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('')}</div>
+    <button class="big-btn orange" id="aSun">🌞 Hang the sun</button><button class="big-btn" id="aMoon">🌙 Hang the moon</button><button class="big-btn purple" id="aStar">⭐ Hang a star</button><button class="big-btn green" id="wind">🌬️ Blow the wind</button><button class="big-btn ghost" id="clr">🔁 Start again</button></div></div>`;
+  const pick = () => G.$$('.cols button').forEach((b) => b.classList.toggle('on', b.dataset.c === col));
+  G.$$('.cols button').forEach((b) => (b.onclick = () => { col = b.dataset.c; pick(); })); pick();
+  const need1 = (m) => { G.$('#hint').textContent = m; G.say(m); G.sfx('bad'); };
+  G.$('#aSun').onclick = () => { got.sun = col; G.sfx('pop'); G.star(); chime(); };
+  G.$('#aMoon').onclick = () => { if (!got.sun) return need1('Hang the sun first!'); got.moon = col; G.sfx('pop'); G.star(); chime(); };
+  G.$('#aStar').onclick = () => { if (!got.moon) return need1(got.sun ? 'Hang the moon first!' : 'Hang the sun first!'); if (starCol.length >= SPOT.length) return need1('Beautiful! Now blow the wind!'); starCol.push(col); G.sfx('pop'); chime(); };
+  G.$('#clr').onclick = make;
+  G.$('#wind').onclick = () => {
+    if (!got.sun) return need1('Hang the sun first!');
+    const c = G.$('#ch'); c.classList.remove('windy'); void c.offsetWidth; c.classList.add('windy');
+    if (!G.isMuted()) [1047, 1319, 1568, 1760, 2093].forEach((f, k) => [0, 1.1, 2.3].forEach((t) => G.tone(f, t + k * 0.16 + Math.random() * 0.1, 1.2, 'sine', 0.12)));
+    if (starCol.length === SPOT.length) setTimeout(() => { G.confetti(); G.say('Our beautiful wind chimes are ready!'); }, 1500);
+  };
+  chime();
+}
+function chime() {
+  const line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#7a6a55" stroke-width="3"/>`;
+  const st = (n) => SPOT.map(([x, y, g], k) => (starCol[k] && g === n ? line(x, y - (k < 2 ? 55 : 60), x, y) + STAR(x, y, 24, starCol[k], 'stroke="#fff" stroke-width="2"') : '')).join('');
+  const sun = got.sun ? line(300, 0, 300, 60) + Array.from({ length: 24 }, (_, i) => `<rect x="-9" y="-92" width="18" height="36" rx="3" fill="${i % 2 ? got.sun : '#ffc93c'}" stroke="#fff" stroke-width="2" transform="translate(300 100) rotate(${i * 15})"/>`).join('') + '<circle cx="300" cy="100" r="60" fill="#ffd34d" stroke="#f59f00" stroke-width="3"/><circle cx="280" cy="92" r="6"/><circle cx="320" cy="92" r="6"/><path d="M276 112q24 22 48 0" fill="none" stroke="#2b2140" stroke-width="5" stroke-linecap="round"/>' : '';
+  const moon = got.moon ? line(300, 190, 300, 318) + `<path d="M195 262Q300 340 405 262Q380 385 300 385Q220 385 195 262Z" fill="${got.moon}" stroke="#fff" stroke-width="3"/>` : '';
+  G.$('#ch').innerHTML = `<svg viewBox="0 0 600 560">${got.sun ? '' : '<text x="300" y="260" font-size="34" text-anchor="middle" fill="#6b6280" font-family="Baloo 2, sans-serif" font-weight="800">Hang the sun first 🌞</text>'}<rect x="180" y="0" width="240" height="10" rx="5" fill="#8b5a2b"/>
+    <g class="hang w2">${moon}${st(1)}${st(2)}${st(3)}</g><g class="hang">${sun}</g></svg>`;
+}
+G.$('#m1').onclick = need; G.$('#m2').onclick = steps; G.$('#m3').onclick = make;
+need();
+</script>
+</body>
+</html>

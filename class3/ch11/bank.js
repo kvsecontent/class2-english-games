@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 11 "Chanda Mama Counts the Stars" (o[0] is the right answer).
+   story-quiz.html uses the first 10; tug-of-war.html and star-race.html use them all. */
+const BANK = [
+  { e: '🌙🌕', t: 'Does the Moon look the same every night?', o: ['No, its shape changes', 'Yes, it is always round', 'Yes, it is always thin'] },
+  { e: '⭐🔢', t: 'What did Chanda Mama try to count?', o: ['the stars', 'the clouds', 'the trees'] },
+  { e: '😴', t: 'Why did Chanda Mama fall asleep?', o: ['He got tired of counting', 'He was very angry', 'He ate too much food'] },
+  { e: '🌞', t: 'Who helped Chanda Mama?', o: ['the Sun', 'the stars', 'an owl'] },
+  { e: '🧒🏽⭐', t: 'The number of stars in the sky is the same as ____.', o: ['the number of lovely children', 'the number of birds', 'the number of clouds'] },
+  { e: '🌇', t: 'When did Chanda Mama wake up?', o: ['in the evening', 'at noon', 'in the morning'] },
+  { e: '🤔', t: 'What did Chanda Mama forget?', o: ['where he had stopped counting', 'his way home', 'his own name'] },
+  { e: '😢', t: 'Why did Chanda Mama cry?', o: ['He could never finish counting', 'He was hungry', 'The Sun was angry'] },
+  { e: '🌞😊', t: 'What did the Sun do when he saw the tears?', o: ['He smiled and helped', 'He hid behind a cloud', 'He began to cry too'] },
+  { e: '🌙😊', t: 'How did Chanda Mama feel at the end?', o: ['happy', 'upset', 'afraid'] },
+  { e: '⭕', t: 'Which word means “shaped like a circle”?', o: ['round', 'count', 'tears'] },
+  { e: '💧', t: 'Drops that fall from our eyes are ____.', o: ['tears', 'stars', 'hairs'] },
+  { e: '🌙', t: 'We are here on the Earth. The Moon is ____ in the sky.', o: ['there', 'here', 'where'] },
+  { e: '✏️', t: 'I have a sharpener ____ in my pencil box.', o: ['here', 'there', 'hair'] },
+  { e: '🖍️📦', t: 'The crayons are far away. They are ____ in the big box.', o: ['there', 'here', 'near'] },
+  { e: '👉', t: 'We use “here” for things that are ____.', o: ['near us', 'far from us', 'in the sky'] },
+  { e: '👇', t: 'Which one can be counted easily?', o: ['fingers on your hand', 'hairs on your head', 'stars in the sky'] },
+  { e: '♾️', t: 'Which one is too many to be counted?', o: ['hairs on your head', 'pencils in your box', 'fingers on your hand'] },
+  { e: '🌕', t: 'On a full moon night, the Moon looks big and ____.', o: ['bright', 'square', 'green'] },
+  { e: '📷', t: 'What do we need to take a picture?', o: ['a camera', 'a spoon', 'a pillow'] },
+  { e: '🎐', t: 'Which of these do we need to make wind chimes?', o: ['thread and glue', 'milk and sugar', 'a bat and a ball'] },
+  { e: '🌙✂️', t: 'A crescent moon looks like a ____.', o: ['thin curve', 'full circle', 'square'] },
+];

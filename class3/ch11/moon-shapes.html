@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; width: 100%; align-items: stretch; }
+  .sky { background: linear-gradient(#0f1642, #3b3f8f); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; min-height: 30rem; }
+  .sky svg { width: 24rem; }
+  .side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center; }
+  .nm { font-size: 3.4rem; font-weight: 800; line-height: 1.1; } .ds { font-family: var(--read); font-size: 2rem; min-height: 6rem; }
+  #day { -webkit-appearance: none; appearance: none; width: 95%; height: 1.6rem; border-radius: 2rem; background: linear-gradient(90deg, #1b2a6b, #ffe27a 50%, #1b2a6b); touch-action: none; }
+  #day::-webkit-slider-thumb { -webkit-appearance: none; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: #ffc93c; border: 0.3rem solid #fff; box-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.45); }
+  .side .big-btn { font-size: 1.4rem; padding: 0.6rem 1.1rem; }
+  #game { width: 100%; max-width: 84rem; } .q svg { width: 10rem; } .q .bx { background: #1b2a6b; border-radius: 1.4rem; display: inline-block; padding: 0.4rem; line-height: 0; } .q .t { font-size: 2rem; font-weight: 800; margin: 0.4rem 0 0.8rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="mL">🌙 Watch the Moon</button><button class="big-btn orange" id="mQ">🎯 Name the shape</button></div>
+  <p class="hint" id="hint"></p>
+  <div class="wrap" id="watch"><div class="sky" id="sky"></div>
+    <div class="card side"><div class="nm" id="nm"></div><div class="ds" id="ds"></div><input type="range" id="day" min="0" max="29" step="1" value="4" aria-label="Night">
+      <div class="row"><button class="big-btn" data-d="4">🌒 Crescent</button><button class="big-btn" data-d="7">🌓 Half</button><button class="big-btn" data-d="15">🌕 Full</button><button class="big-btn" data-d="0">🌑 New</button></div></div></div>
+  <div class="card" id="game" style="display:none"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'The Moon Changes', subtitle: 'Chanda Mama Counts the Stars · Let us think · A1', back: '../../index.html#c3-ch11' });
+
+/* d = nights since the new moon (a full round takes about 29 to 30 nights). */
+function moonAt(d) {
+  const a = (d / 29.5) * 2 * Math.PI, wax = d <= 14.75, k = Math.cos(a) * 90;
+  // lit half on the right while the Moon grows, on the left while it gets thinner
+  const s = wax ? 1 : 0, rx = Math.abs(k).toFixed(1), inner = (k > 0) === wax ? 0 : 1;
+  const lit = d === 0 ? '' : `<path d="M0 -90A90 90 0 0 ${s} 0 90A${rx} 90 0 0 ${inner} 0 -90Z" fill="#ffe9a3"/>`;
+  return `<svg viewBox="-110 -110 220 220"><circle r="90" fill="#2a3270" stroke="#56609e" stroke-width="2"/>${lit}</svg>`;
+}
+const kind = (d) => (d <= 1 || d >= 29 ? 'New Moon' : d < 6 || d > 23 ? 'Crescent Moon' : (d >= 6 && d <= 8) || (d >= 21 && d <= 23) ? 'Half Moon' : d >= 14 && d <= 16 ? 'Full Moon' : 'Almost full');
+const TELL = { 'New Moon': 'We cannot see the Moon in the sky.', 'Crescent Moon': 'A thin, curved Moon – like Chanda Mama in the book!', 'Half Moon': 'We see half of a circle.', 'Full Moon': 'Round as a circle! So big and bright.', 'Almost full': 'More than half, but not a full circle.' };
+let last = '';
+function set(d, speak) {
+  G.$('#sky').innerHTML = moonAt(d); G.$('#day').value = d;
+  const k = kind(d);
+  G.$('#nm').textContent = `Night ${d + 1}: ${k}`; G.$('#ds').textContent = TELL[k];
+  if (speak && k !== last) G.say(`${k}. ${TELL[k]}`);
+  last = k;
+}
+G.$('#day').oninput = (e) => set(+e.target.value);
+G.$('#day').onchange = (e) => { last = ''; set(+e.target.value, true); };
+G.$$('[data-d]').forEach((b) => (b.onclick = () => { last = ''; set(+b.dataset.d, true); }));
+G.$('#mL').onclick = () => { G.$('#watch').style.display = ''; G.$('#game').style.display = 'none'; G.$('#hint').textContent = 'Does the Moon look the same every night? Slide to see the Moon on different nights.'; };
+G.$('#mQ').onclick = () => {
+  G.$('#watch').style.display = 'none'; G.$('#game').style.display = ''; G.$('#hint').textContent = 'What do we call this Moon?';
+  G.quiz({ el: G.$('#game'), items: [3, 7, 15, 0, 26, 22], question: (d) => `<div class="bx">${moonAt(d)}</div><div class="t">What do we call this Moon?</div>`,
+    options: () => ['New Moon', 'Crescent Moon', 'Half Moon', 'Full Moon'].map((x) => ({ label: x, value: x })), answer: kind, explain: (d) => TELL[kind(d)], endMsg: 'The Moon does not look the same every night!' });
+};
+G.$('#mL').click(); set(4);
+</script>
+</body>
+</html>

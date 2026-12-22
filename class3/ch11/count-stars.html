@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  #sky { width: 100%; max-width: 74rem; border-radius: var(--radius); overflow: hidden; line-height: 0; }
+  #sky .st { cursor: pointer; transition: fill 0.2s; } #sky text { pointer-events: none; }
+  .bar { min-height: 5.4rem; margin-top: 0.6rem; } .bar .prompt { margin: 0; } .bar .choice { min-height: 4.4rem; padding: 0.3rem 1.4rem; min-width: 7rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Help Chanda Mama! Tap each star once and count aloud together. How many stars are there?</p>
+  <div id="sky"></div>
+  <div class="row bar" id="bar"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="moon.js"></script>
+<script>
+G.init({ title: 'Count the Stars', subtitle: 'Chanda Mama Counts the Stars · Extra fun', back: '../../index.html#c3-ch11' });
+
+const N = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const LEVELS = [7, 12, 16, 20];
+let lv = 0;
+function draw() {
+  const n = LEVELS[lv], cells = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) if (!(c < 2 && r > 0)) cells.push([70 + c * 122 + Math.random() * 44, 50 + r * 98 + Math.random() * 34]);
+  const spots = G.shuffle(cells).slice(0, n);
+  let done = 0;
+  G.$('#sky').innerHTML = `<svg viewBox="0 0 1050 420"><rect width="1050" height="420" fill="#1b2360"/>${MOON('count', 130, 280, 1.05)}${spots.map(([x, y]) => `<g class="st"><circle cx="${x}" cy="${y}" r="44" fill="transparent"/>${STAR(x, y, 34)}</g>`).join('')}</svg>`;
+  G.$('#bar').innerHTML = '<div class="prompt">Tap the stars!</div>';
+  G.$$('.st').forEach((s, j) => s.addEventListener('click', () => {
+    if (s.dataset.n) return;
+    s.dataset.n = ++done; s.querySelector('polygon').setAttribute('fill', '#ffb703');
+    const [x, y] = spots[j];
+    s.insertAdjacentHTML('beforeend', `<text x="${x}" y="${y + 9}" font-size="25" font-weight="800" text-anchor="middle" fill="#2b2140">${done}</text>`);
+    G.sfx('pop'); G.say(N[done], { rate: 1 });
+    if (done === n) setTimeout(() => ask(n), 700);
+  }));
+}
+function ask(n) {
+  const opts = G.shuffle([n, n - 1, n + 1 > 20 ? n - 2 : n + 1]);
+  G.$('#bar').innerHTML = `<div class="prompt">How many stars?</div>${opts.map((o) => `<button class="choice" data-o="${o}">${N[o]}</button>`).join('')}`;
+  G.say('How many stars?');
+  G.$$('#bar .choice').forEach((b) => (b.onclick = () => {
+    if (+b.dataset.o !== n) { b.classList.add('wrong'); G.sfx('bad'); setTimeout(() => b.classList.remove('wrong'), 500); return; }
+    G.$$('#bar .choice').forEach((x) => (x.disabled = true));
+    b.classList.add('right'); G.star(2); G.sfx('good'); G.say(`Yes! ${N[n]} stars!`); lv++;
+    setTimeout(() => (lv < LEVELS.length ? draw() : G.end({ title: 'Star counter!', msg: 'You did not forget the count, like Chanda Mama did!', onReplay: () => { lv = 0; draw(); } })), 1800);
+  }));
+}
+draw();
+</script>
+</body>
+</html>

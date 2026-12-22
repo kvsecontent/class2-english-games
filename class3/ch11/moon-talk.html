@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .two { display: grid; grid-template-columns: 1fr 23rem; gap: 1rem; width: 100%; }
+  .help { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+  .talk { background: linear-gradient(#141c52, #3b3f8f); border-radius: var(--radius); padding: 0.8rem 1.2rem; position: relative; }
+  .talk .mn { position: absolute; right: 1.6rem; top: 1rem; width: 6rem; height: 6rem; border-radius: 50%; background: #ffeeb0; box-shadow: 0 0 3rem #ffeeb0; }
+  .ln { display: flex; align-items: center; gap: 0.7rem; margin: 0.35rem 0; text-align: left; font-family: var(--read); font-size: 1.6rem; font-weight: 700; }
+  .ln .who { width: 10.5rem; flex: none; color: #ffe27a; font-family: var(--head); font-size: 1.7rem; } .ln .sp { background: #fff; border-radius: 1.2rem; padding: 0.35rem 1rem; } .ln.now .sp { background: #ffd34d; }
+  .gap { display: inline-block; min-width: 14rem; min-height: 2.4rem; border: 0.2rem dashed var(--orange); border-radius: 0.8rem; text-align: center; color: var(--orange); vertical-align: middle; padding: 0 0.5rem; }
+  .gap.filled { border-style: solid; border-color: var(--green); background: #d9f7e8; color: #117a4a; min-width: 0; } .gap.nope { animation: shake 0.4s; }
+  .bank { display: flex; flex-direction: column; gap: 0.7rem; justify-content: center; min-height: 20rem; width: 100%; }
+  .chip { border: 0; border-radius: 1.1rem; background: var(--purple); color: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.5rem; font-weight: 700; padding: 0.5rem 0.8rem; min-height: 3.8rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.6rem">The children are looking at the full moon. Drag the words from the Help Box to complete what they say.</p>
+  <div class="two"><div class="talk" id="talk"></div>
+  <div class="card help"><b style="font-size:1.8rem;color:var(--purple)">🧰 Help Box</b><div class="bank" id="bank"></div>
+  <div class="row"><button class="big-btn green" id="play">🔊 Play the talk</button><button class="big-btn ghost" id="again">🔁 Again</button></div></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Full Moon Night', subtitle: 'Chanda Mama Counts the Stars · Let us write · A', back: '../../index.html#c3-ch11' });
+
+/* The conversation and Help Box from the book. The gap holds the right words. */
+const L = [
+  ['👦🏽', 'Govind', 'Wow, look!'], ['👧🏻', 'Safura', 'The moon looks so big and bright.'], ['👧🏽', 'Sukanya', 'Isn’t it?'],
+  ['👦🏻', 'Dhruv', 'My grandfather ', 'says the full moon looks very beautiful'], ['👩🏽', 'Ramani', 'Let us take a picture.'],
+  ['👧🏻', 'Safura', 'My mother has ', 'a camera for the picture'], ['👦🏻', 'Dhruv', 'Come. Stand here and ', 'let’s take a picture'], ['👦🏽', 'Govind', 'The moon is ', 'so bright and big'],
+];
+let run = 0;
+function build() {
+  run++; speechSynthesis.cancel();
+  let done = 0; const gaps = L.filter((l) => l[3]);
+  G.$('#talk').innerHTML = '<div class="mn"></div>' + L.map(([e, w, t, g]) => `<div class="ln"><span class="who">${e} ${w}</span><span class="sp">${t}${g ? `<span class="gap" data-g="${g}">?</span>.` : ''}</span></div>`).join('');
+  G.$('#bank').innerHTML = G.shuffle(gaps).map((l) => `<button class="chip" data-g="${l[3]}">${l[3]}</button>`).join('');
+  G.tapDrag(G.$$('.chip'), G.$$('.gap'), (c, z) => {
+    if (z.classList.contains('filled')) return;
+    if (c.dataset.g !== z.dataset.g) { z.classList.add('nope'); G.sfx('bad'); setTimeout(() => z.classList.remove('nope'), 450); return; }
+    c.remove(); z.textContent = c.dataset.g; z.classList.add('filled'); G.sfx('good'); G.star(); G.say(z.parentElement.textContent);
+    if (++done === gaps.length) { G.confetti(); G.$('#bank').innerHTML = '<div class="prompt" style="margin:0">🎭 Now choose five children to act it out!</div>'; }
+  });
+}
+function speak(k, my) {
+  if (my !== run) return;
+  G.$$('.ln').forEach((x, j) => x.classList.toggle('now', j === k));
+  if (k >= L.length) return;
+  G.say(`${G.$$('.ln .sp')[k].textContent.replace('?.', ' blank.')}`, { rate: 0.85, onend: () => setTimeout(() => speak(k + 1, my), 300) });
+}
+G.$('#play').onclick = () => { speechSynthesis.cancel(); speak(0, ++run); };
+G.$('#again').onclick = build;
+build();
+</script>
+</body>
+</html>
