@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.9rem; width: 100%; } .s { padding: 0.7rem; grid-column: span 2; } .s:nth-child(n+4) { grid-column: span 3; }
+  .s h3 { margin: 0 0 0.4rem; font-size: 1.6rem; line-height: 1.2; } .c { display: flex; align-items: center; gap: 0.7rem; width: 100%; border: 0.2rem solid var(--line); border-radius: 0.9rem; background: #fff; font-family: var(--read); font-size: 1.45rem; font-weight: 700; min-height: 2.6rem; margin-top: 0.3rem; padding: 0.1rem 0.7rem; text-align: left; line-height: 1.15; }
+  .c b { width: 1.9rem; height: 1.9rem; border: 0.2rem solid #b9a7f5; border-radius: 0.5rem; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 1.5rem; } .c.on { background: #d9f7e8; border-color: var(--green); } .c.on b { background: var(--green); border-color: var(--green); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.7rem">Unit 2 is over! Think about what you can do. Tap the boxes that are true for you. There are no wrong answers.</p>
+  <div class="grid" id="g"></div>
+  <div class="row" style="margin-top:0.9rem"><button class="big-btn green" id="ok">🌟 I am done!</button><button class="big-btn ghost" id="again">🔁 Next child</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'I Can Do It!', subtitle: 'Paper Boats · Self Assessment', back: '../../index.html#c3-ch6' });
+
+const S = [['🎵 I can recite the poems', ['in a group.', 'in pairs.', 'by repeating after my teacher.', 'by myself.']], ['📖 I can read the stories', ['by myself.', 'with my classmates.', 'with the help of my teacher.']], ['✏️ I can write', ['by copying from the book or the board.', 'as my teacher speaks.', 'with the help of my classmates.', 'by myself.']],
+  ['🗣️ I can tell the stories that I have read or listened to', ['by myself (without any help).', 'with the help of the teacher.', 'by using the book.']], ['✅ I was able to do', ['all the exercise questions.', 'most of the exercise questions.', 'a few exercise questions.']]];
+G.$('#g').innerHTML = S.map(([h, os], i) => `<div class="card s"><h3>${h}</h3>${os.map((o) => `<button class="c" data-i="${i}"><b>✓</b>${o}</button>`).join('')}</div>`).join('');
+G.$$('.c').forEach((b) => (b.onclick = () => { b.classList.toggle('on'); G.sfx('pop'); if (b.classList.contains('on')) G.say(S[b.dataset.i][0].replace(/^\S+ /, '') + ' ' + b.textContent.replace('✓', '')); }));
+G.$('#ok').onclick = () => { G.sfx('win'); G.confetti(); G.say('Wonderful! Keep learning and keep shining!'); };
+G.$('#again').onclick = () => G.$$('.c.on').forEach((b) => b.classList.remove('on'));
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .bd { position: relative; width: 100%; height: 27rem; background: #fff; border: 0.2rem solid var(--line); border-radius: var(--radius); overflow: hidden; } .bd svg, .bd canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .bd canvas { touch-action: none; }
+  .bd.lt { height: 23rem; } .ins { font-family: var(--read); font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem; min-height: 2.8rem; } .ls { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.5rem; } .ls button { border: 0.2rem solid var(--line); border-radius: 0.9rem; background: #fff; font-size: 1.9rem; font-weight: 800; width: 3.8rem; height: 3.4rem; } .ls .on { background: #fff4cc; border-color: var(--orange); }
+  .tools { display: flex; gap: 0.5rem; justify-content: center; align-items: center; margin-top: 0.6rem; } .tools .cl { width: 3.3rem; height: 3.3rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: var(--shadow); } .tools .on { outline: 0.3rem solid var(--ink); } .tools .big-btn { font-size: 1.3rem; min-width: 0; min-height: 3.4rem; padding: 0.2rem 0.9rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🏵️ Follow the steps</button><button class="big-btn orange" id="m2">✨ Magic rangoli</button></div>
+  <div class="ins" id="ins"></div>
+  <div class="bd"><svg id="gd" viewBox="0 0 200 134"></svg><canvas id="cv"></canvas></div><div class="tools" id="tools"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Make a Rangoli', subtitle: 'Paper Boats · Let us do', back: '../../index.html#c3-ch6' });
+
+/* The six steps of the book, on a 200 x 134 board; then colouring. */
+const DOT = [29, 67, 105].flatMap((y) => [62, 100, 138].map((x) => `<circle cx="${x}" cy="${y}" r="3" fill="#ff8a3d" stroke="none"/>`)).join('');
+const TOP1 = 'M62 48C48 38 42 18 50 14C66 8 80 42 100 42C120 42 134 8 150 14C158 18 152 38 138 48', BOT1 = 'M62 86C48 96 42 116 50 120C66 126 80 92 100 92C120 92 134 126 150 120C158 116 152 96 138 86';
+const ST = [['Put nine dots: three rows of three.', DOT], ['Draw a curve around the top dots.', `<path d="${TOP1}"/>`], ['Draw the same curve around the bottom dots.', `<path d="${BOT1}"/>`], ['Join the curves on the left and on the right.', '<path d="M62 48C72 54 76 60 76 67S72 80 62 86M138 48C128 54 124 60 124 67S128 80 138 86"/>'], ['Take a new colour. Go round the top dot and the right dot.', '<path d="M62 48L88 20Q100 9 112 20L142 54Q153 67 142 80L138 86"/>'], ['Go round the bottom dot and the left dot. Close the line.', '<path d="M138 86L112 114Q100 125 88 114L58 80Q47 67 58 54L62 48"/>'], ['Now, colour your rangoli!', '']];
+const cv = G.$('#cv'), cx = cv.getContext('2d'); let col = '#e63946', size = 10, k = 0, mode = 'b', hue = 0;
+const clear = () => { cv.width = cv.clientWidth; cv.height = cv.clientHeight; cx.lineCap = cx.lineJoin = 'round'; };
+function guide() {
+  const b = mode === 'b'; ['pv', 'nx'].forEach((i) => (G.$('#' + i).style.display = b ? '' : 'none'));
+  if (b) { G.$('#ins').textContent = `${k < 6 ? 'Step ' + (k + 1) + ': ' : ''}${ST[k][0]}`; G.$('#gd').innerHTML = `<g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g stroke="#cfc8de">${ST.slice(0, k).map((x) => x[1]).join('')}</g><g stroke="#ff8a3d" ${k ? 'stroke-dasharray="1 4.5"' : ''}>${ST[k][1]}</g></g>`; }
+  else { G.$('#ins').textContent = 'Draw one line. The magic board draws it on all sides!'; G.$('#gd').innerHTML = Array.from({ length: 7 }, (_, r) => Array.from({ length: 7 }, (_, c) => `<circle cx="${46 + c * 18}" cy="${13 + r * 18}" r="1.4" fill="#cfc8de"/>`).join('')).join('') + '<path d="M100 4V130M37 67H163" stroke="#efe9f7" stroke-width="0.8"/>'; }
+}
+const tell = () => G.say(G.$('#ins').textContent);
+G.$('#tools').innerHTML = '<button class="big-btn ghost" id="pv">◀ Step</button>' + ['#e63946', '#ff9f43', '#ffd93d', '#2bb673', '#2f7de1', '#8a5cf6', '#ff5db1', '#2b2140'].map((c) => `<button class="cl" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('') + '<button class="big-btn purple" id="thick">✏️ Thin</button><button class="big-btn ghost" data-c="erase">🧽</button><button class="big-btn ghost" id="clr">🗑️</button><button class="big-btn green" id="nx">Step ▶</button>';
+G.$$('[data-c]').forEach((b) => (b.onclick = () => { col = b.dataset.c; G.$$('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); })); G.$('[data-c]').classList.add('on');
+G.$('#thick').onclick = (e) => { size = size === 10 ? 34 : 10; e.currentTarget.textContent = size === 10 ? '✏️ Thin' : '🖌️ Thick'; }; G.$('#clr').onclick = clear;
+G.$('#pv').onclick = () => { k = Math.max(0, k - 1); guide(); }; G.$('#nx').onclick = () => { G.sfx('pop'); if (k < 6) { k++; if (k === 6) { G.star(3); G.confetti(20); } guide(); tell(); } };
+const last = new Map(), pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+function one(a, b) { const er = col === 'erase'; cx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; cx.strokeStyle = er ? '#000' : col; cx.lineWidth = er ? 50 : size; cx.beginPath(); cx.moveTo(...a); cx.lineTo(b[0] + 0.1, b[1]); cx.stroke(); }
+/* In the magic board every line is repeated eight times around the centre. */
+function stroke(a, b) {
+  if (mode === 'b') return one(a, b);
+  const X = cv.width / 2, Y = cv.height / 2, f = ([x, y], sx, sy, t) => { const u = x - X, v = y - Y; return t ? [X + v * sx, Y + u * sy] : [X + u * sx, Y + v * sy]; };
+  [0, 1].forEach((t) => [1, -1].forEach((sx) => [1, -1].forEach((sy) => one(f(a, sx, sy, t), f(b, sx, sy, t)))));
+}
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = pos(e); last.set(e.pointerId, p); stroke(p, p); });
+window.addEventListener('pointermove', (e) => { if (!last.has(e.pointerId)) return; const p = pos(e); stroke(last.get(e.pointerId), p); last.set(e.pointerId, p); });
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, (e) => last.delete(e.pointerId)));
+G.$('#m1').onclick = () => { mode = 'b'; k = 0; guide(); clear(); }; G.$('#m2').onclick = () => { mode = 'm'; guide(); clear(); tell(); };
+clear(); guide();
+</script>
+</body>
+</html>

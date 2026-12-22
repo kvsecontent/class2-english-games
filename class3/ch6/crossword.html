@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .two { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; width: 100%; align-items: start; } .cw { display: grid; grid-template-columns: repeat(7, 3.35rem); grid-auto-rows: 3.35rem; gap: 0.2rem; background: #cfc3b0; padding: 0.4rem; border-radius: 1rem; } .cw div { border-radius: 0.4rem; position: relative; } .cw .w { background: #fff; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; } .cw .w small { position: absolute; left: 0.25rem; top: 0; font-size: 0.95rem; color: var(--purple); } .cw .a { background: #fff4cc; } .cw .c { background: #ffd34d; } .cw .ok { background: #dff7e8; color: #14804a; } .cw .bad { background: #ffd9d9; }
+  .cs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.9rem; text-align: left; } .cs h3 { margin: 0; font-size: 1.6rem; line-height: 1.2; color: var(--purple); } .cs button { display: block; width: 100%; text-align: left; border: 0.2rem solid var(--line); border-radius: 0.9rem; background: #fff; font-family: var(--read); font-size: 1.4rem; line-height: 1.2; font-weight: 700; padding: 0.3rem 0.8rem; min-height: 4rem; margin-top: 0.4rem; } .cs .a { background: #fff4cc; border-color: var(--orange); } .cs .ok { background: #dff7e8; border-color: var(--green); }
+  .kb { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; margin-top: 0.7rem; } .kb button { border: 0; border-radius: 0.8rem; background: #eee7ff; font-size: 1.8rem; font-weight: 800; min-height: 3.5rem; } .kb .x { background: #ffe0e0; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.7rem">All the answers are toys and games. Tap a clue, then tap the letters. <b>💡</b> gives one letter.</p>
+  <div class="two"><div class="cw" id="cw"></div><div><div class="cs" id="cs"></div><div class="kb" id="kb"></div><div class="feedback" id="fb"></div></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Toy Crossword', subtitle: 'Paper Boats · Let us write · B', back: '../../index.html#c3-ch6' });
+
+/* The same grid as the book: 7 columns and 10 rows. d: 0 across, 1 down. */
+const W = [{ n: 2, d: 0, r: 2, c: 0, w: 'TOP', q: 'A round object that spins on a needle' }, { n: 3, d: 0, r: 2, c: 4, w: 'BAT', q: 'An object used to hit a ball' }, { n: 4, d: 0, r: 5, c: 0, w: 'MARBLES', q: 'Round glass balls used for playing' }, { n: 1, d: 1, r: 0, c: 1, w: 'FOOTBALL', q: 'A game played using a ball and your foot' }, { n: 3, d: 1, r: 2, c: 4, w: 'BALL', q: 'A round object used to play' }, { n: 5, d: 1, r: 5, c: 6, w: 'SWING', q: 'A seat tied by ropes which moves front and back' }];
+const cells = (w) => [...w.w].map((_, i) => (w.r + (w.d ? i : 0)) * 7 + w.c + (w.d ? 0 : i));
+let sol, val, lock, cur, at, busy;
+function start() {
+  sol = {}; val = {}; lock = new Set(); busy = false; W.forEach((w) => { w.done = false; cells(w).forEach((x, i) => (sol[x] = w.w[i])); });
+  const num = {}; W.forEach((w) => (num[cells(w)[0]] = w.n));
+  G.$('#cw').innerHTML = Array.from({ length: 70 }, (_, i) => (sol[i] ? `<div class="w" data-i="${i}">${num[i] ? `<small>${num[i]}</small>` : ''}<span></span></div>` : '<div></div>')).join('');
+  G.$('#cs').innerHTML = [0, 1].map((d) => `<div><h3>${d ? 'Down ⬇' : 'Across ➡'}</h3>${W.map((w, i) => (w.d === d ? `<button data-i="${i}">${w.n}. ${w.q}</button>` : '')).join('')}</div>`).join('');
+  G.$$('#cs button').forEach((b) => (b.onclick = () => { pick(+b.dataset.i); G.say(W[cur].q); }));
+  G.$$('.cw .w').forEach((c) => (c.onclick = () => { const x = +c.dataset.i, o = W.map((w, i) => i).filter((i) => cells(W[i]).includes(x) && !W[i].done); if (o.length) { pick(o[(o.indexOf(cur) + 1) % o.length]); } }));
+  G.$('#fb').textContent = ''; pick(3);
+}
+function pick(i) { if (busy) return; cur = i; G.sfx('pop'); at = cells(W[i]).findIndex((x) => !val[x]); draw(); }
+function draw() {
+  const cs = cells(W[cur]);
+  G.$$('.cw .w').forEach((c) => { const x = +c.dataset.i; c.lastChild.textContent = val[x] || ''; c.className = 'w' + (lock.has(x) ? ' ok' : '') + (cs.includes(x) && !W[cur].done ? (cs[at] === x ? ' c' : ' a') : ''); });
+  G.$$('#cs button').forEach((b) => { b.classList.toggle('a', +b.dataset.i === cur); b.classList.toggle('ok', W[b.dataset.i].done); });
+}
+function key(l) {
+  const w = W[cur], cs = cells(w); if (busy || w.done) return;
+  if (l === '⌫') { const i = cs.map((x, k) => (val[x] && !lock.has(x) ? k : -1)).filter((k) => k >= 0).pop(); if (i !== undefined) { delete val[cs[i]]; at = i; } draw(); return; }
+  at = cs.findIndex((x) => !val[x]); if (at < 0) return;
+  if (l === '💡') { val[cs[at]] = sol[cs[at]]; lock.add(cs[at]); } else val[cs[at]] = l;
+  G.sfx('pop'); at = cs.findIndex((x) => !val[x]); draw(); if (at >= 0) return;
+  if (cs.every((x) => val[x] === sol[x])) {
+    w.done = true; cs.forEach((x) => lock.add(x)); G.star(2); G.sfx('good'); G.feedback(G.$('#fb'), true, `${w.w}!`); G.say(w.w.toLowerCase()); draw();
+    const nx = W.findIndex((z) => !z.done); if (nx >= 0) { busy = true; setTimeout(() => { busy = false; pick(nx); }, 1300); } else setTimeout(() => G.end({ title: 'Crossword champion!', msg: 'You found all six toys and games!', onReplay: start }), 1500);
+  } else {
+    busy = true; G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Not quite. Read the clue again!'); cs.forEach((x) => { if (!lock.has(x) && val[x] !== sol[x]) G.$(`.w[data-i="${x}"]`).classList.add('bad'); });
+    setTimeout(() => { cs.forEach((x) => { if (!lock.has(x)) delete val[x]; }); busy = false; at = cs.findIndex((x) => !val[x]); draw(); }, 1300);
+  }
+}
+G.$('#kb').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '⌫', '💡'].map((l) => `<button class="${/[A-Z]/.test(l) ? '' : 'x'}">${l}</button>`).join('');
+G.$$('#kb button').forEach((b) => (b.onclick = () => key(b.textContent)));
+document.addEventListener('keydown', (e) => { if (/^[a-z]$/i.test(e.key)) key(e.key.toUpperCase()); else if (e.key === 'Backspace') key('⌫'); });
+start();
+</script>
+</body>
+</html>

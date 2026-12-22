@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .ex { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; } .ex svg { height: 11.3rem; display: block; margin: auto; } .ln { font-family: var(--read); font-size: 2.1rem; font-weight: 700; margin: 0.5rem 0; } .nm { border: 0.25rem dashed var(--orange); border-radius: 0.8rem; background: #fff4cc; padding: 0 0.7rem; color: var(--purple); font: inherit; min-height: 3.2rem; } .nm.on { background: #dff7e8; border: 0.25rem solid var(--green); color: var(--red); }
+  .q .pq { display: flex; align-items: center; justify-content: center; gap: 2.4rem; } .q svg { height: 14.5rem; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; line-height: 1.5; text-align: left; } .choice { font-family: var(--read); font-size: 2.8rem; min-width: 12rem; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; } .z { border: 0.3rem dashed var(--line); border-radius: var(--radius); background: #fff; min-height: 17rem; padding: 0.7rem; text-align: center; cursor: pointer; } .z b { font-size: 2.6rem; color: var(--purple); font-family: var(--read); } .in { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; } .in span { background: #dff7e8; border-radius: 1rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; padding: 0.3rem 1rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; margin-top: 0.9rem; min-height: 4.8rem; } .chip { background: var(--purple); color: #fff; border-radius: 1.2rem; font-family: var(--read); font-size: 1.9rem; font-weight: 700; padding: 0.6rem 1.3rem; cursor: grab; } .chip.picked { outline: 0.35rem solid var(--yellow); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 See how it works</button><button class="big-btn orange" id="m2">✏️ Fill in the blank</button><button class="big-btn green" id="m3">🧺 Sort the names</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="boats.js"></script>
+<script>
+G.init({ title: 'He or She?', subtitle: 'Paper Boats · Let us learn · A', back: '../../index.html#c3-ch6' });
+
+const pic = (g, c = '#4d96ff', d = '#5a4632') => `<svg viewBox="0 0 120 160">${P({ x: 60, y: 152, s: 1.25, t: g ? 'g' : 'b', c, d })}</svg>`;
+const EX = [[1, 'Meena', 'She', 'walked towards the stream.', 'bent a little and put a paper boat in the water.'], [0, 'The boy', 'He', 'watched carefully.', 'took a piece of paper and made a boat.'], [1, 'My sister', 'She', 'likes to read.', 'reads a story every night.'], [0, 'My brother', 'He', 'has a new bat.', 'plays cricket with me.']];
+let k = 0;
+function see() {
+  G.$('#hint').innerHTML = 'We use <b>she</b> for a girl or a woman and <b>he</b> for a boy or a man, so that we do not say the name again and again. Tap the name in the box to change it.';
+  const two = EX.slice(k, k + 2);
+  G.$('#game').innerHTML = `<div class="ex">${two.map(([g, n, p, a, b], i) => `<div class="card center">${pic(g, g ? '#ffb703' : '#e63946', g ? '#8a5cf6' : '#33415c')}<div class="ln">${n} ${a}</div><div class="ln"><button class="nm" data-i="${i}">${n}</button> ${b}</div></div>`).join('')}</div><div class="row" style="margin-top:0.8rem"><button class="big-btn green" id="nx">More ▶</button></div>`;
+  G.$$('.nm').forEach((b) => (b.onclick = () => { const e = two[b.dataset.i], on = b.classList.toggle('on'); b.textContent = on ? e[2] : e[1]; G.sfx('pop'); G.say(`${e[1]} ${e[3]} ${b.textContent} ${e[4]}`); }));
+  G.$('#nx').onclick = () => { k = (k + 2) % EX.length; G.sfx('pop'); see(); };
+}
+/* The first four are from the book. */
+const Q = [[1, 'Rani likes playing outside.', 'likes flying kites.'], [0, 'Sahil has a top.', 'plays with it every day.'], [1, 'Durga is five years old.', 'is going to school.'], [0, 'Ranjit goes to school regularly.', 'likes reading stories.'], [1, 'My grandmother is kind.', 'tells me stories.'], [0, 'Manish saw an ant in the water.', 'saved it.'], [1, 'Meena had coloured paper.', 'made many boats.'], [0, 'My father is a farmer.', 'works in the field.']];
+function quiz() {
+  G.$('#hint').textContent = 'Which word can we use in place of the name: he or she?'; G.$('#game').innerHTML = '<div class="card" id="qz"></div>';
+  const C = ['#4d96ff', '#ff8fab', '#2bb673', '#ffb703'];
+  G.quiz({ el: G.$('#qz'), items: Q, shuffleItems: false, question: ([g, a, b]) => `<div class="pq">${/grand|father/.test(a) ? `<div style="font-size:9.5rem;line-height:1.3">${g ? '👵🏽' : '👨🏽‍🌾'}</div>` : pic(g, C[a.length % 4])}<div class="t">${a}<br>______ ${b}</div></div>`, options: () => [{ label: 'He', value: 0 }, { label: 'She', value: 1 }], answer: (q) => q[0], onShow: (q) => G.say(q[1]), explain: (q) => `<b>${q[0] ? 'She' : 'He'}</b> ${q[2]}`, endMsg: 'You can use he and she!' });
+}
+const NM = [['Meena', 1], ['the naughty boy', 0], ['my mother', 1], ['my father', 0], ['Manish', 0], ['my aunt', 1], ['the king', 0], ['the queen', 1], ['my uncle', 0], ['the girl', 1]];
+function sort() {
+  let left = NM.length; G.$('#hint').textContent = 'Drag each name to he or she (or tap the name, then tap the box). Then make your own sentence with it.';
+  G.$('#game').innerHTML = `<div class="zones"><div class="z" data-g="0"><b>👦🏽 he</b><div class="in"></div></div><div class="z" data-g="1"><b>👧🏽 she</b><div class="in"></div></div></div><div class="chips">${G.shuffle(NM).map(([n, g]) => `<div class="chip" data-g="${g}">${n}</div>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.tapDrag(G.$$('.chip'), G.$$('.z'), (c, z) => {
+    const ok = c.dataset.g === z.dataset.g, n = c.textContent; G.sfx(ok ? 'good' : 'bad'); if (!ok) { G.feedback(G.$('#fb'), false, '🙂 Try the other box!'); return; }
+    G.star(); G.$('.in', z).insertAdjacentHTML('beforeend', `<span>${n}</span>`); c.remove(); const w = z.dataset.g === '1' ? 'she' : 'he'; G.feedback(G.$('#fb'), true, `${n} → ${w}`); G.say(`${n}. ${w}`);
+    if (!--left) setTimeout(() => z.isConnected && G.end({ title: 'Well done!', msg: 'Every name is in the right box!', onReplay: sort }), 1500);
+  });
+}
+G.$('#m1').onclick = () => { k = 0; see(); }; G.$('#m2').onclick = quiz; G.$('#m3').onclick = sort; see();
+</script>
+</body>
+</html>

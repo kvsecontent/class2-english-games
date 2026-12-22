@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 6 "Paper Boats" (o[0] is the right answer).
+   story-quiz.html uses the first 9; tug-of-war.html and boat-race.html use them all. */
+const BANK = [
+  { e: '⛵', t: 'What was Meena playing with?', o: ['paper boats', 'a ball', 'a kite'] },
+  { e: '😠', t: 'Meena was angry. Why?', o: ['A boy was overturning her boats', 'It was raining', 'She lost her bag'] },
+  { e: '🤝', t: 'How did Meena help the boy?', o: ['She showed him how to make boats', 'She gave him food', 'She ran home'] },
+  { e: '🌉', t: 'Where did Meena go to play?', o: ['near the bamboo bridge', 'to the toy shop', 'to the school'] },
+  { e: '🗣️', t: 'What did Meena shout?', o: ['Stop!', 'Run!', 'Jump!'] },
+  { e: '😜', t: 'Why did the boy overturn the boats?', o: ['He thought it was fun', 'He was hungry', 'He was sleepy'] },
+  { e: '🙏', t: 'What did the boy promise?', o: ['He will not do it again', 'He will buy a boat', 'He will go home'] },
+  { e: '📄', t: 'What kind of paper did Meena take out?', o: ['coloured paper', 'only white paper', 'an old newspaper'] },
+  { e: '😊', t: 'What did both the children enjoy at the end?', o: ['watching the boats', 'eating mangoes', 'flying a kite'] },
+  { e: '🏞️', t: 'A small river is a ____.', o: ['stream', 'bridge', 'boat'] },
+  { e: '🤩', t: 'Which word means “very happy”?', o: ['delighted', 'angry', 'several'] },
+  { e: '👧🏽', t: 'Rani likes playing outside. ____ likes flying kites.', o: ['She', 'He', 'It'] },
+  { e: '👦🏽', t: 'Sahil has a top. ____ plays with it every day.', o: ['He', 'She', 'They'] },
+  { e: '🐜', t: 'Who saved the ant?', o: ['Manish', 'Meena', 'Rani'] },
+  { e: '⛵', t: 'What helped the ant to come out of the water?', o: ['a paper boat', 'a bag', 'a bird'] },
+  { e: '🏏', t: 'The bat is lying on top of the bed. The bat is ____ the bed.', o: ['on', 'under', 'in'] },
+  { e: '🚗', t: 'The car is below the table. The car is ____ the table.', o: ['under', 'on', 'in'] },
+  { e: '📦', t: 'The ball is inside the box. The ball is ____ the box.', o: ['in', 'under', 'on'] },
+  { e: '🎡', t: 'A seat tied by ropes that moves front and back is a ____.', o: ['swing', 'slide', 'see-saw'] },
+  { e: '🔮', t: 'A small round glass ball used for playing is a ____.', o: ['marble', 'top', 'bat'] },
+  { e: '⚽', t: 'Which game do we play with a ball and our feet?', o: ['football', 'cricket', 'carrom'] },
+  { e: '🏵️', t: 'What do we make on the floor with dots and lines?', o: ['a rangoli', 'a kite', 'a boat'] },
+];

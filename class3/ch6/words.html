@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; width: 100%; } .c { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.6rem; font-family: var(--read); font-size: 1.5rem; font-weight: 700; line-height: 1.25; } .c.on { border-color: var(--orange); background: #fff4cc; } .c svg, .q svg { width: 100%; border-radius: 1.1rem; display: block; } .c .w { font-size: 2rem; color: var(--purple); margin: 0.4rem 0 0.2rem; }
+  .q .pq { display: flex; align-items: center; justify-content: center; gap: 2rem; } .q svg { width: 24rem; } .q .t { font-family: var(--read); font-size: 2.3rem; font-weight: 700; max-width: 38rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 See the words</button><button class="big-btn orange" id="m2">❓ Fill in the word</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="boats.js"></script>
+<script>
+G.init({ title: 'New Words', subtitle: 'Paper Boats · Let us read', back: '../../index.html#c3-ch6' });
+
+const N = { delighted: ['very happy', 'Meena was delighted.', STREAM + MEENA({ x: 400, y: 440, s: 2.6, arms: [[[-26, -92]], [[26, -92]]] })], several: ['more than two, but not very many', 'She made several boats.', STREAM + ['#ffd93d', '#ff8fab', '#7ed6a5', '#8ec5ff', '#fff'].map((c, i) => BOAT(110 + i * 145, i % 2 ? 450 : 405, 1.05, c)).join('')], overturning: ['turning something upside down', 'The boy was overturning the boats.', STREAM + mv(BOAT(400, 410, 2.4, '#ff8fab'), 'rotate', '0 400 410;170 400 410;170 400 410', 2.4)], stream: ['a small river', 'The boat sailed down the stream.', STREAM + mv(BOAT(200, 420, 1.4, '#ffd93d'), 'translate', '-100 0;520 0', 5)], watched: ['looked at something carefully', 'They watched the boats.', STREAM + MEENA({ x: 220, y: 380 }) + BOY({ x: 340, y: 380 }) + BOAT(560, 430, 1.2, '#7ed6a5')] };
+function see() {
+  G.$('#hint').textContent = 'Tap a picture to hear the word, its meaning and a sentence.';
+  G.$('#game').innerHTML = `<div class="gr">${Object.entries(N).map(([w, [m, s, p]]) => `<button class="c" data-s="${w}. ${m}. ${s}">${SCENE(p)}<div class="w">${w}</div>${m}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.$$('.c').forEach((b) => (b.onclick = () => { G.$$('.c').forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); G.say(b.dataset.s); G.$('#fb').textContent = b.dataset.s.split('. ')[2]; }));
+}
+const Q = [['stream', 'A small river is a ____.'], ['delighted', 'Meena was ____ to see her boat sail.'], ['several', 'She put ____ paper boats in the water.'], ['overturning', '“Why are you ____ my boats?” asked Meena.'], ['watched', 'The boy ____ how Meena made a boat.'], ['delighted', 'I am very happy. I am ____.'], ['stream', 'The boats sailed down the ____.']];
+function quiz() {
+  G.$('#hint').textContent = 'Read the sentence. Which word fits?'; G.$('#game').innerHTML = '<div class="card" id="qz"></div>';
+  G.quiz({ el: G.$('#qz'), items: Q, question: (q) => `<div class="pq">${SCENE(N[q[0]][2])}<div class="t">${q[1]}</div></div>`, options: (q) => G.shuffle([q[0], ...G.shuffle(Object.keys(N).filter((x) => x !== q[0])).slice(0, 2)]).map((x) => ({ label: x, value: x })), answer: (q) => q[0], onShow: (q) => G.say(q[1].replace(/_+/, 'blank')), endMsg: 'You know all the new words!' });
+}
+G.$('#m1').onclick = see; G.$('#m2').onclick = quiz; see();
+</script>
+</body>
+</html>

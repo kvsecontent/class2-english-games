@@ -189,7 +189,48 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 3 }, (_, i) => ({ n: i + 6, title: 'Coming soon', sections: [] })),
+  {
+    n: 6, unit: 'Unit 2 · Toys and Games', title: 'Paper Boats',
+    sections: [
+      { key: 'read', name: '📖 Let us read', games: [
+        { href: 'class3/ch6/story.html', ic: '⛵', t: 'Story Time', d: 'Read and listen to Meena’s story' },
+        { href: 'class3/ch6/words.html', ic: '🔤', t: 'New Words', d: 'delighted · several · overturning' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch6/story-quiz.html', ic: '❓', t: 'Story Quiz', d: 'Why was Meena angry?' },
+        { href: 'class3/ch6/true-false.html', ic: '✅', t: 'True or False', d: 'Did Meena have only white paper?' },
+        { href: 'class3/ch6/make-boat.html', ic: '📄', t: 'Make a Paper Boat', d: 'Fold it step by step' },
+        { href: 'class3/ch6/my-games.html', ic: '🏆', t: 'My Favourite Game', d: 'Which game do you like? Why?' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch6/manish-ant.html', ic: '🐜', t: 'Manish Saves the Ant', d: 'Tell the story from the pictures' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch6/he-she.html', ic: '🧒🏽', t: 'He or She?', d: 'Meena → she · the boy → he' },
+        { href: 'class3/ch6/where-is-it.html', ic: '🛏️', t: 'In, On or Under?', d: 'Where is the ball?' },
+      ]},
+      { key: 'write', name: '🏵️ Let us do', games: [
+        { href: 'class3/ch6/rangoli.html', ic: '🏵️', t: 'Make a Rangoli', d: 'Dots, curves and colours' },
+      ]},
+      { key: 'write', name: '✏️ Let us write', games: [
+        { href: 'class3/ch6/park.html', ic: '🎡', t: 'In the Park', d: 'Look, talk and write' },
+        { href: 'class3/ch6/crossword.html', ic: '🔠', t: 'Toy Crossword', d: 'Six toys and games are hiding!' },
+      ]},
+      { key: 'speak', name: '🔎 Let us explore', games: [
+        { href: 'class3/ch6/elders.html', ic: '👵🏽', t: 'Games of Long Ago', d: 'What did your elders play?' },
+      ]},
+      { key: 'think', name: '🌟 Self assessment', games: [
+        { href: 'class3/ch6/self-check.html', ic: '🌟', t: 'I Can Do It!', d: 'Unit 2 – tick what you can do' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch6/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch6/boat-race.html', ic: '🚤', t: 'Boat Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 2 }, (_, i) => ({ n: i + 7, title: 'Coming soon', sections: [] })),
   {
     n: 9, unit: 'Unit 3 · Good Food', title: 'Madhu’s Wish',
     sections: [

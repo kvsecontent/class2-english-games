@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .rm { width: 100%; } .rm svg { height: 23.4rem; max-width: 100%; border-radius: var(--radius); display: block; margin: auto; } .rm [data-k] { cursor: pointer; } .rm .on { filter: drop-shadow(0 0 7px #ffb703) drop-shadow(0 0 7px #ffb703); }
+  .cl { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.6rem; min-height: 3.6rem; } .cl button { border: 0; border-radius: 1.1rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 1.6rem; font-weight: 700; padding: 0.2rem 1.2rem; min-height: 3.4rem; } .cl button.ok { background: var(--green); }
+  .two { display: grid; grid-template-columns: 0.9fr 1.15fr; gap: 1rem; width: 100%; align-items: center; } .two .rm svg { width: 100%; height: auto; } .tx { font-family: var(--read); font-size: 1.85rem; font-weight: 700; line-height: 1.65; text-align: left; } .bl { display: inline-block; min-width: 7rem; border-bottom: 0.25rem dashed var(--purple); text-align: center; color: var(--purple); line-height: 1.25; } .bl.now { background: #fff4cc; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 Look and talk</button><button class="big-btn orange" id="m2">✏️ Write about it</button></div>
+  <p class="hint" id="hint" style="margin-bottom:0.6rem"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="boats.js"></script>
+<script>
+G.init({ title: 'In the Park', subtitle: 'Paper Boats · Let us write · A', back: '../../index.html#c3-ch6' });
+
+const SIT = { hip: -16, legs: [[[16, -14], [22, 6]], [[20, -14], [28, 6]]], arms: [[[-14, -46]], [[14, -46]]] };
+const kid = (o) => P({ s: 1.25, ...o });
+const PARK = () => SCENE(`<rect width="800" height="500" fill="#cdeeff"/><path d="M0 200Q200 150 420 190T800 170V500H0z" fill="#a5dc8b"/><path d="M0 440Q300 380 800 430V500H0z" fill="#93d07a"/>
+  <rect x="66" y="150" width="30" height="130" fill="#9c6b3c"/><circle cx="80" cy="110" r="78" fill="#4caf50"/><text x="40" y="100" font-size="30">🐦</text><text x="84" y="76" font-size="30">🐦</text>
+  <g data-k="slide"><path d="M130 220V400M172 220V400M130 260H172M130 300H172M130 340H172" stroke="#8a5cf6" stroke-width="8"/><path d="M172 222Q210 330 330 398" fill="none" stroke="#ffb703" stroke-width="20" stroke-linecap="round"/>${mv(kid({ x: 0, y: 0, s: 1.1, c: '#e63946', hip: -14, legs: [[[22, -8], [34, 4]], [[18, -4], [30, 8]]], arms: [[[-24, -70]], [[26, -70]]] }), 'translate', '178 226;224 316;306 384;306 384', 2.6)}</g>
+  <g data-k="swings"><path d="M330 300L356 130H470L496 300" fill="none" stroke="#e63946" stroke-width="8"/>${mv('<path d="M396 132V262M430 132V262" stroke="#555" stroke-width="3"/><rect x="386" y="260" width="54" height="8" fill="#8b5a2b"/>' + kid({ x: 413, y: 280, s: 1, c: '#2f7de1', ...SIT }), 'rotate', '-16 413 132;16 413 132;-16 413 132', 2.4)}</g>
+  <g data-k="see-saw"><path d="M480 400L510 340 540 400z" fill="#e63946"/>${mv('<path d="M390 340H630" stroke="#8a5cf6" stroke-width="13" stroke-linecap="round"/>' + kid({ x: 410, y: 346, t: 'g', c: '#ff8fab', d: '#2bb673', ...SIT }) + kid({ x: 606, y: 346, c: '#ff8a3d', hip: -16, legs: [[[-16, -14], [-22, 6]], [[-20, -14], [-28, 6]]], arms: SIT.arms }), 'rotate', '-9 510 340;9 510 340;-9 510 340', 2.6)}</g>
+  <path d="M600 40Q700 20 800 44" stroke="#9c6b3c" stroke-width="22" fill="none"/><g fill="#4caf50"><ellipse cx="620" cy="30" rx="60" ry="24"/><ellipse cx="740" cy="22" rx="70" ry="22"/></g>
+  <g data-k="swings">${mv('<path d="M690 40V290M736 40V290" stroke="#b5823a" stroke-width="5"/><rect x="676" y="288" width="74" height="10" fill="#8b5a2b"/>' + kid({ x: 712, y: 312, s: 1.5, t: 'g', c: '#ffd93d', d: '#8a5cf6', ...SIT, arms: [[[-15, -50], [-15, -70]], [[15, -50], [15, -70]]] }), 'rotate', '-7 712 40;7 712 40;-7 712 40', 3)}</g>
+  <g data-k="dog"><text x="350" y="470" font-size="58">🐕</text></g><g data-k="park"><path d="M600 400V490M720 400V490" stroke="#8b5a2b" stroke-width="8"/><rect x="584" y="396" width="152" height="58" rx="6" fill="#fff" stroke="#8b5a2b" stroke-width="5"/><text x="660" y="438" font-size="38" font-weight="800" text-anchor="middle" fill="#2b2140">PARK</text></g>`);
+const ABOUT = { park: 'This is a park.', slide: 'A boy is coming down the slide.', swings: 'Two children are on the swings.', 'see-saw': 'A girl and a boy are on the see-saw.', dog: 'A dog is in the park, too.' };
+function look() {
+  const seen = new Set(); G.$('#hint').textContent = 'What can you see? Tap the slide, the swings, the see-saw, the dog and the board. First say your own sentence!';
+  G.$('#game').innerHTML = `<div class="rm">${PARK()}</div><div class="cl">${Object.keys(ABOUT).map((x) => `<button data-b="${x}">${x}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  const tap = (x) => { G.$$('.rm [data-k]').forEach((g) => g.classList.toggle('on', g.dataset.k === x)); G.$(`[data-b="${x}"]`).classList.add('ok'); if (!seen.has(x)) { seen.add(x); G.star(); if (seen.size === 5) G.confetti(20); } G.sfx('pop'); G.feedback(G.$('#fb'), true, ABOUT[x]); G.say(ABOUT[x]); };
+  G.$$('.rm [data-k]').forEach((g) => (g.onclick = () => tap(g.dataset.k))); G.$$('[data-b]').forEach((b) => (b.onclick = () => tap(b.dataset.b)));
+}
+/* All eight clues of the book are used. */
+const TX = ['This is a ', '. Many ', ' are ', ' here. A girl and a boy are on the ', '. Two children are on the ', '. A boy is coming down the ', '. They are ', ' their games. Everyone is ', '!'], AN = ['park', 'children', 'playing', 'see-saw', 'swings', 'slide', 'enjoying', 'happy'];
+function write() {
+  let n = 0; G.$('#hint').textContent = 'Use the clues to complete the lines. Then write your own lines in your book and share them.';
+  G.$('#game').innerHTML = `<div class="two"><div class="rm">${PARK()}</div><div class="card tx">${TX.map((t, i) => t + (i < 8 ? `<span class="bl">${i + 1}</span>` : '')).join('')}</div></div><div class="cl">${G.shuffle(AN).map((a) => `<button>${a}</button>`).join('')}</div><div class="row" style="margin-top:0.6rem"><button class="big-btn green" id="rd">🔊 Read the lines</button><div class="feedback" id="fb" style="margin:0"></div></div>`;
+  const bl = G.$$('.bl'), now = () => bl.forEach((b, i) => b.classList.toggle('now', i === n)); now();
+  G.$$('.cl button').forEach((b) => (b.onclick = () => {
+    const a = b.textContent; if (a !== AN[n]) { G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Look at the picture and read again!'); return; }
+    bl[n].textContent = a; b.remove(); G.star(); G.sfx('good'); G.say(a); n++; now(); if (n === 8) { G.confetti(30); G.feedback(G.$('#fb'), true, 'Lovely lines!'); } else G.$('#fb').textContent = '';
+  }));
+  G.$('#rd').onclick = () => G.say(G.$('.tx').textContent.replace(/\d/g, ' blank '));
+}
+G.$('#m1').onclick = look; G.$('#m2').onclick = write; look();
+</script>
+</body>
+</html>

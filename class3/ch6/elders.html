@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; width: 100%; } .c { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.7rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; line-height: 1.3; } .c span { font-size: 4.4rem; display: block; line-height: 1.2; } .c small { display: block; font-size: 1.5rem; color: var(--purple); } .c.on { border-color: var(--orange); background: #fff4cc; } .q4 .c { min-height: 9.5rem; }
+  .inf { font-family: var(--read); font-size: 1.9rem; font-weight: 700; margin-top: 0.8rem; min-height: 5.4rem; line-height: 1.4; } .rep { font-family: var(--read); font-size: 2.1rem; font-weight: 700; line-height: 2; text-align: left; } .rep input { font: inherit; color: var(--purple); border: 0; border-bottom: 0.25rem dashed var(--purple); background: transparent; width: 15rem; text-align: center; line-height: 1.3; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👵🏽 Ask your elders</button><button class="big-btn orange" id="m2">🪀 Learn a game</button><button class="big-btn green" id="m3">📣 Tell your friends</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Games of Long Ago', subtitle: 'Paper Boats · Let us explore', back: '../../index.html#c3-ch6' });
+
+const ASK = [['🎲', 'Which games did you play when you were young?'], ['❤️', 'Which game did you like the most?'], ['👫🏽', 'Who played with you?'], ['🌳', 'Where did you play?'], ['🪵', 'What things did you need?'], ['📏', 'What were the rules?'], ['🏠', 'Did you make your own toys?'], ['🤝', 'Will you teach me one game?']];
+function ask() {
+  G.$('#hint').textContent = 'Practise these questions in class. Then talk to your grandparents, parents or other elders at home.';
+  G.$('#game').innerHTML = `<div class="gr q4">${ASK.map(([e, q]) => `<button class="c"><span>${e}</span>${q}</button>`).join('')}</div>`;
+  G.$$('.c').forEach((b, i) => (b.onclick = () => { if (!b.classList.contains('on')) G.star(); b.classList.add('on'); G.sfx('pop'); G.say(ASK[i][1]); }));
+}
+const GM = [['🥢', 'gilli-danda', 'गिल्ली-डंडा', 'Hit the small stick with the long stick. How far does it go? Play in an open field, away from people.'], ['🔮', 'marbles', 'कंचे', 'Draw a circle and keep some marbles in it. Roll your marble to push the others out.'], ['🪨', 'five stones', 'गिट्टे', 'Throw one stone up. Pick another stone from the ground before you catch the first one.'], ['🙈', 'blind man’s buff', 'आँख-मिचौली', 'One child wears a blindfold and tries to catch the others. Play in a safe, open place.'], ['🧣', 'kokla chhupaki', 'कोकला छुपाकी', 'Sit in a circle. One child runs around and drops a cloth behind someone. That child must run!'], ['🦵🏽', 'langdi', 'लंगड़ी', 'Hop on one leg and try to touch the others.'], ['🪀', 'spinning top', 'लट्टू', 'Wind a string around the top. Throw it and pull the string. Watch it spin!'], ['🐚', 'chaupar', 'चौपड़', 'A board game for four players. Throw the shells or dice and move your pieces home.']];
+function learn() {
+  G.$('#hint').textContent = 'Your grandparents may know these games. Tap a game to learn how to play it.';
+  G.$('#game').innerHTML = `<div class="gr">${GM.map(([e, n, h]) => `<button class="c"><span>${e}</span>${n}<small>${h}</small></button>`).join('')}</div><div class="inf center" id="inf">👆 Tap a game!</div>`;
+  G.$$('.c').forEach((b, i) => (b.onclick = () => { G.$$('.c').forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); G.$('#inf').textContent = GM[i][3]; G.say(`${GM[i][1]}. ${GM[i][3]}`); }));
+}
+function tell() {
+  let won = false; G.$('#hint').textContent = 'What did you find out? Fill in the report, or just say it aloud. Then teach the game to a small group.';
+  G.$('#game').innerHTML = `<div class="card rep" style="max-width:76rem;margin:auto">I talked to my ${'<input aria-label="who" autocomplete="off">'}. When they were young, they played ${'<input aria-label="game" autocomplete="off">'}. They played it with ${'<input aria-label="with whom" autocomplete="off">'}. They needed ${'<input aria-label="things" autocomplete="off">'}. I will teach this game to my friends!</div><div class="row" style="margin-top:0.9rem"><button class="big-btn green" id="rd">🔊 Read my report</button><button class="big-btn ghost" id="nw">🔁 Next child</button></div>`;
+  G.$('#rd').onclick = () => { const v = G.$$('.rep input').map((x) => x.value.trim()); G.say(`I talked to my ${v[0] || 'blank'}. When they were young, they played ${v[1] || 'blank'}. They played it with ${v[2] || 'blank'}. They needed ${v[3] || 'blank'}. I will teach this game to my friends!`); if (v.every(Boolean) && !won) { won = true; G.star(4); G.confetti(25); } };
+  G.$('#nw').onclick = tell;
+}
+G.$('#m1').onclick = ask; G.$('#m2').onclick = learn; G.$('#m3').onclick = tell; ask();
+</script>
+</body>
+</html>

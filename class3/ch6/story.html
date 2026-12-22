@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .page { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.6rem; align-items: center; width: 100%; max-width: 110rem; }
+  .pic { border-radius: var(--radius); overflow: hidden; line-height: 0; }
+  .text { font-family: var(--read); font-size: 2.2rem; line-height: 1.45; }
+  .s { border-radius: 0.5rem; padding: 0 0.15rem; cursor: pointer; }
+  .s.now { background: #ffd34d; }
+  .hw { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .nav { margin: 1rem 0 0.6rem; }
+  .meaning { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; font-size: 1.7rem; border-radius: 1.2rem; padding: 0.8rem 1.4rem; display: none; max-width: 90vw; }
+  .meaning b { color: var(--yellow); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="card page" id="page"></div>
+  <div class="row nav">
+    <button class="big-btn ghost" id="prev">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn ghost" id="next">▶</button>
+    <button class="big-btn green" id="read">▶ Read</button><button class="big-btn ghost" id="stop">⏹</button>
+  </div>
+  <p class="hint" style="margin:0">Tap a sentence to hear it. Tap a <span class="hw">purple word</span> to see what it means.</p>
+  <div class="meaning" id="meaning"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="boats.js"></script>
+<script>
+G.init({ title: 'Story Time', subtitle: 'Paper Boats · Let us read', back: '../../index.html#c3-ch6' });
+
+/* The story retold in short, simple sentences – read it along with the book. */
+const S = SCENE;
+const flow = (s, d = 6) => mv(s, 'translate', '-40 0;40 6;-40 0', d);
+const PAGES = [
+  { pic: S(STREAM + MEENA({ x: 250, y: 372, lean: 14, arms: [[[26, -46], [46, -26]], [[34, -44], [52, -22]]] }) + flow(BOAT(400, 420, 0.9, '#ffd93d'))), text: 'Meena went to the stream near the bamboo bridge. She bent down and put a paper boat in the water. The boat sailed away swiftly. Meena was delighted! She put several more boats in the stream.' },
+  { pic: S(STREAM + flow(BOAT(330, 400, 0.8, '#ffd93d')) + BOAT(520, 440, 0.8, '#ff8fab', 165) + BOY({ x: 650, y: 380, lean: -12, arms: [[[-34, -46], [-54, -24]], [[-24, -44], [-44, -22]]] }) + MEENA({ x: 140, y: 380 })), text: 'The boats floated down the stream. Then Meena saw a naughty boy. He was pushing her boats into the water!' },
+  { pic: S(STREAM + BOAT(480, 440, 0.8, '#ff8fab', 165) + BOY({ x: 640, y: 380 }) + MEENA({ x: 180, y: 380, over: ANGRY, arms: [[[-24, -46], [-12, -44]], [[36, -86]]] }) + HEY(250, 70, 'Stop!')), text: 'Meena stared at the boy angrily. “Stop!” she shouted. But the boy did not stop.' },
+  { pic: S(STREAM + MEENA({ x: 220, y: 380, over: ANGRY }) + BOY({ x: 600, y: 380 }) + HEY(230, 60, 'Why?') + HEY(590, 60, 'It is fun!')), text: '“Why are you overturning my boats?” asked Meena. “Because it is fun,” said the boy. “It may be fun for you, but they are my boats,” said Meena.' },
+  { pic: S(STREAM + MEENA({ x: 280, y: 380 }) + BOY({ x: 520, y: 380, arms: [[[-30, -56], [-24, -68]], [[19, -38]]] }) + HEY(540, 60, 'Can you help me?', 270)), text: 'The boy thought for a minute. “I will not do it again,” he said. “But I also want to play. I do not know how to make a boat. Can you help me?” “That is easy!” said Meena. “I will help you.”' },
+  { pic: S(STREAM.replace(/<path d="M0 350Q[^>]*>/, '<path d="M0 350H800V500H0z" fill="#93d07a"/>').replace(/<path d="M\d+ \d+q16[^>]*>/g, '') + MEENA({ x: 240, y: 470, hip: -20, legs: [[[-22, -4], [-4, 2]], [[22, -4], [4, 2]]], arms: [[[14, -30], [34, -30]], [[34, -34]]] }) + BOY({ x: 560, y: 470, hip: -20, legs: [[[-22, -4], [-4, 2]], [[22, -4], [4, 2]]], arms: [[[-34, -34]], [[-14, -30], [-34, -30]]] }) + BOAT(330, 440, 0.7, '#ffd93d') + BOAT(470, 440, 0.7, '#7ed6a5') + '<path d="M370 452l40 -10 14 26 -42 12z" fill="#ff8fab" stroke="#999"/><path d="M400 476l44 -4 4 22 -46 4z" fill="#8ec5ff" stroke="#999"/>'), text: 'Meena took out coloured paper of different sizes. She showed him how to fold the paper again and again. The boy watched carefully. Then he made a boat, too. Soon a few boats were ready.' },
+  { pic: S(STREAM + MEENA({ x: 200, y: 378, arms: [[[-24, -88]], [[24, -88]]] }) + BOY({ x: 330, y: 378, arms: [[[-24, -88]], [[24, -88]]] }) + flow(BOAT(330, 440, 0.8, '#ffd93d') + BOAT(450, 410, 0.7, '#7ed6a5') + BOAT(560, 450, 0.85, '#ff8fab') + BOAT(680, 420, 0.7, '#8ec5ff'))), text: 'Meena gently put her boats in the stream. The boy put his boats in, too. The boats sailed down the stream. Both of them enjoyed watching the boats. Now they were friends!' },
+];
+const WORDS = { stream: 'a small river', swiftly: 'very fast', delighted: 'very happy', several: 'more than two, but not very many', floated: 'stayed on top of the water and moved', naughty: 'behaving badly, not listening', stared: 'looked for a long time', angrily: 'in an angry way', overturning: 'turning something upside down', fold: 'to bend paper so that one part lies on another', watched: 'looked at something carefully', carefully: 'with great care', gently: 'softly, with care' };
+let i = 0, token = 0;
+function draw() {
+  const p = PAGES[i];
+  const ss = p.text.match(/[^.?!]+[.?!]+[”"]?(\s|$)/g) || [p.text];
+  G.$('#page').innerHTML = `<div class="pic">${p.pic}</div><div class="text">${ss.map((s) => `<span class="s">${s.replace(/[A-Za-z’']+/g, (w) => (WORDS[w.toLowerCase()] ? `<span class="hw" data-w="${w.toLowerCase()}">${w}</span>` : w))}</span>`).join('')}</div>`;
+  G.$('#num').textContent = `${i + 1} / ${PAGES.length}`;
+  G.$$('.s').forEach((s, k) => (s.onclick = (e) => {
+    if (e.target.classList.contains('hw')) return showWord(e.target.dataset.w);
+    stop(); readFrom(k, true);
+  }));
+}
+function showWord(w) {
+  stop();
+  const m = G.$('#meaning');
+  m.innerHTML = `<b>${w}</b> – ${WORDS[w]}`; m.style.display = 'block';
+  G.say(w + '. ' + WORDS[w]);
+  clearTimeout(showWord.t); showWord.t = setTimeout(() => (m.style.display = 'none'), 4000);
+}
+function readFrom(k, only) {
+  const my = token, ss = G.$$('.s');
+  if (k >= ss.length) { ss.forEach((x) => x.classList.remove('now')); return; }
+  ss.forEach((x, j) => x.classList.toggle('now', j === k));
+  G.say(ss[k].textContent, { rate: 0.8, onend: () => { if (my !== token) return; if (only) ss[k].classList.remove('now'); else setTimeout(() => my === token && readFrom(k + 1), 250); } });
+}
+function stop() { token++; speechSynthesis.cancel(); G.$$('.s.now').forEach((x) => x.classList.remove('now')); }
+G.$('#prev').onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+G.$('#next').onclick = () => { stop(); if (i < PAGES.length - 1) { i++; draw(); } else { G.star(3); G.end({ title: 'The End!', msg: 'Sharing makes play more fun!', onReplay: () => { i = 0; draw(); } }); } };
+G.$('#read').onclick = () => { stop(); readFrom(0); };
+G.$('#stop').onclick = stop;
+draw();
+</script>
+</body>
+</html>
