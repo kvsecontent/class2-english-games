@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .mt { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.35rem 1.6rem; width: 100%; max-width: 84rem; margin: auto; align-items: center; } .w { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 2rem; font-weight: 700; min-height: 3.1rem; line-height: 1.1; } .w.sel { border-color: var(--orange); background: #fff4cc; } .w.done { border-color: var(--green); background: #dff7e8; } .mt i { font-style: normal; font-weight: 800; color: var(--red); font-size: 1.7rem; }
+  .wr { display: flex; gap: 0.8rem; align-items: center; justify-content: center; margin: 0.9rem 0; font-family: var(--read); font-size: 2.4rem; font-weight: 700; } .wr input { width: 17rem; font-family: var(--read); font-size: 2.2rem; font-weight: 700; padding: 0.4rem 1rem; border-radius: 1rem; border: 0.25rem solid var(--line); color: var(--purple); text-align: center; } .wr b { color: var(--red); }
+  .idea { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; } .idea span { background: #eef5ff; border-radius: 1rem; padding: 0.4rem 1.1rem; font-size: 1.6rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🧩 Match the pairs</button><button class="big-btn orange" id="m2">✍️ Write two more</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'More Word Pairs', subtitle: 'Out in the Garden · Let us learn', back: '../../index.html#c3-ch4' });
+
+const T = [['day', 'night'], ['read', 'write'], ['bread', 'butter'], ['up', 'down'], ['brother', 'sister'], ['Sun', 'Moon'], ['salt', 'pepper']];
+function match() {
+  let l = null, n = 0; G.$('#hint').textContent = 'These words often go together. Tap a word on the left, then its partner.';
+  const A = G.shuffle(T), B = G.shuffle(T);
+  G.$('#game').innerHTML = `<div class="mt">${A.map((t, i) => `<button class="w l" data-w="${t[0]}">${t[0]}</button><i>and</i><button class="w r" data-w="${B[i][0]}">${B[i][1]}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.$$('.w.l').forEach((b) => (b.onclick = () => { if (b.classList.contains('done')) return; l = b; G.$$('.w.l').forEach((x) => x.classList.toggle('sel', x === b)); G.sfx('pop'); G.say(b.textContent); }));
+  G.$$('.w.r').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('done')) return; const fb = G.$('#fb');
+    if (!l) { G.feedback(fb, false, '👈 First tap a word on the left.'); return; }
+    if (l.dataset.w !== b.dataset.w) { G.sfx('bad'); G.feedback(fb, false, '🙂 Try another partner!'); return; }
+    const t = `${l.textContent} and ${b.textContent}`; [l, b].forEach((x) => { x.classList.remove('sel'); x.classList.add('done'); }); l = null; G.star(); G.sfx('good'); G.feedback(fb, true, t); G.say(t);
+    if (++n === T.length) setTimeout(() => b.isConnected && G.end({ title: 'Perfect pairs!', msg: 'Now write two more pairs.', onReplay: match }), 1600);
+  }));
+}
+function write() {
+  G.$('#hint').textContent = 'Can you think of two more word pairs? Type them here, or say them and write them in your book.';
+  G.$('#game').innerHTML = `<div class="card center" style="max-width:80rem;margin:auto">${[1, 2].map((i) => `<div class="wr">${i}. <input aria-label="first word" autocomplete="off"><b>and</b><input aria-label="second word" autocomplete="off"></div>`).join('')}<div class="row"><button class="big-btn green" id="rd">🔊 Read them</button><button class="big-btn" id="hp">💡 Need an idea?</button></div><div class="idea" id="id" style="margin-top:0.9rem"></div></div>`;
+  const I = G.shuffle(['🎩 things you wear', '🍛 things you eat together', '🏃🏽 things you do', '👪 people at home', '🐘 animals', '↔️ opposites']); let c = 0, won = false;
+  G.$('#hp').onclick = () => { if (c < I.length) { G.$('#id').insertAdjacentHTML('beforeend', `<span>${I[c++]}</span>`); G.sfx('pop'); } };
+  G.$('#rd').onclick = () => { const v = G.$$('.wr input').map((x) => x.value.trim()), p = [0, 2].filter((i) => v[i] && v[i + 1]).map((i) => `${v[i]} and ${v[i + 1]}`); G.say(p.join('. ') || 'Write a word in each box.'); if (p.length === 2 && !won) { won = true; G.star(3); G.confetti(20); } };
+}
+G.$('#m1').onclick = match; G.$('#m2').onclick = write; match();
+</script>
+</body>
+</html>

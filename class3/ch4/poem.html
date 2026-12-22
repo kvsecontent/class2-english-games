@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 1.2rem; width: 100%; align-items: stretch; }
+  .pics { display: grid; gap: 0.7rem; } .pics.many { grid-template-columns: 1fr 1fr; } .pics.six { grid-template-columns: repeat(3, 1fr); align-content: center; } .wrap:has(.six) { grid-template-columns: 1.5fr 1fr; } .wrap:has(.six) .task { font-size: 1.8rem; } .wrap:has(.six) .kw button { font-size: 2rem; min-height: 3.8rem; } .pics .ac { width: 100%; display: block; border-radius: var(--radius); }
+  .side { justify-content: center; gap: 0.7rem; } .vs { font-size: 1.6rem; color: var(--purple); font-weight: 800; } .task { font-family: var(--read); font-size: 2.1rem; font-weight: 700; }
+  .kw { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; } .kw button { border: 0.25rem solid var(--orange); border-radius: 1.2rem; background: #fff4cc; font-family: var(--read); font-size: 2.4rem; font-weight: 700; padding: 0.3rem 1.3rem; min-height: 4.6rem; } .kw button.on { background: var(--orange); color: #fff; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">📖 Open your book at page 39. Read each part of the poem aloud together. Then tap the words and do the actions!</p>
+  <div class="wrap"><div class="pics" id="pics"></div><div class="card center side"><div class="vs" id="vs"></div><div class="task" id="task"></div><div class="kw" id="kw"></div>
+    <button class="big-btn orange" id="go" style="align-self:center">🏃 Do the actions</button></div></div>
+  <div class="row" style="margin-top:0.8rem"><button class="big-btn ghost" id="pv">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn green" id="nx">Next ▶</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="garden.js"></script>
+<script>
+G.init({ title: 'Poem Time', subtitle: 'Out in the Garden · Let us recite', back: '../../index.html#c3-ch4' });
+
+/* The poem itself is read from the book; this page gives a moving picture and the key words for each part. */
+const V = [['The children go out to play with a ball.', ['garden', 'ball', 'play'], ['bounce']], ['What do they do with the ball? Do it with an imaginary ball!', ['bounce', 'throw', 'catch'], ['bounce', 'throw', 'catch']], ['Now they go out to play with a kite.', ['garden', 'kite', 'play'], ['fly']],
+  ['What do they do with the kite? Hold an imaginary string!', ['tug', 'pull', 'kite'], ['tug', 'pull']], ['Now they play with friends.', ['garden', 'friends', 'play'], ['run']], ['What do the friends do together? Stand up and do it!', ['run', 'skip', 'jump', 'sway', 'slide', 'swing'], ['run', 'skip', 'jump', 'sway', 'slide', 'swing']]];
+let n = 0, tok = 0;
+function show() {
+  tok++; const [t, ks, ps] = V[n];
+  G.$('#pics').className = 'pics' + (ps.length > 3 ? ' six' : ps.length > 1 ? ' many' : ''); G.$('#pics').innerHTML = ps.map((p) => ACT[p]()).join('');
+  G.$('#vs').textContent = `Part ${n + 1} of the poem`; G.$('#task').textContent = t; G.$('#num').textContent = `${n + 1} / ${V.length}`;
+  G.$('#kw').innerHTML = ks.map((k) => `<button>${k}</button>`).join(''); G.$('#go').style.visibility = ps.length > 1 ? '' : 'hidden';
+  G.$$('#kw button').forEach((b) => (b.onclick = () => { tok++; mark(b); G.sfx('pop'); G.say(b.textContent, { rate: 0.7 }); }));
+}
+const mark = (b) => G.$$('#kw button').forEach((x) => x.classList.toggle('on', x === b));
+G.$('#go').onclick = () => { const my = ++tok, bs = G.$$('#kw button'); const step = (i) => { if (my !== tok) return; if (i >= bs.length) { mark(null); G.star(); G.confetti(15); return; } mark(bs[i]); G.say(bs[i].textContent + '!'); setTimeout(() => step(i + 1), 2200); }; step(0); };
+G.$('#pv').onclick = () => { n = Math.max(0, n - 1); show(); };
+G.$('#nx').onclick = () => { G.sfx('pop'); if (n < V.length - 1) { n++; show(); } else { tok++; G.star(3); G.end({ title: 'Lovely!', msg: 'Now say the whole poem with actions!', onReplay: () => { n = 0; show(); } }); } };
+show();
+</script>
+</body>
+</html>

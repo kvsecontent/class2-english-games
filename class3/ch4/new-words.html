@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; width: 100%; max-width: 57rem; margin: auto; } .c { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.5rem; font-family: var(--read); font-size: 1.8rem; font-weight: 700; } .c .ac, .q .ac { border-radius: 1.2rem; width: 100%; display: block; } .c.new { border-color: var(--orange); }
+  .mean { font-family: var(--read); font-size: 2.1rem; font-weight: 700; min-height: 3.4rem; margin-top: 0.7rem; } .mean b { color: var(--purple); }
+  .q .pq { display: flex; align-items: center; justify-content: center; gap: 2rem; } .q .ac { width: 20rem; margin: 0 0 0.6rem; } .q .t { font-family: var(--read); font-size: 2.3rem; font-weight: 700; margin-bottom: 0.7rem; } .choice { font-family: var(--read); font-size: 2.2rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 See the words</button><button class="big-btn orange" id="m2">❓ What are they doing?</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="garden.js"></script>
+<script>
+G.init({ title: 'New Words', subtitle: 'Out in the Garden · Let us recite', back: '../../index.html#c3-ch4' });
+
+/* bounce, throw, slide and sway are the book's new words; the rest are action words from the poem. */
+const M = { bounce: 'to hit the ground and come up again', throw: 'to send something through the air with your hand', slide: 'to move smoothly down', sway: 'to move slowly from side to side', catch: 'to take hold of something that is moving', tug: 'to pull hard and suddenly', skip: 'to jump over a turning rope', swing: 'to move forwards and backwards in the air' };
+function see() {
+  G.$('#hint').innerHTML = 'Tap a picture to hear the word and its meaning. The words in <b style="color:var(--orange)">orange boxes</b> are the New Words in your book.';
+  G.$('#game').innerHTML = `<div class="gr">${Object.keys(M).map((k, i) => `<button class="c ${i < 4 ? 'new' : ''}" data-k="${k}">${ACT[k]()}${k}</button>`).join('')}</div><div class="mean center" id="mn">👆 Tap a picture!</div>`;
+  G.$$('.c').forEach((b) => (b.onclick = () => { const k = b.dataset.k; G.sfx('pop'); G.$('#mn').innerHTML = `<b>${k}</b> – ${M[k]}`; G.say(`${k}. ${M[k]}`); }));
+}
+const Q = [['bounce', 'He ____s the ball.', 1], ['throw', 'She ____s the ball.', 1], ['catch', 'He ____es the ball.', 1], ['fly', 'She likes to ____ a kite.'], ['skip', 'She can ____ with a rope.'], ['jump', 'He can ____ over a stone.'], ['slide', 'It is fun to ____ down.'], ['swing', 'He likes to ____ high.'], ['sway', 'She can ____ like a tree.'], ['run', 'He can ____ fast.']];
+function quiz() {
+  G.$('#hint').textContent = 'Watch the picture. Which action word is right?';
+  G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:86rem;margin:auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: Q, question: ([k, t]) => `<div class="pq">${ACT[k]()}<div class="t">${t}</div></div>`, options: ([k]) => G.shuffle([k, ...G.shuffle(Object.keys(ACT).filter((x) => x !== k && !(k === 'jump' && x === 'skip') && !(k === 'skip' && x === 'jump') && !(k === 'swing' && x === 'fly'))).slice(0, 2)]).map((x) => ({ label: x, value: x })), answer: (it) => it[0], onShow: () => G.say('Which action word is right?'), endMsg: 'You know all the action words!' });
+}
+G.$('#m1').onclick = see; G.$('#m2').onclick = quiz; see();
+</script>
+</body>
+</html>

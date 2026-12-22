@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .zones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; } .z { border: 0.3rem dashed var(--line); border-radius: var(--radius); background: #fff; min-height: 21rem; padding: 0.8rem; cursor: pointer; text-align: center; } .z .e { font-size: 5.5rem; line-height: 1.15; } .z b { font-size: 1.7rem; } .in { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.5rem; } .in span { background: #dff7e8; border-radius: 1rem; font-family: var(--read); font-size: 1.8rem; font-weight: 700; padding: 0.3rem 1rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1rem; min-height: 5rem; } .chip { background: var(--purple); color: #fff; border-radius: 1.2rem; font-family: var(--read); font-size: 2.1rem; font-weight: 700; padding: 0.6rem 1.5rem; cursor: grab; } .chip.picked { outline: 0.35rem solid var(--yellow); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Remember the poem. What do the children do with the ball, with the kite and with their friends? Drag each action word (or tap it, then tap the box).</p>
+  <div class="zones" id="zs"></div><div class="chips" id="cs"></div><div class="feedback" id="fb"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Ball, Kite or Friends?', subtitle: 'Out in the Garden · Let us recite', back: '../../index.html#c3-ch4' });
+
+const Z = { ball: ['⚽', 'With my ball, I …', ['bounce', 'throw', 'catch']], kite: ['🪁', 'With my kite, I …', ['tug', 'pull']], friends: ['🧒🏽👧🏽', 'With my friends, we …', ['run', 'skip', 'jump', 'sway', 'slide', 'swing']] };
+const line = (k, w) => (k === 'friends' ? `We ${w} together.` : `I ${w} my ${k}.`);
+let left;
+function deal() {
+  left = 11; G.$('#fb').textContent = '';
+  G.$('#zs').innerHTML = Object.entries(Z).map(([k, z]) => `<div class="z" data-k="${k}"><div class="e">${z[0]}</div><b>${z[1]}</b><div class="in"></div></div>`).join('');
+  G.$('#cs').innerHTML = G.shuffle(Object.values(Z).flatMap((z) => z[2])).map((x) => `<div class="chip">${x}</div>`).join('');
+  G.tapDrag(G.$$('.chip'), G.$$('.z'), (c, z) => {
+    const x = c.textContent, k = z.dataset.k, ok = Z[k][2].includes(x); G.sfx(ok ? 'good' : 'bad');
+    if (!ok) { G.feedback(G.$('#fb'), false, '🙂 Look at the poem again!'); return; }
+    G.star(); G.$('.in', z).insertAdjacentHTML('beforeend', `<span>${x}</span>`); c.remove(); G.feedback(G.$('#fb'), true, line(k, x)); G.say(line(k, x));
+    if (!--left) setTimeout(() => G.end({ title: 'Well done!', msg: 'You know every action in the poem!', onReplay: deal }), 1800);
+  });
+}
+deal();
+</script>
+</body>
+</html>

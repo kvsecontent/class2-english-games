@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .cols { display: grid; grid-template-columns: 1fr 1fr 2.1fr; gap: 0.9rem; width: 100%; } .cols h3 { margin: 0 0 0.3rem; font-size: 1.5rem; line-height: 1.3; color: var(--purple); }
+  .o { width: 100%; border: 0.2rem solid var(--line); border-radius: 1rem; background: #fff; font-family: var(--read); font-size: 1.7rem; font-weight: 700; min-height: 3.6rem; margin-bottom: 0.45rem; } .o.on { background: #fff4cc; border-color: var(--yellow); }
+  .poem { font-family: var(--read); font-size: 1.95rem; font-weight: 700; line-height: 1.4; background: linear-gradient(#f4fff0, #e2f7ea); } .poem div { border-radius: 0.6rem; } .poem div.now { background: #ffd34d; } .poem u { color: var(--purple); text-decoration-style: dotted; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Be a poet! Choose a place, a toy and three action words. Then say your own poem to the class.</p>
+  <div class="cols"><div class="card center"><h3>1. Where?</h3><div id="c0"></div></div><div class="card center"><h3>2. With what?</h3><div id="c1"></div></div><div class="card center"><div class="poem card" id="poem"></div><h3 style="margin-top:0.6rem">3. Tap three action words</h3><div class="row" id="c2" style="gap:0.5rem"></div></div></div>
+  <div class="row" style="margin-top:0.8rem"><button class="big-btn green" id="rd">▶ Read my poem</button><button class="big-btn ghost" id="nw">🔁 New poem</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Make Your Own Poem', subtitle: 'Out in the Garden · Let us recite', back: '../../index.html#c3-ch4' });
+
+const W = [['🌳', 'park'], ['🏫', 'playground'], ['🏖️', 'sand'], ['🛤️', 'lane'], ['🏡', 'courtyard']], T = [['🪢', 'rope', ['skip', 'jump', 'turn', 'hop', 'count']], ['🪀', 'spinning top', ['wind', 'spin', 'drop', 'watch', 'clap']], ['🚲', 'bicycle', ['ride', 'ring', 'turn', 'race', 'stop']], ['🏏', 'bat', ['hit', 'run', 'swing', 'score', 'shout']], ['🎈', 'balloon', ['blow', 'tap', 'chase', 'catch', 'pop']]];
+let a, b, v, tk = 0;
+const u = (x) => (x ? `<u>${x}</u>` : '<u>_____</u>');
+/* A new verse of our own, with the same kind of rhythm as the poem in the book. */
+const poem = () => [`Off to the ${u(a !== null && W[a][1])} I go,`, `My ${u(b !== null && T[b][1])} is with me, look, hello!`, `I ${u(v[0])}, I ${u(v[1])}, I ${u(v[2])} all day,`, 'Come, my friends, come out and play!'];
+const show = () => (G.$('#poem').innerHTML = poem().map((l) => `<div>${l}</div>`).join(''));
+function acts() {
+  G.$('#c2').innerHTML = b === null ? '<p class="hint" style="margin:0.6rem">First choose a toy.</p>' : T[b][2].map((x) => `<button class="o" style="width:auto;padding:0 1.2rem">${x}</button>`).join('');
+  G.$$('#c2 .o').forEach((o) => (o.onclick = () => { const x = o.textContent, i = v.indexOf(x); if (i >= 0) v.splice(i, 1); else if (v.length < 3) { v.push(x); if (v.length === 3 && a !== null) { G.star(3); G.confetti(20); } } else return; o.classList.toggle('on', v.includes(x)); G.sfx('pop'); G.say(x); show(); }));
+}
+function start() {
+  a = b = null; v = []; tk++;
+  [W, T].forEach((l, c) => { G.$('#c' + c).innerHTML = l.map(([e, w], i) => `<button class="o" data-i="${i}">${e} ${w}</button>`).join(''); G.$$(`#c${c} .o`).forEach((o) => (o.onclick = () => { if (c) { b = +o.dataset.i; v = []; acts(); } else a = +o.dataset.i; G.$$(`#c${c} .o`).forEach((x) => x.classList.toggle('on', x === o)); G.sfx('pop'); show(); })); });
+  acts(); show();
+}
+G.$('#rd').onclick = () => { const my = ++tk, ls = G.$$('#poem div'); const go = (i) => { ls.forEach((l, k) => l.classList.toggle('now', k === i)); if (i < ls.length) G.say(ls[i].textContent.replace(/_+/g, 'blank'), { rate: 0.75, onend: () => my === tk && setTimeout(() => my === tk && go(i + 1), 250) }); }; go(0); };
+G.$('#nw').onclick = start; start();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 4 "Out in the Garden" (o[0] is the right answer).
+   poem-quiz.html uses the first 8; tug-of-war.html and garden-race.html use them all. */
+const BANK = [
+  { e: '⚽', t: 'What are the children doing with the ball?', o: ['bouncing, throwing and catching it', 'eating it', 'painting it'] },
+  { e: '🪁', t: 'How are the children playing with the kite?', o: ['They tug it and pull it', 'They kick it', 'They sit on it'] },
+  { e: '🌳', t: 'Where are the children playing?', o: ['in the garden', 'in the kitchen', 'in the classroom'] },
+  { e: '👧🏽', t: 'With whom does the child play at the end of the poem?', o: ['with friends', 'with a cat', 'with a teacher'] },
+  { e: '🧒🏽👧🏽', t: 'What do the friends do together?', o: ['They run, skip, jump and swing', 'They sleep', 'They read a newspaper'] },
+  { e: '😊', t: 'How do the children feel in the garden?', o: ['happy', 'angry', 'sad'] },
+  { e: '🪢', t: 'Which toys are in the poem?', o: ['a ball and a kite', 'a car and a doll', 'a bat and a drum'] },
+  { e: '🎶', t: 'Which word rhymes with “sway”?', o: ['play', 'ball', 'kite'] },
+  { e: '⚽', t: 'A ball hits the ground and comes up. It ____.', o: ['bounces', 'sleeps', 'reads'] },
+  { e: '🌾', t: 'To move slowly from side to side is to ____.', o: ['sway', 'throw', 'catch'] },
+  { e: '🏞️', t: 'We ____ down in the park.', o: ['slide', 'eat', 'tug'] },
+  { e: '🤝', t: 'give ____ take', o: ['and', 'an', 'a'] },
+  { e: '💃', t: 'We ____ at the school function.', o: ['sing and dance', 'eat and sleep', 'dig and sow'] },
+  { e: '🍽️', t: 'eat and ____', o: ['drink', 'fly', 'throw'] },
+  { e: '🌞🌙', t: 'day and ____', o: ['night', 'ball', 'garden'] },
+  { e: '🪢', t: 'Two teams pull a rope in ____.', o: ['tug of war', 'hopscotch', 'skipping'] },
+  { e: '🦶', t: 'We hop on one leg in ____.', o: ['hopscotch', 'tug of war', 'seven stones'] },
+  { e: '🪨', t: 'We break and build a tower in ____.', o: ['seven stones', 'skipping', 'tug of war'] },
+  { e: '🛍️', t: 'What do we need to make a bag puppet?', o: ['a paper bag', 'a glass', 'a stone'] },
+  { e: '👋', t: 'What do we slide into the bag puppet?', o: ['our hand', 'our foot', 'a ball'] },
+  { e: '🚗', t: 'Is it safe to play on a busy road?', o: ['No, a vehicle can hit us', 'Yes, always', 'Yes, at night'] },
+  { e: '🩹', t: 'If we are not careful while playing, we can ____.', o: ['get hurt', 'grow taller', 'fly'] },
+];

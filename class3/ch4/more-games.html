@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; width: 100%; max-width: 59rem; margin: auto; } .c { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.4rem; font-family: var(--read); font-size: 1.6rem; font-weight: 700; } .c.on { border-color: var(--orange); background: #fff4cc; } .ac { border-radius: 1.1rem; width: 100%; display: block; }
+  .info { font-family: var(--read); font-size: 1.9rem; font-weight: 700; margin-top: 0.6rem; min-height: 3.2rem; } .info b { color: var(--purple); }
+  .q .ac { width: 21rem; margin: 0 auto 0.5rem; } .q .t { font-family: var(--read); font-size: 2.2rem; font-weight: 700; margin-bottom: 0.6rem; } .choice { font-family: var(--read); font-size: 2rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 Look and talk</button><button class="big-btn orange" id="m2">❓ Name the game</button><button class="big-btn green" id="m3">🔤 Hindi names</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="garden.js"></script>
+<script>
+G.init({ title: 'More Games', subtitle: 'Out in the Garden · Let us speak', back: '../../index.html#c3-ch4' });
+
+const N = Object.keys(GAME);
+function look() {
+  G.$('#hint').textContent = 'Do you know these games? Have you played them? Tap a game. What do you call it in your mother tongue?';
+  G.$('#game').innerHTML = `<div class="gr">${N.map((n) => `<button class="c" data-n="${n}">${GAME[n][2]()}${n}</button>`).join('')}</div><div class="info center" id="info">👆 Tap a game!</div>`;
+  G.$$('.c').forEach((b) => (b.onclick = () => { const n = b.dataset.n; G.$$('.c').forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); G.$('#info').innerHTML = `<b>${n}</b> (${GAME[n][0]}) – ${GAME[n][1]}`; G.say(`${n}. ${GAME[n][1]}`); }));
+}
+const quiz = (hindi) => {
+  G.$('#hint').textContent = hindi ? 'Read the Hindi name. Which game is it? You may have another name for it at home!' : 'Which game is this?';
+  G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:86rem;margin:auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: N, question: (n) => (hindi ? `<div class="t" style="font-size:3.4rem">${GAME[n][0]}</div>` : `${GAME[n][2]()}`), options: (n) => G.shuffle([n, ...G.shuffle(N.filter((x) => x !== n)).slice(0, 2)]).map((x) => ({ label: hindi ? `<div style="width:12rem">${GAME[x][2]()}</div>${x}` : x, value: x })), answer: (n) => n, onShow: () => hindi || G.say('Which game is this?'), explain: (n) => (hindi ? `${GAME[n][0]} = ${n}` : GAME[n][1]), endMsg: 'Now play one of these games with your friends!' });
+};
+G.$('#m1').onclick = look; G.$('#m2').onclick = () => quiz(false); G.$('#m3').onclick = () => quiz(true); look();
+</script>
+</body>
+</html>

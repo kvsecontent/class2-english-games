@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1.1rem; width: 100%; } .stg { background: radial-gradient(circle at 50% 60%, #ffe9b8, #b03a48); border: 0.6rem solid #7a1f2b; border-radius: var(--radius); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; } .stg svg { height: 30rem; max-width: 100%; display: block; }
+  .g { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; } .g b { width: 7rem; font-size: 1.4rem; text-align: left; color: var(--purple); } .g button { border: 0.25rem solid var(--line); border-radius: 1rem; min-width: 4.2rem; min-height: 3.1rem; font-size: 1.35rem; font-weight: 700; background: #fff; padding: 0 0.8rem; } .g button.on { border-color: var(--orange); box-shadow: 0 0 0 0.2rem var(--orange); }
+  .ls { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .ls button { border: 0.2rem solid var(--line); border-radius: 1rem; background: #eef5ff; font-family: var(--read); font-size: 1.2rem; font-weight: 700; min-height: 3rem; padding: 0.2rem 0.8rem; } .ty { display: flex; gap: 0.6rem; margin-top: 0.6rem; } .ty input { flex: 1; min-width: 0; font-family: var(--read); font-size: 1.6rem; padding: 0.3rem 1rem; border-radius: 1rem; border: 0.25rem solid var(--line); } .ty .big-btn { font-size: 1.4rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Make your own puppet. Then tap a line and watch it talk! Make your puppets talk to each other in class, too.</p>
+  <div class="wrap"><div class="stg" id="stg"></div><div class="card"><div id="gs"></div><div class="ls" id="ls"></div><div class="ty"><input id="tx" placeholder="Type what your puppet says" maxlength="90" aria-label="What your puppet says"><button class="big-btn green" id="tk">🗣️ Talk</button></div></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Puppet Show', subtitle: 'Out in the Garden · Let us do', back: '../../index.html#c3-ch4' });
+
+const OPT = { bag: ['Bag', ['#d9b382', '#ffd8a8', '#c9e4ff', '#d7f5d0', '#ffd6e7']], hair: ['Hair', ['buns', 'plaits', 'short', 'curly']], wool: ['Wool', ['#2b1b12', '#8b4a1e', '#e63946', '#8a5cf6', '#ffb703']], dress: ['Dress', ['#8a5cf6', '#e63946', '#2bb673', '#2f7de1', '#ff8a3d']], extra: ['Extra', ['none', '👓', '🌸', '👑', 'moustache']] };
+const c = { bag: 0, hair: 0, wool: 0, dress: 0, extra: 0 }; let open = 0, timer = null;
+const v = (k) => OPT[k][1][c[k]];
+function draw() {
+  const w = v('wool'), up = -open * 26, H = { buns: `<circle cx="92" cy="62" r="30"/><circle cx="268" cy="62" r="30"/><path d="M84 96V70Q180 20 276 70V96Q180 62 84 96z"/>`, plaits: `<path d="M84 100V66Q180 20 276 66V100Q180 64 84 100z"/><path d="M82 80q-34 50 -10 150M278 80q34 50 10 150" fill="none" stroke="${w}" stroke-width="22" stroke-linecap="round" stroke-dasharray="1 19"/>`, short: `<path d="M80 130V66Q180 16 280 66V130L262 92Q180 66 98 92z"/>`, curly: [84, 112, 144, 180, 216, 248, 276].map((x, i) => `<circle cx="${x}" cy="${[92, 66, 54, 50, 54, 66, 92][i]}" r="25"/>`).join('') };
+  const E = { none: '', '👓': '<g fill="none" stroke="#222" stroke-width="6"><circle cx="140" cy="130" r="27"/><circle cx="220" cy="130" r="27"/><path d="M167 130h26"/></g>', '🌸': '<text x="256" y="82" font-size="52" text-anchor="middle">🌸</text>', '👑': '<text x="180" y="60" font-size="84" text-anchor="middle">👑</text>', moustache: '<path d="M180 176q-26 -20 -56 6q34 14 56 2q22 12 56 -2q-30 -26 -56 -6z" fill="#222"/>' };
+  G.$('#stg').innerHTML = `<svg viewBox="0 0 360 480"><path d="M130 480V400H230V480z" fill="#c98d5f"/><path d="M84 200H276V430H84z" fill="${v('bag')}" stroke="#5a4020" stroke-width="4"/><path d="M84 270H276V430H84z" fill="${v('dress')}" stroke="#5a4020" stroke-width="4"/><path d="M84 270q16 24 32 0t32 0 32 0 32 0 32 0 32 0" fill="#fff" stroke="#5a4020" stroke-width="2"/><g fill="#ffd93d"><circle cx="180" cy="320" r="8"/><circle cx="180" cy="352" r="8"/><path d="M84 396H276V412H84z"/></g>
+    <path d="M124 ${198 + up}Q180 ${190 + up} 236 ${198 + up}V204Q180 246 124 204z" fill="#7a1020"/>${open ? '<ellipse cx="180" cy="214" rx="30" ry="11" fill="#ff8fab"/>' : ''}<path d="M124 202Q180 252 236 202Q180 ${open ? 232 : 212} 124 202z" fill="#e63946" stroke="#8b1e2b" stroke-width="3"/>
+    <g transform="translate(0 ${up})"><path d="M84 74H276V200H84z" fill="${v('bag')}" stroke="#5a4020" stroke-width="4"/><g fill="#fff" stroke="#222" stroke-width="4"><circle cx="140" cy="130" r="20"/><circle cx="220" cy="130" r="20"/></g><circle cx="143" cy="132" r="9"/><circle cx="223" cy="132" r="9"/><g fill="#ff8fab" opacity=".6"><circle cx="108" cy="166" r="13"/><circle cx="252" cy="166" r="13"/></g><g fill="${w}">${H[v('hair')]}</g><path d="M124 201q28 -30 56 -10q28 -20 56 10z" fill="#e63946" stroke="#8b1e2b" stroke-width="3"/>${E[v('extra')]}</g></svg>`;
+}
+G.$('#gs').innerHTML = Object.entries(OPT).map(([k, [n, os]]) => `<div class="g"><b>${n}</b>${os.map((o, i) => `<button data-k="${k}" data-i="${i}" class="${i ? '' : 'on'}" ${o[0] === '#' ? `style="background:${o}" aria-label="colour"` : ''}>${o[0] === '#' ? '' : o}</button>`).join('')}</div>`).join('');
+G.$$('.g button').forEach((b) => (b.onclick = () => { c[b.dataset.k] = +b.dataset.i; G.$$(`.g button[data-k="${b.dataset.k}"]`).forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); draw(); }));
+function hush() { clearInterval(timer); timer = null; open = 0; draw(); }
+/* The mouth moves while the voice speaks; if sound is off it moves for a time that suits the length. */
+function talk(t) {
+  if (!t) return; hush(); const id = timer = setInterval(() => { open = open ? 0 : 0.4 + Math.random() * 0.6; draw(); }, 150), stop = () => timer === id && hush();
+  G.say(t, { rate: 0.85, onend: () => G.isMuted() || stop() }); setTimeout(stop, 1200 + t.length * (G.isMuted() ? 60 : 130));
+}
+const L = ['Namaste! How are you?', 'My name is Chutki. What is your name?', 'I like to play in the garden.', 'Let us sing and dance!', 'Will you be my friend?', 'Goodbye! See you soon!'];
+G.$('#ls').innerHTML = L.map((l) => `<button>💬 ${l}</button>`).join(''); G.$$('#ls button').forEach((b, i) => (b.onclick = () => { talk(L[i]); G.star(); }));
+G.$('#tk').onclick = () => talk(G.$('#tx').value.trim());
+draw();
+</script>
+</body>
+</html>

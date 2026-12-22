@@ -120,7 +120,40 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 5 }, (_, i) => ({ n: i + 4, title: 'Coming soon', sections: [] })),
+  {
+    n: 4, unit: 'Unit 2 · Toys and Games', title: 'Out in the Garden',
+    sections: [
+      { key: 'recite', name: '🎤 Let us recite', games: [
+        { href: 'class3/ch4/poem.html', ic: '🪁', t: 'Poem Time', d: 'Read, see and do the actions' },
+        { href: 'class3/ch4/new-words.html', ic: '🤸', t: 'New Words', d: 'bounce · throw · slide · sway' },
+        { href: 'class3/ch4/action-sort.html', ic: '⚽', t: 'Ball, Kite or Friends?', d: 'tug · catch · swing … where do they go?' },
+        { href: 'class3/ch4/make-poem.html', ic: '📝', t: 'Make Your Own Poem', d: 'Choose a place, a toy and actions' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch4/poem-quiz.html', ic: '❓', t: 'Poem Quiz', d: 'What are they doing with the ball?' },
+        { href: 'class3/ch4/where-play.html', ic: '🌳', t: 'Where Do You Play?', d: 'I play kho-kho in the park …' },
+        { href: 'class3/ch4/play-safe.html', ic: '🚦', t: 'Play Safe', d: 'What happens if we are not careful?' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch4/more-games.html', ic: '🤾', t: 'More Games', d: 'tug of war · hopscotch · seven stones' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch4/and-words.html', ic: '🔗', t: 'Join with “and”', d: 'sing + dance = sing and dance' },
+        { href: 'class3/ch4/word-pairs.html', ic: '🧩', t: 'More Word Pairs', d: 'day and night · read and write' },
+      ]},
+      { key: 'write', name: '✂️ Let us do', games: [
+        { href: 'class3/ch4/puppet-steps.html', ic: '🛍️', t: 'Paper Bag Puppet: Steps', d: 'What do we need? What comes next?' },
+        { href: 'class3/ch4/puppet-show.html', ic: '🎭', t: 'Puppet Show', d: 'Make a puppet and hear it talk!' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch4/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch4/garden-race.html', ic: '🏆', t: 'Garden Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 4 }, (_, i) => ({ n: i + 5, title: 'Coming soon', sections: [] })),
   {
     n: 9, unit: 'Unit 3 · Good Food', title: 'Madhu’s Wish',
     sections: [

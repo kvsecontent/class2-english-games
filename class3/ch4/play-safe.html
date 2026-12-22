@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .q .e { font-size: 7rem; line-height: 1.15; } .q .t { font-family: var(--read); font-size: 2.5rem; font-weight: 700; margin: 0.4rem 0 1.1rem; } .choice { font-size: 2rem; font-family: var(--read); max-width: 32rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn green" id="m1">🚦 Safe or not safe?</button><button class="big-btn orange" id="m2">🤔 What can happen?</button></div>
+  <p class="hint" id="hint"></p><div class="card" id="game" style="width:100%;max-width:88rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Play Safe', subtitle: 'Out in the Garden · Let us think · B3', back: '../../index.html#c3-ch4' });
+
+const S = [['🚗⚽', 'Playing ball on a busy road', false, 'A vehicle can hit you.'], ['🌳🏃🏽', 'Running in the park with friends', true, 'The park is a good place to play.'], ['🪁⚡', 'Flying a kite near electric wires', false, 'You can get an electric shock.'], ['🧒🏽🧒🏽', 'Waiting for your turn on the slide', true, 'Good! Nobody gets pushed.'],
+  ['🏠🪁', 'Flying a kite on a roof with no wall', false, 'You can fall down.'], ['👟👟', 'Tying your shoelaces before you run', true, 'You will not trip.'], ['🪨😠', 'Throwing stones at each other', false, 'Someone can get hurt.'], ['🙋🏽‍♀️', 'Telling an elder where you are going to play', true, 'Now they will not worry.']];
+const H = [['🚗', 'What can happen if we run on the road?', ['A vehicle can hit us.', 'We can find a kite.', 'We can win a prize.']], ['🤕', 'What can happen if we push others on the slide?', ['They can fall and get hurt.', 'They can fly.', 'They can sing.']], ['🪟', 'What can happen if we hit the ball near a window?', ['The glass can break.', 'The ball can sleep.', 'The window can run.']],
+  ['👟', 'What can happen if our shoelaces are open?', ['We can trip and fall.', 'We can run faster.', 'We can swim.']], ['☀️', 'What can happen if we play in the hot sun for too long?', ['We can feel sick.', 'We can grow a tail.', 'We can feel cold.']], ['🩹', 'What should you do if you get hurt?', ['Tell an elder at once.', 'Hide it from everyone.', 'Keep on running.']]];
+const Qh = (e, t) => `<div class="e">${e}</div><div class="t">${t}</div>`;
+function safe() { G.$('#hint').textContent = 'Read it aloud. Is it safe?'; G.quiz({ el: G.$('#game'), items: S, shuffleItems: false, question: (s) => Qh(s[0], s[1]), options: () => [{ label: '✅ Safe', value: true }, { label: '⛔ Not safe', value: false }], answer: (s) => s[2], onShow: (s) => G.say(s[1] + '. Is it safe?'), explain: (s) => s[3], endMsg: 'Play safe and have fun!' }); }
+function happen() { G.$('#hint').textContent = 'What happens if we are not careful while playing outside?'; G.quiz({ el: G.$('#game'), items: H, shuffleItems: false, question: (s) => Qh(s[0], s[1]), options: (s) => G.shuffle(s[2]).map((o) => ({ label: o, value: o })), answer: (s) => s[2][0], onShow: (s) => G.say(s[1]), endMsg: 'Be careful, and enjoy your games!' }); }
+G.$('#m1').onclick = safe; G.$('#m2').onclick = happen; safe();
+</script>
+</body>
+</html>

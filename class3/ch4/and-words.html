@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .line { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin: 0.6rem 0 1rem; } .an { font-size: 7rem; line-height: 1; } .slot { width: 13rem; height: 6.4rem; border: 0.3rem dashed var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 2.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; } .slot.mid { width: 9rem; } .slot.full { border: 0.3rem solid var(--green); background: #dff7e8; } .slot.mid.full { color: var(--red); }
+  .tiles { display: flex; gap: 1rem; justify-content: center; min-height: 5.6rem; } .tile { border: 0; border-radius: 1.2rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 2.5rem; font-weight: 700; padding: 0.4rem 1.8rem; min-height: 5.2rem; } .tile:disabled { opacity: 0.25; }
+  .sen { font-family: var(--read); font-size: 2.2rem; font-weight: 700; min-height: 3.6rem; margin-top: 0.7rem; } .sen b { color: var(--red); }
+  .q .e { font-size: 6.5rem; line-height: 1.15; } .q .t { font-family: var(--read); font-size: 2.5rem; font-weight: 700; margin: 0.3rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🔗 Join the words</button><button class="big-btn orange" id="m2">✏️ Use them in a sentence</button></div>
+  <p class="hint" id="hint"></p><div class="card center" id="game" style="width:100%;max-width:92rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Join with “and”', subtitle: 'Out in the Garden · Let us learn', back: '../../index.html#c3-ch4' });
+
+/* The first three pairs are in the poem; the next five are the book's exercise. */
+const J = [['run', 'skip', 'We run and skip in the garden.'], ['jump', 'sway', 'We jump and sway to the music.'], ['slide', 'swing', 'We slide and swing in the park.'], ['give', 'take', 'Friends give and take.'], ['sing', 'dance', 'We sing and dance at the school function.'], ['eat', 'drink', 'We eat and drink at a party.'], ['catch', 'throw', 'They catch and throw the ball.'], ['run', 'catch', 'Run and catch the ball!']];
+let k;
+function join() { k = 0; G.$('#hint').innerHTML = 'We use <b>and</b> to link two words. Tap the tiles in the right order.'; tile(); }
+function tile() {
+  const [a, b, s] = J[k]; let put = [];
+  G.$('#game').innerHTML = `<div class="progress" id="pg"></div><div class="line"><span class="an">🐭</span><div class="slot"></div><div class="slot mid"></div><div class="slot"></div><span class="an">🐘</span></div><div class="tiles">${G.shuffle([a, b, 'and']).map((x) => `<button class="tile">${x}</button>`).join('')}</div><div class="sen" id="sn"></div><div class="feedback" id="fb"></div>`;
+  G.progress(G.$('#pg'), k, J.length); G.say(`${a}, ${b}`);
+  const ss = G.$$('.slot');
+  G.$$('.tile').forEach((t) => (t.onclick = () => {
+    const x = t.textContent, mid = put.length === 1;
+    if (put.length >= 3) return;
+    if ((x === 'and') !== mid) { G.sfx('bad'); G.feedback(G.$('#fb'), false, mid ? '🙂 “and” comes between the two words.' : '🙂 Start with an action word.'); return; }
+    ss[put.length].textContent = x; ss[put.length].classList.add('full'); put.push(x); t.disabled = true; G.sfx('pop'); G.$('#fb').textContent = '';
+    if (put.length < 3) return;
+    G.star(); G.sfx('good'); G.$('#sn').innerHTML = s.replace(' and ', ' <b>and</b> '); G.say(`${put.join(' ')}. ${s}`);
+    const pg = G.$('#pg'); setTimeout(() => { if (!pg.isConnected) return; if (++k < J.length) tile(); else G.end({ title: 'Well done!', msg: 'You can link words with and!', onReplay: join }); }, 4200);
+  }));
+}
+const U = [['🎤💃', 'We ____ at the school function.', ['sing and dance', 'eat and drink', 'catch and throw']], ['🍽️🥤', 'We ____ at lunch time.', ['eat and drink', 'sing and dance', 'run and catch']], ['⚾', 'The players ____ the ball.', ['catch and throw', 'eat and drink', 'sing and dance']], ['🎁', 'Good friends share. They ____.', ['give and take', 'push and fight', 'eat and drink']], ['🪢', 'We ____ in the garden.', ['run and skip', 'give and take', 'cook and eat']], ['📓✏️', 'In class, we ____ every day.', ['read and write', 'slide and swing', 'run and catch']]];
+function use() { G.$('#hint').textContent = 'Which pair of words fits the sentence?'; G.quiz({ el: G.$('#game'), items: U, shuffleItems: false, question: (u) => `<div class="e">${u[0]}</div><div class="t">${u[1]}</div>`, options: (u) => G.shuffle(u[2]).map((o) => ({ label: o, value: o })), answer: (u) => u[2][0], onShow: (u) => G.say(u[1].replace(/_+/, 'blank')), explain: (u) => u[1].replace(/_+/, `<b>${u[2][0]}</b>`), endMsg: 'Now make your own sentences with and!' }); }
+G.$('#m1').onclick = join; G.$('#m2').onclick = use; join();
+</script>
+</body>
+</html>
