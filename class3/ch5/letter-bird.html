@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .bd { position: relative; width: 100%; height: 27rem; background: #fff; border: 0.2rem solid var(--line); border-radius: var(--radius); overflow: hidden; } .bd svg, .bd canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .bd canvas { touch-action: none; }
+  .bd.lt { height: 23rem; } .ins { font-family: var(--read); font-size: 2rem; font-weight: 700; margin: 0 0 0.5rem; min-height: 2.8rem; } .ls { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.5rem; } .ls button { border: 0.2rem solid var(--line); border-radius: 0.9rem; background: #fff; font-size: 1.9rem; font-weight: 800; width: 3.8rem; height: 3.4rem; } .ls .on { background: #fff4cc; border-color: var(--orange); }
+  .tools { display: flex; gap: 0.5rem; justify-content: center; align-items: center; margin-top: 0.6rem; } .tools .cl { width: 3.3rem; height: 3.3rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: var(--shadow); } .tools .on { outline: 0.3rem solid var(--ink); } .tools .big-btn { font-size: 1.3rem; min-width: 0; min-height: 3.4rem; padding: 0.2rem 0.9rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🐦 The letter B bird</button><button class="big-btn orange" id="m2">🔤 Other letters</button></div>
+  <div class="ins" id="ins"></div><div class="ls" id="ls"></div>
+  <div class="bd"><svg id="gd" viewBox="0 0 200 134"></svg><canvas id="cv"></canvas></div><div class="tools" id="tools"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Draw with Letters', subtitle: 'Talking Toys · Let us write · B, C', back: '../../index.html#c3-ch5' });
+
+/* The seven steps of the book: [instruction, new lines]. */
+const ST = [['Write the capital letter B.', '<path d="M70 8V104M70 8H86Q112 10 112 33T88 55H70M88 55Q120 56 120 80T86 104H70"/>'], ['Draw a sleeping v (>) for the beak.', '<path d="M109 46L134 55 113 66"/>'], ['Draw a circle in the upper loop of B and put a dot in it.', '<circle cx="93" cy="32" r="9"/><circle cx="93" cy="32" r="2" fill="currentColor"/>'],
+  ['Draw a w in the lower loop of B.', '<path d="M82 68V92L93 78 103 92V68"/>'], ['Draw a tail.', '<path d="M70 82L36 42 34 56 22 60 70 104"/>'], ['Draw feet and a small branch for the bird to sit on.', '<path d="M82 104V116M96 104V116M77 118L82 112 87 118M91 118L96 112 101 118M20 128Q76 108 150 120M150 130Q80 118 26 132"/><ellipse cx="22" cy="118" rx="8" ry="4"/><ellipse cx="126" cy="110" rx="8" ry="4"/><ellipse cx="54" cy="110" rx="7" ry="4"/>'], ['Now, colour the bird!', '']];
+/* Ideas for other letters; the child draws the rest. */
+const LT = { A: 'Turn A into a tent or a rocket!', C: 'Turn C into a moon or a caterpillar!', D: 'Turn D into a fish or a half watermelon!', M: 'Turn M into mountains or a cat’s ears!', O: 'Turn O into a flower, a Sun or a face!', S: 'Turn S into a snake or a swan!', T: 'Turn T into a tree or an umbrella!', V: 'Turn V into an ice cream or a bird in the sky!', W: 'Turn W into a crown!', Y: 'Turn Y into a tree or a flower!' };
+const cv = G.$('#cv'), cx = cv.getContext('2d'); let col = '#2b2140', size = 10, k = 0, mode = 'b', lt = 'O';
+const clear = () => { cv.width = cv.clientWidth; cv.height = cv.clientHeight; cx.lineCap = cx.lineJoin = 'round'; };
+function guide() {
+  const b = mode === 'b'; G.$('.bd').classList.toggle('lt', !b); G.$('#ls').style.display = b ? 'none' : ''; ['pv', 'nx'].forEach((i) => (G.$('#' + i).style.display = b ? '' : 'none'));
+  if (b) { G.$('#ins').textContent = `${k + 1}. ${ST[k][0]}`; G.$('#gd').innerHTML = `<g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><g stroke="#cfc8de" color="#cfc8de">${ST.slice(0, k).map((s) => s[1]).join('')}</g><g stroke="#ff8a3d" color="#ff8a3d" stroke-dasharray="1 5">${ST[k][1]}</g></g>`; }
+  else { G.$('#ins').textContent = LT[lt]; G.$('#gd').innerHTML = `<text x="100" y="100" font-size="96" font-weight="700" font-family="Arial, sans-serif" text-anchor="middle" fill="none" stroke="#a79fc0" stroke-width="2" stroke-dasharray="2 4">${lt}</text>`; G.$$('#ls button').forEach((x) => x.classList.toggle('on', x.textContent === lt)); }
+}
+const tell = () => G.say(G.$('#ins').textContent);
+G.$('#ls').innerHTML = Object.keys(LT).map((l) => `<button>${l}</button>`).join('');
+G.$('#tools').innerHTML = '<button class="big-btn ghost" id="pv">◀ Step</button>' + ['#2b2140', '#e63946', '#ff9f43', '#ffd93d', '#2bb673', '#2f7de1', '#8a5cf6', '#8b5a2b'].map((c) => `<button class="cl" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('') + '<button class="big-btn purple" id="thick">✏️ Thin</button><button class="big-btn ghost" data-c="erase">🧽</button><button class="big-btn ghost" id="clr">🗑️</button><button class="big-btn green" id="nx">Step ▶</button>';
+G.$$('#ls button').forEach((b) => (b.onclick = () => { lt = b.textContent; clear(); guide(); G.sfx('pop'); tell(); }));
+G.$$('[data-c]').forEach((b) => (b.onclick = () => { col = b.dataset.c; G.$$('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); })); G.$('[data-c]').classList.add('on');
+G.$('#thick').onclick = (e) => { size = size === 10 ? 34 : 10; e.currentTarget.textContent = size === 10 ? '✏️ Thin' : '🖌️ Thick'; }; G.$('#clr').onclick = clear;
+G.$('#pv').onclick = () => { k = Math.max(0, k - 1); guide(); }; G.$('#nx').onclick = () => { G.sfx('pop'); if (k < 6) { k++; if (k === 6) { G.star(3); G.confetti(20); } guide(); tell(); } };
+const last = new Map(), pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+function stroke(a, b) { const er = col === 'erase'; cx.globalCompositeOperation = er ? 'destination-out' : 'source-over'; cx.strokeStyle = er ? '#000' : col; cx.lineWidth = er ? 50 : size; cx.beginPath(); cx.moveTo(...a); cx.lineTo(b[0] + 0.1, b[1]); cx.stroke(); }
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = pos(e); last.set(e.pointerId, p); stroke(p, p); });
+window.addEventListener('pointermove', (e) => { if (!last.has(e.pointerId)) return; const p = pos(e); stroke(last.get(e.pointerId), p); last.set(e.pointerId, p); });
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, (e) => last.delete(e.pointerId)));
+G.$('#m1').onclick = () => { mode = 'b'; k = 0; guide(); clear(); }; G.$('#m2').onclick = () => { mode = 'l'; guide(); clear(); tell(); };
+clear(); guide();
+</script>
+</body>
+</html>

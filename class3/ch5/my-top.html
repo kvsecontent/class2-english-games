@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.2rem; width: 100%; } .stg { background: radial-gradient(circle, #fff, #cdeeff); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; } .stg svg { height: 27rem; }
+  .spin { transform-origin: 50% 97%; animation: rock 1.1s ease-in-out infinite alternate; } @keyframes rock { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } } .dash { stroke: #fff; stroke-width: 3; opacity: 0.65; stroke-dasharray: 9 14; fill: none; } .spin .dash { animation: go 0.25s linear infinite; } @keyframes go { to { stroke-dashoffset: -23; } }
+  .st { display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left; border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 1.55rem; line-height: 1.25; font-weight: 700; padding: 0.3rem 1.2rem; margin-bottom: 0.5rem; min-height: 4.4rem; } .st span { font-size: 2.6rem; } .st.on { background: #fff4cc; border-color: var(--orange); }
+  .bx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; width: 100%; } .bx button { border: 0.35rem solid transparent; border-radius: 50%/45%; background: #fff; font-family: var(--read); font-size: 2.6rem; font-weight: 700; min-height: 8rem; box-shadow: var(--shadow); } .bx .ok { border-color: var(--green); background: #dff7e8; } .bx .no { opacity: 0.35; }
+  .rw { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.7rem; } .rw b { width: 7rem; text-align: left; font-size: 1.5rem; color: var(--purple); } .rw button { width: 3.8rem; height: 3.8rem; border-radius: 50%; border: 0.25rem solid #fff; box-shadow: var(--shadow); } .rw .on { outline: 0.3rem solid var(--ink); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🎧 Listen and say</button><button class="big-btn orange" id="m2">⭕ Circle the colours</button><button class="big-btn green" id="m3">🎨 Colour a top</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="toys.js"></script>
+<script>
+G.init({ title: 'My Top', subtitle: 'Talking Toys · Let us listen', back: '../../index.html#c3-ch5' });
+
+/* The poem is on page 51 of the book; the teacher recites it. */
+const top1 = (cs, on) => `<svg viewBox="0 0 100 104"><ellipse cx="50" cy="99" rx="26" ry="4" opacity=".18"/><g class="${on ? 'spin' : ''}">${TOPP(cs)}<path class="dash" d="M25 35H76M22 50H78M33 66H67M44 80H57"/></g></svg>`;
+const POEM = ['#e63946', '#2bb673', '#ffd93d', '#8b5a2b'];
+const ST = [['👂', 'Listen quietly. Your teacher recites the poem on page 51.'], ['🗣️', 'Now say each line after your teacher.'], ['👏', 'Say it all together. Clap with the beat!'], ['🌀', 'Say it again. Turn round and round like a top!'], ['🦘', 'Jump around with your top on the last line!']];
+function listen() {
+  G.$('#hint').textContent = 'Watch the top go round and round. Tap each step as you do it.';
+  G.$('#game').innerHTML = `<div class="two"><div class="stg">${top1(POEM, true)}</div><div class="card">${ST.map(([e, t]) => `<button class="st"><span>${e}</span>${t}</button>`).join('')}</div></div>`;
+  G.$$('.st').forEach((b, i) => (b.onclick = () => { if (!b.classList.contains('on')) G.star(); b.classList.add('on'); G.sfx('pop'); G.say(ST[i][1]); }));
+}
+const CO = ['red', 'pink', 'green', 'blue', 'yellow', 'white', 'brown', 'purple'], IN = ['red', 'green', 'yellow', 'brown'];
+function circle() {
+  let n = 0; G.$('#hint').textContent = 'Which colours did you hear in the poem? Tap the four colour names to circle them.';
+  G.$('#game').innerHTML = `<div class="card"><div class="bx">${CO.map((c) => `<button>${c}</button>`).join('')}</div><div class="feedback" id="fb"></div></div>`;
+  G.$$('.bx button').forEach((b) => (b.onclick = () => {
+    if (b.matches('.ok, .no')) return; const c = b.textContent, ok = IN.includes(c); b.classList.add(ok ? 'ok' : 'no'); G.sfx(ok ? 'good' : 'bad'); G.say(ok ? c : `${c} is not in the poem.`); G.feedback(G.$('#fb'), ok, ok ? `✔️ ${c} (${++n} of 4)` : `🙂 “${c}” is not in the poem.`);
+    if (ok) G.star(); if (n === 4 && ok) setTimeout(() => b.isConnected && G.end({ title: 'Good listening!', msg: 'You heard all four colours!', onReplay: circle }), 1600);
+  }));
+}
+const PAL = ['#e63946', '#ff9f43', '#ffd93d', '#2bb673', '#2f7de1', '#8a5cf6', '#ff8fab', '#8b5a2b'];
+function paint() {
+  const c = ['#2f7de1', '#ffd93d', '#ff8fab', '#8a5cf6']; let on = false; G.$('#hint').textContent = 'Colour your own top. Then spin it and tell the class: “My top is … and …”';
+  G.$('#game').innerHTML = `<div class="two"><div class="stg" id="sg"></div><div class="card">${['Part 1', 'Part 2', 'Part 3', 'Part 4'].map((p, i) => `<div class="rw"><b>${p}</b>${PAL.map((x) => `<button data-i="${i}" data-c="${x}" style="background:${x}" aria-label="colour"></button>`).join('')}</div>`).join('')}<div class="row"><button class="big-btn green" id="sp">🌀 Spin!</button></div></div></div>`;
+  const draw = () => { G.$('#sg').innerHTML = top1(c, on); G.$$('.rw button').forEach((b) => b.classList.toggle('on', c[b.dataset.i] === b.dataset.c)); G.$('#sp').textContent = on ? '✋ Stop' : '🌀 Spin!'; };
+  G.$$('.rw button').forEach((b) => (b.onclick = () => { c[b.dataset.i] = b.dataset.c; G.sfx('pop'); draw(); })); G.$('#sp').onclick = () => { on = !on; if (on) { G.star(); G.sfx('win'); } draw(); }; draw();
+}
+G.$('#m1').onclick = listen; G.$('#m2').onclick = circle; G.$('#m3').onclick = paint; listen();
+</script>
+</body>
+</html>

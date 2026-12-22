@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; width: 100%; } .gr.five { grid-template-columns: repeat(5, 1fr); margin-top: 0.9rem; } .c { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.7rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; line-height: 1.25; } .c.on { border-color: var(--orange); background: #fff4cc; } .c .w { font-size: 2.4rem; color: var(--purple); } .c .m { font-size: 1.5rem; min-height: 2.4rem; } .ty { height: 8.4rem; display: block; margin: auto; }
+  .q .ty { height: 11rem; } .q .t { font-family: var(--read); font-size: 2.4rem; font-weight: 700; margin: 0.4rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 See the words</button><button class="big-btn orange" id="m2">❓ Fill in the word</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="toys.js"></script>
+<script>
+G.init({ title: 'New Words and Toys', subtitle: 'Talking Toys · Let us read', back: '../../index.html#c3-ch5' });
+
+const NW = [['displayed', 'put where people can see it', 'The toys were displayed in the shop.'], ['excitement', 'a very happy and eager feeling', 'There was excitement among the toys.'], ['eagerly', 'with great interest', 'The toys looked at the girls eagerly.']];
+/* The picture glossary of the book. */
+const PG = [['doll', 'Doll', 'We love to play with dolls.'], ['spinning top', 'Channapatna toys', 'These bright wooden toys are made in Karnataka.'], ['toy train', 'Vande Bharat train', 'This is a toy of a fast Indian train.'], ['dancing doll', 'Kondapalli dancing dolls', 'These wooden dolls are made in Andhra Pradesh. They move and dance!'], ['toy elephant', 'Soft toy elephant', 'A soft toy is made of cloth and is nice to hug.']];
+function see() {
+  G.$('#hint').textContent = 'Tap a word or a toy to hear about it.';
+  G.$('#game').innerHTML = `<div class="gr">${NW.map(([w, m, s]) => `<button class="c" data-s="${w}. ${m}. ${s}"><div class="w">${w}</div><div class="m">${m}</div>${s}</button>`).join('')}</div><div class="gr five">${PG.map(([t, n, s]) => `<button class="c" data-s="${n}. ${s}">${toy(t)}${n}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.$$('.c').forEach((b) => (b.onclick = () => { G.$$('.c').forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); G.say(b.dataset.s); G.$('#fb').textContent = b.dataset.s.slice(b.dataset.s.indexOf('. ') + 2); }));
+}
+const Q = [['spinning top', 'The toys were ____ on the racks.', ['displayed', 'eagerly', 'excitement']], ['toy train', 'The boy looked at the train ____.', ['eagerly', 'displayed', 'excitement']], ['doll', 'There was great ____ in the shop when children came.', ['excitement', 'eagerly', 'displayed']], ['dancing doll', 'These are Kondapalli ____.', ['dancing dolls', 'soft toys', 'trains']], ['toy elephant', 'This is a ____ elephant. It is nice to hug.', ['soft toy', 'wooden', 'real']], ['toy train', 'This is a toy ____ Bharat train.', ['Vande', 'Vada', 'Vase']], ['spinning top', 'Channapatna toys are made of ____.', ['wood', 'glass', 'paper']]];
+function quiz() {
+  G.$('#hint').textContent = 'Read the sentence. Which word fits?'; G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:86rem;margin:auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: Q, question: (q) => `${toy(q[0])}<div class="t">${q[1]}</div>`, options: (q) => G.shuffle(q[2]).map((x) => ({ label: x, value: x })), answer: (q) => q[2][0], onShow: (q) => G.say(q[1].replace(/_+/, 'blank')), endMsg: 'You know all the new words!' });
+}
+G.$('#m1').onclick = see; G.$('#m2').onclick = quiz; see();
+</script>
+</body>
+</html>

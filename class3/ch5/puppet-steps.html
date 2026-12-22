@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .bg { width: 100%; display: block; } .gr { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.5rem; width: 100%; } .sl { border: 0.25rem dashed var(--line); border-radius: 1rem; min-height: 7rem; background: #fff; font-size: 2.2rem; font-weight: 800; color: #cbbfa8; display: flex; align-items: center; justify-content: center; } .sl.full { border: 0.25rem solid var(--green); background: #dff7e8; padding: 0.2rem; }
+  .cs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; width: 100%; margin-top: 0.7rem; } .cd { border: 0.25rem solid var(--line); border-radius: 1.1rem; background: #fff; padding: 0.3rem 0.5rem; font-family: var(--read); font-size: 1.2rem; font-weight: 700; line-height: 1.2; } .cd .bg { height: 5.1rem; }
+  .show .bg { width: 20rem; margin: auto; } .show .t { font-family: var(--read); font-size: 2.5rem; font-weight: 700; margin-top: 0.4rem; }
+  .ms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.9rem; width: 100%; } .m { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; font-family: var(--read); font-size: 1.6rem; font-weight: 700; padding: 0.6rem; } .m span { display: block; font-size: 5.1rem; line-height: 1.2; } .m.ok { border-color: var(--green); background: #dff7e8; } .m.no { opacity: 0.35; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn green" id="m1">🧺 What do we need?</button><button class="big-btn purple" id="m2">👀 See the steps</button><button class="big-btn orange" id="m3">🔢 Put them in order</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="puppet.js"></script>
+<script>
+G.init({ title: 'Jute Puppet: Steps', subtitle: 'Talking Toys · Let us do', back: '../../index.html#c3-ch5' });
+
+const MAT = [['🟫', 'a jute or cardboard sheet', 1], ['✏️', 'a pencil', 1], ['🎨', 'acrylic or watercolours', 1], ['🧶', 'woollen thread', 1], ['🧴', 'glue', 1], ['🔨', 'a hammer'], ['🥄', 'a spoon'], ['🔑', 'a key'], ['🌂', 'an umbrella'], ['🧊', 'ice']];
+function need() {
+  let n = 0; G.$('#hint').textContent = 'We want to make a jute or cardboard puppet. Tap the five things that we need.';
+  G.$('#game').innerHTML = `<div class="ms">${G.shuffle(MAT).map(([e, t, ok]) => `<button class="m" data-ok="${ok || 0}"><span>${e}</span>${t}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.$$('.m').forEach((b) => (b.onclick = () => {
+    if (b.matches('.ok, .no')) return; const ok = b.dataset.ok === '1', t = b.lastChild.textContent; b.classList.add(ok ? 'ok' : 'no'); G.sfx(ok ? 'good' : 'bad'); G.say(ok ? t : 'We do not need it.'); G.feedback(G.$('#fb'), ok, ok ? `✔️ We need ${t}. (${++n} of 5)` : `🙂 We do not need ${t}.`);
+    if (ok) G.star(); if (n === 5 && ok) { G.confetti(20); setTimeout(() => b.isConnected && see(), 2600); }
+  }));
+}
+let k = 0;
+function see(reset = true) {
+  if (reset) k = 0; G.$('#hint').textContent = 'Read each step aloud and make your own puppet.';
+  G.$('#game').innerHTML = `<div class="card center show" style="max-width:80rem;margin:auto">${STEP[k][1]}<div class="t">${k + 1}. ${STEP[k][0]}</div></div><div class="row" style="margin-top:0.8rem"><button class="big-btn ghost" id="pv">◀</button><button class="big-btn" id="hr">🔊 Hear it</button><button class="big-btn green" id="nx">Next ▶</button></div>`;
+  G.$('#pv').onclick = () => { k = Math.max(0, k - 1); see(false); }; G.$('#hr').onclick = () => G.say(STEP[k][0]); G.$('#nx').onclick = () => { G.sfx('pop'); if (k < STEP.length - 1) { k++; see(false); } else { G.star(2); order(); } };
+}
+function order() {
+  let n = 0; G.$('#hint').textContent = 'What comes first? What comes next? Tap the steps in the right order.';
+  G.$('#game').innerHTML = `<div class="gr">${STEP.map((_, i) => `<div class="sl">${i + 1}</div>`).join('')}</div><div class="feedback" id="fb" style="margin:0.3rem 0 0"></div><div class="cs">${G.shuffle(STEP.map((s, i) => i)).map((i) => `<button class="cd" data-i="${i}">${STEP[i][1]}${STEP[i][0]}</button>`).join('')}</div>`;
+  G.$$('.cd').forEach((b) => (b.onclick = () => {
+    if (+b.dataset.i !== n) { G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Not yet! What comes before it?'); return; }
+    const s = G.$$('.sl')[n]; s.innerHTML = STEP[n][1]; s.classList.add('full'); b.style.visibility = 'hidden'; b.disabled = true; G.star(); G.sfx('good'); G.feedback(G.$('#fb'), true, `${n + 1}. ${STEP[n][0]}`); G.say(STEP[n][0]);
+    if (++n === 8) setTimeout(() => b.isConnected && G.end({ title: 'Puppet expert!', msg: 'Now make your own puppet!', onReplay: order }), 2000);
+  }));
+}
+G.$('#m1').onclick = need; G.$('#m2').onclick = () => see(); G.$('#m3').onclick = order; need();
+</script>
+</body>
+</html>

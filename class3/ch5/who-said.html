@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .b { display: inline-block; background: #eef5ff; border: 0.3rem solid var(--blue); border-radius: 2rem; padding: 0.8rem 2rem; font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.6rem 0 1.2rem; } .choice { font-family: var(--read); font-size: 1.7rem; } .choice svg { height: 10rem; display: block; margin: auto; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">In this story, even the toys can talk! Read the line in that toy’s voice. Who said it, or thought it?</p>
+  <div class="card" id="game" style="width:100%;max-width:90rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="toys.js"></script>
+<script>
+G.init({ title: 'Who Said It?', subtitle: 'Talking Toys · Let us read', back: '../../index.html#c3-ch5' });
+
+const pp = (k) => `<svg viewBox="0 0 150 190">${WHO[k](k === 'mother' ? 48 : 75, 180, 1.35)}</svg>`;
+const C = { kitten: ['the toy kitten', toy('toy kitten')], doll: ['the talking doll', toy('doll')], elephant: ['the toy elephant', toy('toy elephant')], phone: ['the toy phone', toy('toy phone')], plane: ['the toy aeroplane', toy('toy aeroplane')], shop: ['the shopkeeper', pp('shopkeeper')], boy: ['the little boy', `<svg viewBox="0 0 150 190">${P({ x: 75, y: 180, s: 1.2, c: '#ff8a3d' })}</svg>`], long: ['the girl with long hair', pp('longhair')], cap: ['the boy with the red cap', pp('redcap')], blue: ['the boy in the blue shirt', pp('blueshirt')] };
+const Q = [['Look there!', 'kitten', 'phone', 'boy'], ['I hope they pick me up!', 'doll', 'shop', 'plane'], ['I will be happy if they choose me.', 'elephant', 'shop', 'cap'], ['Namaste! How may I help you?', 'shop', 'kitten', 'long'], ['Aayi! I want that train.', 'boy', 'doll', 'blue'], ['Zooooom!', 'plane', 'elephant', 'kitten'], ['Trin, trin!', 'phone', 'doll', 'cap'], ['I like this toy elephant.', 'long', 'cap', 'blue'], ['I will take this spinning top.', 'cap', 'blue', 'long'], ['I like these dancing dolls.', 'blue', 'long', 'cap']];
+G.quiz({ el: G.$('#game'), items: Q, shuffleItems: false, question: (q) => `<div class="b">“${q[0]}”</div>`, options: (q) => G.shuffle(q.slice(1)).map((k) => ({ label: C[k][1] + C[k][0], value: k })), answer: (q) => q[1], onShow: (q) => G.say(q[0]), explain: (q) => `It was ${C[q[1]][0]}.`, endMsg: 'You know every voice in the shop!' });
+</script>
+</body>
+</html>

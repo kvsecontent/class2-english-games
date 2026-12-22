@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .ph { display: flex; gap: 1.4rem; justify-content: center; margin: 0.8rem 0; } .ph button { border: 0.3rem solid var(--line); border-radius: 1.4rem; background: #fff; font-family: var(--read); font-size: 3.6rem; font-weight: 700; padding: 0.6rem 2.4rem; } .ph .ok { background: #dff7e8; border-color: var(--green); } .e { font-size: 6.6rem; line-height: 1.2; }
+  .hb { display: flex; gap: 0.8rem; justify-content: center; margin-bottom: 0.9rem; } .hb button { border: 0; border-radius: 1.2rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 2.1rem; font-weight: 700; padding: 0.4rem 1.6rem; min-height: 4.4rem; }
+  .ns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; width: 100%; } .n { border: 0.3rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.6rem; font-family: var(--read); font-size: 2rem; font-weight: 700; min-height: 22rem; display: flex; flex-direction: column; align-items: center; } .n .e { font-size: 6rem; } .n.sel { border-color: var(--orange); background: #fff4cc; } .n span { display: block; background: #dff7e8; border-radius: 0.9rem; padding: 0.15rem 1rem; margin-top: 0.4rem; font-size: 1.6rem; } .n span b { color: var(--purple); }
+  .my { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; width: 100%; } .my .card { padding: 0.8rem; } .my input { width: 100%; font-family: var(--read); font-size: 1.7rem; font-weight: 700; border: 0.25rem solid var(--line); border-radius: 1rem; padding: 0.4rem; text-align: center; color: var(--purple); } .my b { font-family: var(--read); font-size: 2.1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🔍 Find the word</button><button class="big-btn orange" id="m2">🧰 Help Box</button><button class="big-btn green" id="m3">✍️ Write more</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Describing Words', subtitle: 'Talking Toys · Let us learn · A', back: '../../index.html#c3-ch5' });
+
+const F = [['😊👦🏽', 'happy', 'boy'], ['🪆', 'pretty', 'doll'], ['👗', 'blue', 'frock'], ['🧢', 'red', 'cap'], ['🥭', 'yellow', 'mango'], ['🐀', 'small', 'rat'], ['🗣️🪆', 'talking', 'doll'], ['🐘', 'big', 'elephant']];
+let k, half;
+function find() { k = 0; half = 0; G.$('#hint').innerHTML = 'A <b>naming word</b> names a person, animal, place or thing. A <b>describing word</b> tells us more about it.'; one(); }
+function one() {
+  const [e, d, n] = F[k];
+  G.$('#game').innerHTML = `<div class="card center" style="max-width:80rem;margin:auto"><div class="progress" id="pg"></div><div class="e">${e}</div><div class="ph"><button data-t="d">${d}</button><button data-t="n">${n}</button></div><div class="prompt" id="as"></div><div class="feedback" id="fb"></div></div>`;
+  G.progress(G.$('#pg'), k, F.length); half = 0;
+  const ask = () => { G.$('#as').textContent = half ? `Now tap the word that tells us more about the ${n}.` : 'Tap the naming word.'; G.say(half ? 'Which word tells us more?' : `${d} ${n}. Tap the naming word.`); };
+  G.$$('.ph button').forEach((b) => (b.onclick = () => {
+    if (half > 1) return; const ok = b.dataset.t === (half ? 'd' : 'n'); G.sfx(ok ? 'good' : 'bad');
+    if (!ok) { G.feedback(G.$('#fb'), false, half ? `🙂 “${n}” is the naming word.` : `🙂 “${d}” tells us more about the ${n}.`); return; }
+    b.classList.add('ok'); G.$('#fb').textContent = ''; if (!half++) return ask();
+    G.star(); G.feedback(G.$('#fb'), true, `“${d}” describes the ${n}.`); G.say(`${d} ${n}`); const pg = G.$('#pg');
+    setTimeout(() => { if (!pg.isConnected) return; if (++k < F.length) one(); else G.end({ title: 'Word detective!', msg: 'Now try the Help Box.', onReplay: find }); }, 2000);
+  })); ask();
+}
+/* Every sensible pair is accepted; the book lets children use a word more than once. */
+const H = { food: ['🍛', ['clean', 'cold', 'white', 'brown']], kurta: ['👘', ['cotton', 'white', 'clean', 'brown', 'large']], water: ['💧', ['cold', 'clean']], paper: ['📄', ['white', 'brown', 'clean', 'large']], tree: ['🌳', ['large', 'brown']] };
+function help() {
+  let sel = 'food', won = false; const got = {}; Object.keys(H).forEach((x) => (got[x] = []));
+  G.$('#hint').textContent = 'Tap a naming word. Then tap a word from the Help Box that describes it. You may use a word more than once.';
+  G.$('#game').innerHTML = `<div class="hb">${['brown', 'clean', 'cold', 'white', 'cotton', 'large'].map((x) => `<button>${x}</button>`).join('')}</div><div class="ns"></div><div class="feedback" id="fb"></div>`;
+  const draw = () => { G.$('.ns').innerHTML = Object.keys(H).map((x) => `<button class="n ${x === sel ? 'sel' : ''}" data-n="${x}"><div class="e">${H[x][0]}</div>______ ${x}${got[x].map((d) => `<span><b>${d}</b> ${x}</span>`).join('')}</button>`).join(''); G.$$('.n').forEach((b) => (b.onclick = () => { sel = b.dataset.n; G.sfx('pop'); G.say(sel); draw(); })); };
+  G.$$('.hb button').forEach((b) => (b.onclick = () => {
+    const d = b.textContent, fb = G.$('#fb'); if (got[sel].includes(d)) return;
+    if (!H[sel][1].includes(d)) { G.sfx('bad'); G.feedback(fb, false, `🙂 “${d} ${sel}”? Try another word.`); return; }
+    got[sel].push(d); G.star(); G.sfx('good'); G.feedback(fb, true, `${d} ${sel}`); G.say(`${d} ${sel}`); draw();
+    if (!won && Object.values(got).every((g) => g.length)) { won = true; G.confetti(30); G.feedback(fb, true, 'All done! Can you find more pairs?'); }
+  })); draw();
+}
+const W = [['🐘', 'elephant'], ['🎈', 'balloon'], ['🐱', 'kitten'], ['🚂', 'train']];
+function write() {
+  let won = false; G.$('#hint').textContent = 'Write a describing word for each picture. Say the pair aloud and write it in your book.';
+  G.$('#game').innerHTML = `<div class="my">${W.map(([e, n]) => `<div class="card center"><div class="e">${e}</div><input aria-label="describing word for ${n}" autocomplete="off"><b>${n}</b></div>`).join('')}</div><div class="row" style="margin-top:0.9rem"><button class="big-btn green" id="rd">🔊 Read them</button><button class="big-btn" id="id">💡 Ideas</button></div><p class="hint" id="il" style="margin-top:0.7rem"></p>`;
+  G.$('#rd').onclick = () => { const v = G.$$('.my input').map((x) => x.value.trim()), l = W.filter((_, i) => v[i]).map(([, n]) => `${v[W.findIndex((z) => z[1] === n)]} ${n}`); G.say(l.join('. ') || 'Write a describing word first.'); if (l.length === 4 && !won) { won = true; G.star(4); G.confetti(25); } };
+  G.$('#id').onclick = () => { G.sfx('pop'); G.$('#il').textContent = 'Think of its colour, its size, how it feels and how it moves: grey, round, tiny, soft, fast, long …'; };
+}
+G.$('#m1').onclick = find; G.$('#m2').onclick = help; G.$('#m3').onclick = write; find();
+</script>
+</body>
+</html>

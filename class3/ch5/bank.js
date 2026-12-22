@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 5 "Talking Toys" (o[0] is the right answer).
+   story-quiz.html uses the first 9; tug-of-war.html and toy-race.html use them all. */
+const BANK = [
+  { e: '🧸', t: 'Which toys were in the toy shop?', o: ['wooden toys, soft toys and board games', 'only books', 'only bicycles'] },
+  { e: '🚄', t: 'What toy did the little boy ask his mother to buy?', o: ['the Vande Bharat train', 'a doll', 'a kite'] },
+  { e: '🕘', t: 'When did the toy shop open?', o: ['at 9 in the morning', 'at 9 in the night', 'at 5 in the evening'] },
+  { e: '🪟', t: 'What did the first two girls do?', o: ['They looked at the toys and went away', 'They bought a ball', 'They bought a train'] },
+  { e: '🎲', t: 'Which game did the girl with the little boy choose?', o: ['Snakes and Ladders', 'chess', 'carrom'] },
+  { e: '👩🏽', t: 'What did the little boy call his mother?', o: ['Aayi', 'Didi', 'Nani'] },
+  { e: '🐘', t: 'Who took the toy elephant?', o: ['the girl with long hair', 'the boy with the red cap', 'the shopkeeper'] },
+  { e: '🧢', t: 'What did the boy with the red cap take?', o: ['a spinning top', 'marbles', 'a doll'] },
+  { e: '😊', t: 'How did the children leave the shop?', o: ['cheerfully', 'angrily', 'sadly'] },
+  { e: '👀', t: 'Toys that are put where we can see them are ____.', o: ['displayed', 'hidden', 'lost'] },
+  { e: '🎁', t: 'Which word tells us more about the doll: “pretty doll”?', o: ['pretty', 'doll', 'both'] },
+  { e: '🧢', t: 'Find the naming word: “red cap”.', o: ['cap', 'red', 'both'] },
+  { e: '🥛', t: 'Which word goes with “water”?', o: ['cold', 'cotton', 'talking'] },
+  { e: '🐱🐱', t: 'one cat, two ____', o: ['cats', 'cates', 'cat'] },
+  { e: '📦📦', t: 'one box, two ____', o: ['boxes', 'boxs', 'boxies'] },
+  { e: '🚌🚌', t: 'one bus, two ____', o: ['buses', 'buss', 'busies'] },
+  { e: '🥭🥭', t: 'one mango, two ____', o: ['mangoes', 'mango', 'mangoies'] },
+  { e: '🚂🚂', t: 'one train, two ____', o: ['trains', 'traines', 'train'] },
+  { e: '🧅', t: 'What did the mother bird use for the kite?', o: ['onion peel', 'a banana peel', 'a newspaper'] },
+  { e: '🕸️', t: 'Where did the mother bird get the thread?', o: ['from a spider web', 'from a shop', 'from a shirt'] },
+  { e: '🌳', t: 'What did the mother bird take from the tree to stick the kite?', o: ['gum', 'fruit', 'flowers'] },
+  { e: '🎭', t: 'What do we use to make the puppet’s hair?', o: ['woollen thread', 'a pencil', 'glue only'] },
+];

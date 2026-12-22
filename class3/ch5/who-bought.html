@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .zs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6rem; width: 100%; } .z { border: 0.25rem dashed var(--line); border-radius: 1.2rem; background: #fff; padding: 0.4rem; cursor: pointer; font-family: var(--read); font-size: 1.35rem; font-weight: 700; line-height: 1.2; } .z.done { border: 0.25rem solid var(--green); background: #dff7e8; } .z .pp { height: 10.4rem; display: block; margin: auto; } .z .in { height: 5.2rem; } .z .in .ty { height: 5rem; } .z .nm { min-height: 3.4rem; }
+  .chips { display: flex; gap: 0.7rem; justify-content: center; margin-top: 0.9rem; min-height: 8.8rem; } .chip { background: #fff; border: 0.25rem solid var(--purple); border-radius: 1.2rem; padding: 0.4rem 0.8rem; font-family: var(--read); font-size: 1.35rem; font-weight: 700; cursor: grab; text-align: center; } .chip .ty { height: 5.6rem; display: block; margin: auto; } .chip.picked { outline: 0.35rem solid var(--yellow); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Read the story again. Who bought which toy? Drag each toy to its buyer (or tap the toy, then tap the person).</p>
+  <div class="zs" id="zs"></div><div class="chips" id="cs"></div><div class="feedback" id="fb"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="toys.js"></script>
+<script>
+G.init({ title: 'Who Bought It?', subtitle: 'Talking Toys · Let us read', back: '../../index.html#c3-ch5' });
+
+const A = [['sister', 'the girl with a little boy and father', 'Snakes and Ladders', 'The girl bought Snakes and Ladders.'], ['mother', 'the woman and her son', 'toy train', 'Aayi bought the Vande Bharat toy train.'], ['girl1', 'one girl', 'marbles', 'One girl bought marbles.'], ['girl2', 'the other girl', 'toy aeroplane', 'The other girl bought the toy aeroplane.'],
+  ['longhair', 'the girl with long hair', 'toy elephant', 'The girl with long hair took the toy elephant.'], ['redcap', 'the boy with the red cap', 'spinning top', 'The boy with the red cap took the spinning top.'], ['blueshirt', 'the boy in the blue shirt', 'dancing doll', 'The boy in the blue shirt took the dancing dolls.']];
+let left;
+function deal() {
+  left = A.length; G.$('#fb').textContent = '';
+  G.$('#zs').innerHTML = A.map(([k, n], i) => `<div class="z" data-i="${i}"><svg class="pp" viewBox="0 0 150 190">${WHO[k](i < 2 ? 48 : 75, 180, 1.35)}</svg><div class="nm">${n}</div><div class="in"></div></div>`).join('');
+  G.$('#cs').innerHTML = G.shuffle(A.map((_, i) => i)).map((i) => `<div class="chip" data-i="${i}">${toy(A[i][2])}${A[i][2]}</div>`).join('');
+  G.tapDrag(G.$$('.chip'), G.$$('.z'), (c, z) => {
+    if (z.classList.contains('done')) return; const a = A[+c.dataset.i], n = A[+z.dataset.i]; 
+    /* The book does not say which of the two girls bought which toy first, so both ways are right. */
+    const two = ['girl1', 'girl2'], ok = a === n || (two.includes(a[0]) && two.includes(n[0])); G.sfx(ok ? 'good' : 'bad');
+    if (!ok) { G.feedback(G.$('#fb'), false, '🙂 Look in the story again!'); return; }
+    G.star(); z.classList.add('done'); G.$('.in', z).innerHTML = toy(a[2]); c.remove(); G.feedback(G.$('#fb'), true, a[3]); G.say(a[3]);
+    if (!--left) setTimeout(() => G.end({ title: 'All sold!', msg: 'Every toy has a new home!', onReplay: deal }), 2400);
+  });
+}
+deal();
+</script>
+</body>
+</html>

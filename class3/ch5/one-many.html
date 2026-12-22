@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.7rem; width: 100%; } .c { border: 0.25rem solid var(--line); border-radius: 1.3rem; background: #fff; padding: 0.4rem; font-family: var(--read); font-size: 1.9rem; font-weight: 700; } .c .e { font-size: 3.8rem; line-height: 1.3; white-space: nowrap; } .c.on { background: #fff4cc; border-color: var(--orange); } .c.on .e { font-size: 2.9rem; line-height: 1.7; } .c b { color: var(--red); } .sb { font-size: 1.7rem; font-weight: 800; color: var(--purple); margin: 0.5rem 0 0.4rem; }
+  .q .e { font-size: 7rem; line-height: 1.2; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.3rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.4rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👆 Make it many</button><button class="big-btn orange" id="m2">❓ s or es?</button><button class="big-btn green" id="m3">✏️ Spell it</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'One and Many', subtitle: 'Talking Toys · Let us learn · B', back: '../../index.html#c3-ch5' });
+
+const ONE = [['🐱', 'cat'], ['☕', 'cup'], ['🪆', 'doll'], ['🏪', 'shop'], ['🚂', 'train'], ['👦🏽', 'boy']], ES = [['📦', 'box'], ['🏫', 'class'], ['🚌', 'bus'], ['👝', 'pouch'], ['🖌️', 'brush'], ['🥭', 'mango']];
+const ALL = [...ONE.map((x) => [...x, 's']), ...ES.map((x) => [...x, 'es'])];
+const why = (w) => (/x$/.test(w) ? 'It ends in x.' : /ch$/.test(w) ? 'It ends in ch.' : /sh$/.test(w) ? 'It ends in sh.' : /s$/.test(w) ? 'It ends in s.' : 'Some words that end in o take es.');
+function make() {
+  G.$('#hint').innerHTML = 'Tap a card to change one into many. These words are called <b>plural words</b>.';
+  const row = (s) => `<div class="gr">${ALL.filter((x) => x[2] === s).map(([e, w]) => `<button class="c" data-e="${e}" data-w="${w}" data-s="${s}"></button>`).join('')}</div>`;
+  G.$('#game').innerHTML = `<div class="sb">Add <span style="color:var(--red)">s</span></div>${row('s')}<div class="sb">Add <span style="color:var(--red)">es</span> – after x, s, ch, sh and some words with o</div>${row('es')}`;
+  G.$$('.c').forEach((b) => { const { e, w, s } = b.dataset; const d = () => { const m = b.classList.contains('on'); b.innerHTML = `<div class="e">${m ? e + e + e : e}</div>${w}${m ? `<b>${s}</b>` : ''}`; }; d(); b.onclick = () => { b.classList.toggle('on'); d(); G.sfx('pop'); G.say(b.classList.contains('on') ? `one ${w}, many ${w + s}` : w); }; });
+}
+const box = () => (G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:86rem;margin:auto"></div>');
+function sores() { G.$('#hint').textContent = 'What do we add to make it more than one?'; box(); G.quiz({ el: G.$('#qz'), items: ALL, question: ([e, w]) => `<div class="e">${e}${e}</div><div class="t">${w} + ?</div>`, options: () => [{ label: '+ s', value: 's' }, { label: '+ es', value: 'es' }], answer: (x) => x[2], onShow: ([, w]) => G.say(`one ${w}. many?`), explain: ([, w, s]) => `${w} → <b>${w + s}</b>${s === 'es' ? '. ' + why(w) : ''}`, endMsg: 'You can make plural words!' }); }
+function spell() { G.$('#hint').textContent = 'Which spelling is right?'; box(); G.quiz({ el: G.$('#qz'), items: G.shuffle(ALL).slice(0, 10), question: ([e, w]) => `<div class="e">${e}${e}${e}</div><div class="t">one ${w}, three ______</div>`, options: ([, w, s]) => G.shuffle([w + s, w + (s === 's' ? 'es' : 's'), w]).map((x) => ({ label: x, value: x })), answer: ([, w, s]) => w + s, onShow: ([, w]) => G.say(`one ${w}. three?`), endMsg: 'Super spelling!' }); }
+G.$('#m1').onclick = make; G.$('#m2').onclick = sores; G.$('#m3').onclick = spell; make();
+</script>
+</body>
+</html>

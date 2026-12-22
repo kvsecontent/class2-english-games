@@ -153,7 +153,43 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 4 }, (_, i) => ({ n: i + 5, title: 'Coming soon', sections: [] })),
+  {
+    n: 5, unit: 'Unit 2 · Toys and Games', title: 'Talking Toys',
+    sections: [
+      { key: 'read', name: '📖 Let us read', games: [
+        { href: 'class3/ch5/story.html', ic: '🧸', t: 'Story Time', d: 'Read and listen to the talking toys' },
+        { href: 'class3/ch5/words.html', ic: '🔤', t: 'New Words and Toys', d: 'displayed · excitement · eagerly' },
+        { href: 'class3/ch5/who-bought.html', ic: '🛍️', t: 'Who Bought It?', d: 'Give each toy to its buyer' },
+        { href: 'class3/ch5/who-said.html', ic: '💬', t: 'Who Said It?', d: 'Trin, trin! Who is talking?' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch5/story-quiz.html', ic: '❓', t: 'Story Quiz', d: 'Which toy did the little boy want?' },
+        { href: 'class3/ch5/toy-talk.html', ic: '🎁', t: 'A Toy for Me', d: 'How do you feel when you get a toy?' },
+        { href: 'class3/ch5/shop-play.html', ic: '🎭', t: 'At the Toy Shop', d: 'Act as the shopkeeper and the customer' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch5/describe.html', ic: '🌈', t: 'Describing Words', d: 'happy boy · red cap · cold water' },
+        { href: 'class3/ch5/one-many.html', ic: '🥭', t: 'One and Many', d: 'box → boxes · doll → dolls' },
+      ]},
+      { key: 'listen', name: '👂 Let us listen', games: [
+        { href: 'class3/ch5/my-top.html', ic: '🌀', t: 'My Top', d: 'Listen, say, spin and find the colours' },
+      ]},
+      { key: 'write', name: '✏️ Let us write', games: [
+        { href: 'class3/ch5/making-kite.html', ic: '🪁', t: 'Making a Kite', d: 'A mother bird makes a kite for her chick' },
+        { href: 'class3/ch5/letter-bird.html', ic: '🐦', t: 'Draw with Letters', d: 'Turn the letter B into a bird' },
+      ]},
+      { key: 'write', name: '✂️ Let us do', games: [
+        { href: 'class3/ch5/puppet-steps.html', ic: '🎭', t: 'Jute Puppet: Steps', d: 'What do we need? What comes next?' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch5/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch5/toy-race.html', ic: '🏆', t: 'Toy Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 3 }, (_, i) => ({ n: i + 6, title: 'Coming soon', sections: [] })),
   {
     n: 9, unit: 'Unit 3 · Good Food', title: 'Madhu’s Wish',
     sections: [

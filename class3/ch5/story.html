@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .page { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.6rem; align-items: center; width: 100%; max-width: 110rem; }
+  .pic { border-radius: var(--radius); overflow: hidden; line-height: 0; }
+  .text { font-family: var(--read); font-size: 2.2rem; line-height: 1.45; }
+  .s { border-radius: 0.5rem; padding: 0 0.15rem; cursor: pointer; }
+  .s.now { background: #ffd34d; }
+  .hw { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .nav { margin: 1rem 0 0.6rem; }
+  .meaning { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; font-size: 1.7rem; border-radius: 1.2rem; padding: 0.8rem 1.4rem; display: none; max-width: 90vw; }
+  .meaning b { color: var(--yellow); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="card page" id="page"></div>
+  <div class="row nav">
+    <button class="big-btn ghost" id="prev">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn ghost" id="next">▶</button>
+    <button class="big-btn green" id="read">▶ Read</button><button class="big-btn ghost" id="stop">⏹</button>
+  </div>
+  <p class="hint" style="margin:0">Tap a sentence to hear it. Tap a <span class="hw">purple word</span> to see what it means.</p>
+  <div class="meaning" id="meaning"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="toys.js"></script>
+<script>
+G.init({ title: 'Story Time', subtitle: 'Talking Toys · Let us read', back: '../../index.html#c3-ch5' });
+
+/* The story retold in short, simple sentences – read it along with the book. */
+const S = SCENE;
+const HEY = (x, y, t) => `<g transform="translate(${x} ${y})"><rect x="-80" y="-30" width="160" height="52" rx="24" fill="#fff" stroke="#8a5cf6" stroke-width="4"/><path d="M-10 21L0 42 14 21z" fill="#8a5cf6"/><text y="7" font-size="26" font-weight="800" text-anchor="middle" fill="#4b2fa0">${t}</text></g>`;
+const FRONT = `<rect width="800" height="500" fill="#cdeeff"/><path d="M0 410H800V500H0z" fill="#d8c3a5"/><rect x="250" y="80" width="520" height="330" fill="#ffb703"/><path d="M230 80H790L770 140H250z" fill="#e63946"/><path d="M300 80l-6 60M400 80v60M500 80v60M600 80v60M700 80l6 60" stroke="#fff" stroke-width="26"/><text x="510" y="58" font-size="46" font-weight="800" text-anchor="middle" fill="#8a1f3d">TOY SHOP</text><rect x="280" y="170" width="330" height="170" fill="#eaf8ff" stroke="#8a4b10" stroke-width="8"/><rect x="640" y="180" width="100" height="230" fill="#8a5cf6" stroke="#4b2fa0" stroke-width="6"/><circle cx="724" cy="300" r="7" fill="#ffd93d"/>`;
+const IN1 = ['doll', 'toy elephant', 'spinning top', 'toy train', 'teddy', 'ball'], IN2 = ['Snakes and Ladders', 'dancing doll', 'toy phone', 'toy aeroplane', 'marbles', 'toy kitten'];
+const PAGES = [
+  { pic: S(SHELF(IN1, IN2) + WHO.shopkeeper(680, 470)), text: 'It was a holiday, and many people were in the market. The toy shop opened at 9 in the morning. It had wooden toys, soft toys, board games, bats and balls. The toys were displayed on the racks.' },
+  { pic: S(FRONT + put('toy kitten', 290, 220, 110) + put('doll', 395, 220, 110) + put('toy elephant', 495, 220, 110) + WHO.girl1(70, 470) + WHO.girl2(170, 470) + HEY(390, 200, 'Look!')), text: 'All the toys waited. Who would buy them? “Look there!” said the toy kitten. Two girls were coming! But they only looked at the toys through the window and walked away. The toys were sad.' },
+  { pic: S(SHELF(IN1.slice(0, 3), IN2.slice(3)) + put('Snakes and Ladders', 420, 60, 170) + P({ x: 80, y: 480, s: 2, c: '#13b5b1', d: '#334155', t: 'm' }) + WHO.sister(230, 480, 1.6)), text: 'Then a girl and a little boy came with their father. The girl looked at the board games. She chose Snakes and Ladders. “Ohhh!” sighed the other toys.' },
+  { pic: S(SHELF([], IN2) + put('doll', 40, 40, 96) + put('toy elephant', 430, 40, 96) + WHO.mother(200, 480, 1.6) + HEY(235, 78, 'Me!') + HEY(635, 78, 'Me, me!')), text: 'Next came a woman and her son. There was excitement in the shop! The talking doll wanted to go with them. The toy elephant wanted to go, too.' },
+  { pic: S(SHELF(IN1.filter((x) => x !== 'toy train')) + WHO.shopkeeper(660, 480) + P({ x: 150, y: 480, s: 1.8, t: 'w', c: '#c2185b', d: '#8e1550' }) + P({ x: 290, y: 480, s: 1.3, c: '#ff8a3d', arms: [[[-19, -38]], [[26, -80]]] }) + put('toy train', 370, 230, 180)), text: '“Namaste! How may I help you?” asked the shopkeeper. “I want to buy a toy for my son,” said the woman. The little boy pointed to the Vande Bharat train. His Aayi bought it, and he was very happy.' },
+  { pic: S(SHELF(IN2.filter((x) => x !== 'Snakes and Ladders')) + WHO.girl1(200, 480, 1.7) + WHO.girl2(520, 480, 1.7) + put('marbles', 260, 300, 110) + put('toy aeroplane', 590, 270, 130)), text: 'Two more girls came in. The toys looked at them eagerly. “Zoom!” said the toy aeroplane. “Trin, trin!” said the toy phone. One girl bought marbles. The other girl bought the aeroplane.' },
+  { pic: S(SHELF(['doll', 'teddy', 'ball', 'toy phone']) + WHO.longhair(120, 480, 1.7) + WHO.redcap(370, 480, 1.7) + WHO.blueshirt(620, 480, 1.7) + put('toy elephant', 170, 320, 120) + put('spinning top', 430, 320, 100) + put('dancing doll', 680, 310, 115)), text: 'After a while, a group of children came. The girl with long hair took the toy elephant. The boy with the red cap took the spinning top. The boy in the blue shirt liked the dancing dolls.' },
+  { pic: S(FRONT + WHO.longhair(110, 480, 1.6) + WHO.redcap(300, 480, 1.6) + WHO.blueshirt(490, 480, 1.6) + put('toy elephant', 150, 330, 100) + put('spinning top', 350, 330, 85) + put('dancing doll', 540, 320, 100) + '<text x="110" y="110" font-size="70">☀️</text>'), text: 'The children bought the toys they liked. They left the shop cheerfully. The toys had found new friends!' },
+];
+const WORDS = { holiday: 'a day when there is no school or work', market: 'a place with many shops', displayed: 'put where people can see it', racks: 'shelves to keep things on', chose: 'picked the one that she wanted', sighed: 'let out a long breath because they were sad', excitement: 'a very happy and eager feeling', pointed: 'showed something with a finger', eagerly: 'with great interest, wanting something very much', cheerfully: 'in a happy way', group: 'many people together' };
+let i = 0, token = 0;
+function draw() {
+  const p = PAGES[i];
+  const ss = p.text.match(/[^.?!]+[.?!]+[”"]?(\s|$)/g) || [p.text];
+  G.$('#page').innerHTML = `<div class="pic">${p.pic}</div><div class="text">${ss.map((s) => `<span class="s">${s.replace(/[A-Za-z’']+/g, (w) => (WORDS[w.toLowerCase()] ? `<span class="hw" data-w="${w.toLowerCase()}">${w}</span>` : w))}</span>`).join('')}</div>`;
+  G.$('#num').textContent = `${i + 1} / ${PAGES.length}`;
+  G.$$('.s').forEach((s, k) => (s.onclick = (e) => {
+    if (e.target.classList.contains('hw')) return showWord(e.target.dataset.w);
+    stop(); readFrom(k, true);
+  }));
+}
+function showWord(w) {
+  stop();
+  const m = G.$('#meaning');
+  m.innerHTML = `<b>${w}</b> – ${WORDS[w]}`; m.style.display = 'block';
+  G.say(w + '. ' + WORDS[w]);
+  clearTimeout(showWord.t); showWord.t = setTimeout(() => (m.style.display = 'none'), 4000);
+}
+function readFrom(k, only) {
+  const my = token, ss = G.$$('.s');
+  if (k >= ss.length) { ss.forEach((x) => x.classList.remove('now')); return; }
+  ss.forEach((x, j) => x.classList.toggle('now', j === k));
+  G.say(ss[k].textContent, { rate: 0.8, onend: () => { if (my !== token) return; if (only) ss[k].classList.remove('now'); else setTimeout(() => my === token && readFrom(k + 1), 250); } });
+}
+function stop() { token++; speechSynthesis.cancel(); G.$$('.s.now').forEach((x) => x.classList.remove('now')); }
+G.$('#prev').onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+G.$('#next').onclick = () => { stop(); if (i < PAGES.length - 1) { i++; draw(); } else { G.star(3); G.end({ title: 'The End!', msg: 'Which toy did you like best?', onReplay: () => { i = 0; draw(); } }); } };
+G.$('#read').onclick = () => { stop(); readFrom(0); };
+G.$('#stop').onclick = stop;
+draw();
+</script>
+</body>
+</html>
