@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .sc { width: 100%; display: block; border-radius: 1.1rem; } .big { width: 25.4rem; margin: auto; } .cap { font-family: var(--read); font-size: 2.3rem; font-weight: 700; margin: 0.5rem 0; }
+  .gr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; width: 100%; } .sl { border: 0.25rem dashed var(--line); border-radius: 1.2rem; min-height: 11.2rem; background: #fff; font-size: 2.6rem; font-weight: 800; color: #cbbfa8; display: flex; align-items: center; justify-content: center; } .sl.full { border: 0.25rem solid var(--green); padding: 0.2rem; }
+  .cs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; width: 100%; } .cd { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; padding: 0.3rem; }
+  .tx { font-family: var(--read); font-size: 2rem; font-weight: 700; line-height: 1.75; text-align: left; } .bl { display: inline-block; min-width: 13rem; border-bottom: 0.25rem dashed var(--purple); text-align: center; color: var(--purple); line-height: 1.3; } .bl.now { background: #fff4cc; } .bl.ok { border-color: var(--green); }
+  .cl { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 0.8rem; min-height: 4.4rem; } .cl button { border: 0; border-radius: 1.1rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 1.6rem; font-weight: 700; padding: 0.3rem 1.2rem; min-height: 4rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👀 Look and tell</button><button class="big-btn orange" id="m2">🔢 Put in order</button><button class="big-btn green" id="m3">✏️ Complete the story</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'From Field to Plate', subtitle: 'The Big Laddoo · Picture reading', back: '../../index.html#c3-ch7' });
+
+let k = 0;
+function look(r = true) {
+  if (r) k = 0; G.$('#hint').textContent = 'Look at the picture. What is happening? Tell the class first. Then tap for help.';
+  G.$('#game').innerHTML = `<div class="card center"><div class="big">${KS[k][1]}</div><div class="cap" id="cp">❓</div></div><div class="row" style="margin-top:0.7rem"><button class="big-btn ghost" id="pv">◀</button><button class="big-btn" id="sh">💬 Show the sentence</button><button class="big-btn green" id="nx">Next ▶</button></div>`;
+  G.$('#sh').onclick = () => { G.$('#cp').textContent = KS[k][0]; G.say(KS[k][0]); }; G.$('#pv').onclick = () => { k = Math.max(0, k - 1); look(false); }; G.$('#nx').onclick = () => { G.sfx('pop'); if (k < 4) { k++; look(false); } else { G.star(2); order(); } };
+}
+function order() {
+  let n = 0; G.$('#hint').textContent = 'Tap the pictures in the right order to show how we get our chapatti.';
+  G.$('#game').innerHTML = `<div class="gr">${KS.map((_, i) => `<div class="sl">${i + 1}</div>`).join('')}</div><div class="feedback" id="fb"></div><div class="cs">${G.shuffle([0, 1, 2, 3, 4]).map((i) => `<button class="cd" data-i="${i}">${KS[i][1]}</button>`).join('')}</div>`;
+  G.$$('.cd').forEach((b) => (b.onclick = () => {
+    if (+b.dataset.i !== n) { G.sfx('bad'); G.feedback(G.$('#fb'), false, ['🙂 First, where does wheat grow?', '🙂 Where do we grind the wheat?', '🙂 Where do we buy the flour?', '🙂 What do we make with the flour?', '🙂 Now it is time to eat!'][n]); return; }
+    const s = G.$$('.sl')[n]; s.innerHTML = KS[n][1]; s.classList.add('full'); b.style.visibility = 'hidden'; b.disabled = true; G.star(); G.sfx('good'); G.feedback(G.$('#fb'), true, KS[n][0]); G.say(KS[n][0]);
+    if (++n === 5) setTimeout(() => b.isConnected && G.end({ title: 'From field to plate!', msg: 'Thank you, farmers! Now tell the class how we get a chapatti.', onReplay: order }), 2600);
+  }));
+}
+const TX = ['Farmers grow ', ' in the ', '. At the mill, a machine makes ', '. We buy it from the ', '. At home, mother and father make ', '. We ', ' them hot. Thank you, farmers!'], AN = ['wheat', 'field', 'flour', 'store', 'chapattis', 'eat'];
+function fill() {
+  let n = 0; G.$('#hint').textContent = 'Use the help box to complete the story. Then tell it to the class in your own words.';
+  G.$('#game').innerHTML = `<div class="card tx" style="max-width:84rem;margin:auto">${TX.map((t, i) => t + (i < 6 ? `<span class="bl">${i + 1}</span>` : '')).join('')}</div><div class="cl">${G.shuffle(AN).map((a) => `<button>${a}</button>`).join('')}</div><div class="feedback" id="fb"></div><div class="row"><button class="big-btn green" id="rd">🔊 Read the story</button></div>`;
+  const bl = G.$$('.bl'), now = () => bl.forEach((b, i) => b.classList.toggle('now', i === n)); now();
+  G.$$('.cl button').forEach((b) => (b.onclick = () => {
+    if (b.textContent !== AN[n]) { G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Look at the pictures again!'); return; }
+    bl[n].textContent = AN[n]; bl[n].classList.add('ok'); b.remove(); G.star(); G.sfx('good'); G.feedback(G.$('#fb'), true, AN[n]); G.say(AN[n]); n++; now(); if (n === 6) { G.confetti(30); G.feedback(G.$('#fb'), true, 'Your story is ready!'); }
+  }));
+  G.$('#rd').onclick = () => G.say(G.$('.tx').textContent.replace(/\d/g, ' blank '));
+}
+G.$('#m1').onclick = () => look(); G.$('#m2').onclick = order; G.$('#m3').onclick = fill; look();
+</script>
+</body>
+</html>

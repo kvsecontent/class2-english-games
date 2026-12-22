@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; } .z { border: 0.3rem dashed var(--line); border-radius: var(--radius); background: #fff; min-height: 17rem; padding: 0.7rem; text-align: center; cursor: pointer; } .z b { font-size: 2.2rem; color: var(--purple); font-family: var(--read); } .in { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; } .in span { background: #dff7e8; border-radius: 1rem; font-family: var(--read); font-size: 1.6rem; font-weight: 700; padding: 0.3rem 0.9rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 0.8rem; min-height: 4.8rem; } .chip { background: var(--purple); color: #fff; border-radius: 1.2rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; padding: 0.5rem 1.1rem; cursor: grab; } .chip.picked { outline: 0.35rem solid var(--yellow); }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; width: 100%; } .tub { position: relative; } .tub .scn { width: 100%; display: block; border-radius: var(--radius); } .ob { position: absolute; left: 50%; top: 2%; font-size: 7rem; line-height: 1; transform: translateX(-50%); transition: top 1.5s cubic-bezier(.4, 0, .6, 1); z-index: 1; } .ob svg { width: 1.2em; height: 1em; display: block; } .ob.up { animation: bob 1.6s 1.5s infinite; } @keyframes bob { 50% { margin-top: 0.6rem; } } .wt { position: absolute; inset: 0; z-index: 2; pointer-events: none; } .wt svg { width: 100%; display: block; }
+  .sd { display: flex; flex-direction: column; gap: 0.6rem; align-items: center; justify-content: center; } .sd .t { font-family: var(--read); font-size: 1.9rem; font-weight: 700; } .ls { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; width: 100%; margin-top: 0.7rem; } .ls div { background: #fff; border: 0.2rem solid var(--line); border-radius: 1rem; font-family: var(--read); font-size: 1.25rem; font-weight: 700; padding: 0.2rem; line-height: 1.2; } .ls b { display: block; font-size: 1.9rem; min-height: 2.4rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🛁 Float or sink?</button><button class="big-btn orange" id="m2">⚖️ Light or heavy?</button></div>
+  <p class="hint" id="hint" style="margin-bottom:0.5rem"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Float or Sink?', subtitle: 'The Big Laddoo · Let us explore', back: '../../index.html#c3-ch7' });
+
+const TUB = SCENE('<rect width="800" height="500" fill="#fff1dc"/><path d="M0 440H800V500H0z" fill="#d9b38c"/><path d="M110 200H690L620 470H180z" fill="#ffb3c6" stroke="#c2185b" stroke-width="6"/><ellipse cx="400" cy="200" rx="290" ry="38" fill="#ffd3df" stroke="#c2185b" stroke-width="6"/><path d="M140 232H660L608 456H192z" fill="#bfe3fa"/><ellipse cx="400" cy="232" rx="260" ry="28" fill="#d8f0ff"/>');
+const WATER = '<svg viewBox="0 0 800 500"><path d="M140 240Q400 290 660 240L608 456H192z" fill="#3fa0e6" opacity=".42"/><path d="M230 330q14 -10 28 0t28 0M520 380q14 -10 28 0t28 0" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/></svg>';
+const ERASER = '<svg viewBox="0 0 120 100"><g stroke="#8b5a6b" stroke-width="3" stroke-linejoin="round"><path d="M14 52L66 24 106 40 54 70z" fill="#fff"/><path d="M14 52L54 70V88L14 70z" fill="#eee"/><path d="M54 70L106 40V58L54 88z" fill="#ff8fab"/><path d="M66 24L106 40 80 55 40 38z" fill="#ff8fab"/></g></svg>';
+/* The seven things of the book: [picture, name, floats?, what we see]. */
+const OB = [['📄', 'a piece of paper', 1, 'It floats at first. Then it gets wet and may sink.'], ['🪨', 'a small stone', 0, 'It sinks. A stone is heavy for its size.'], ['🍃', 'a green leaf', 1, 'It floats. A leaf is light.'], ['✏️', 'a pencil', 1, 'It floats. A pencil is made of light wood.'], [ERASER, 'an eraser', 0, 'It sinks to the bottom.'], ['🪶', 'a feather', 1, 'It floats. A feather is very light.'], ['🥄', 'a spoon', 0, 'A steel spoon sinks. It is heavy for its size.']];
+let k;
+function tub() {
+  k = 0; G.$('#hint').textContent = 'What do you think will happen? Guess first. Then try it in class with a real tub of water!';
+  G.$('#game').innerHTML = `<div class="two"><div class="tub">${TUB}<div class="ob" id="ob"></div><div class="wt">${WATER}</div></div><div class="card sd" id="sd"></div></div><div class="ls">${OB.map((o) => `<div><b></b>${o[1]}</div>`).join('')}</div>`;
+  one();
+}
+function one() {
+  const [e, n, f, why] = OB[k], ob = G.$('#ob'); ob.style.transition = 'none'; ob.className = 'ob'; ob.style.top = '2%'; ob.innerHTML = e; ob.offsetTop; ob.style.transition = '';
+  G.$('#sd').innerHTML = `<div class="t">Put ${n} in the water. Will it float or sink?</div><div class="row"><button class="big-btn green" data-f="1">⬆️ float</button><button class="big-btn orange" data-f="0">⬇️ sink</button></div><div class="feedback" id="fb"></div><button class="big-btn purple" id="nx" style="visibility:hidden">Next ▶</button>`; G.say(`Will ${n} float or sink?`);
+  G.$$('[data-f]').forEach((b) => (b.onclick = () => {
+    const ok = +b.dataset.f === f; G.$$('[data-f]').forEach((x) => (x.disabled = true)); G.sfx('pop'); ob.style.top = f ? '36%' : '68%'; if (f) ob.classList.add('up');
+    setTimeout(() => { if (!b.isConnected) return; G.sfx(ok ? 'good' : 'bad'); if (ok) G.star(); G.feedback(G.$('#fb'), ok, (ok ? '🎉 Good guess! ' : '🙂 Look! ') + why); G.say(why); G.$$('.ls b')[k].textContent = f ? '✔️' : '❌'; G.$('#nx').style.visibility = ''; }, 1600);
+  }));
+  G.$('#nx').onclick = () => { if (++k < OB.length) one(); else { k = OB.length - 1; G.end({ title: 'Little scientist!', msg: '✔️ floats, ❌ sinks. Now tick and cross in your book!', onReplay: tub }); } };
+}
+G.$('#m1').onclick = tub; G.$('#m2').onclick = () => sortGame({ boxes: ['🪶 light', '🏋🏽 heavy'], hint: 'Can you lift it with one finger? Then it is light. Drag each thing to its box (or tap it, then tap the box).', msg: 'You know light and heavy!', items: [['🪶', 'feather', 0], ['🍃', 'leaf', 0], ['📄', 'paper', 0], ['🎈', 'balloon', 0], ['✏️', 'pencil', 0], ['🐘', 'elephant', 1], ['🚚', 'truck', 1], ['🛏️', 'bed', 1], ['🚌', 'bus', 1], ['🐂', 'bull', 1]] }); tub();
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .q .e { font-size: 7rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.5rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+  .rd { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.6rem; align-items: center; text-align: left; } .rd .big { font-size: 9rem; line-height: 1.25; text-align: center; } .rd p { font-family: var(--read); font-size: 2.2rem; font-weight: 700; line-height: 1.5; margin: 0; } .rd b { color: var(--purple); }
+  .choice { font-size: 2.6rem; min-width: 12rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">📖 Read about it</button><button class="big-btn orange" id="m2">✅ True or false</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Khichdi and Sankranti', subtitle: 'The Big Laddoo · Let us learn', back: '../../index.html#c3-ch7' });
+
+const PG = [['🍲<br>🍚🫘', '<b>Khichdi</b> is a dish that many people love. We cook <b>rice</b> and <b>lentils</b> (dal) together. People eat it as a meal and also on festivals.'], ['🥕🫛<br>🥔🍅', 'In different parts of India, khichdi is not the same. Some people add <b>vegetables</b>. Some people use a different <b>lentil</b>.'], ['🌾🌞<br>🪁', 'Many people cook khichdi on <b>Sankranti</b>. It is a <b>harvest festival</b>. The crops are ready, so people thank the <b>Sun</b>. They also fly <b>kites</b>.'], ['🎋🥁<br>🔥', 'The harvest festival has many names: <b>Sankranti, Pongal, Lohri, Bihu, Maghi, Magha Saaji</b> and more. What do you call it at home?'], ['👪🎉<br>😊', 'We have many festivals every year. Festivals bring us <b>together</b>. They bring <b>joy</b> and <b>smiles</b>.']];
+let k = 0;
+function read() {
+  G.$('#hint').textContent = 'Read it together. Then read the full lesson from your book.';
+  G.$('#game').innerHTML = `<div class="card rd"><div class="big">${PG[k][0]}</div><p>${PG[k][1]}</p></div><div class="row" style="margin-top:0.9rem"><button class="big-btn ghost" id="pv">◀</button><button class="big-btn" id="hr">🔊 Hear it</button><button class="big-btn green" id="nx">Next ▶</button></div>`;
+  G.$('#pv').onclick = () => { k = Math.max(0, k - 1); read(); }; G.$('#hr').onclick = () => G.say(G.$('.rd p').textContent); G.$('#nx').onclick = () => { G.sfx('pop'); if (k < 4) { k++; read(); } else { G.star(2); k = 0; tf(); } };
+}
+const QS = [['🍲', 'Khichdi is cooked with rice and lentils.', 1, 'Rice and lentils are cooked together.'], ['🚫', 'We can eat khichdi only on festivals.', 0, 'We can eat it as a <b>meal</b> any day.'], ['🌾', 'Sankranti is a harvest festival.', 1, 'The crops are ready.'], ['🌙', 'On Sankranti, people thank the Moon for the harvest.', 0, 'They thank the <b>Sun</b>.'], ['🪁', 'Many people fly kites on Sankranti.', 1, 'The sky is full of kites!'], ['🏷️', 'The harvest festival has only one name in India.', 0, 'It has <b>many</b> names.'], ['😊', 'Festivals help us stay together.', 1, 'They bring joy and smiles.']];
+const tf = () => ask(QS, (q) => `<div class="e">${q[0]}</div><div class="t">${q[1]}</div>`, () => [['True', 1], ['False', 0]], (q) => q[2], (q) => q[3], 'You know about khichdi and Sankranti!', 'Is it true or false?');
+G.$('#m1').onclick = () => { k = 0; read(); }; G.$('#m2').onclick = tf; read();
+</script>
+</body>
+</html>

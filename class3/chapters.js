@@ -230,7 +230,47 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 2 }, (_, i) => ({ n: i + 7, title: 'Coming soon', sections: [] })),
+  {
+    n: 7, unit: 'Unit 3 · Good Food', title: 'The Big Laddoo',
+    sections: [
+      { key: 'read', name: '🖼️ Picture reading', games: [
+        { href: 'class3/ch7/wheat-story.html', ic: '🌾', t: 'From Field to Plate', d: 'How do we get a chapatti?' },
+        { href: 'class3/ch7/picture-quiz.html', ic: '🔎', t: 'Look and Answer', d: 'What can you see in Picture 1?' },
+      ]},
+      { key: 'recite', name: '🎵 Let us recite', games: [
+        { href: 'class3/ch7/big-laddoo.html', ic: '🟠', t: 'The Big Laddoo', d: 'Make it BIG … splish-splash!' },
+        { href: 'class3/ch7/sound-words.html', ic: '💦', t: 'Sound Words', d: 'sea · splish-splash · ding-dong' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch7/story-quiz.html', ic: '❓', t: 'Poem Quiz', d: 'What did the big child pick up?' },
+        { href: 'class3/ch7/laddoo-talk.html', ic: '😋', t: 'Laddoo Talk', d: 'Which laddoos have you eaten?' },
+        { href: 'class3/ch7/round-things.html', ic: '⭕', t: 'Round Things', d: 'Can we eat them?' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch7/meena-gift.html', ic: '🎁', t: 'Meena’s Birthday Gift', d: 'How did she know it was a laddoo?' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch7/laddoo-words.html', ic: '👑', t: 'Laddoo the King', d: 'round · sweet · tasty' },
+        { href: 'class3/ch7/khichdi.html', ic: '🍲', t: 'Khichdi and Sankranti', d: 'Read about a harvest festival' },
+        { href: 'class3/ch7/khichdi-names.html', ic: '🗺️', t: 'Khichdi Across India', d: 'Pongal → Tamil Nadu' },
+      ]},
+      { key: 'write', name: '✏️ Let us write', games: [
+        { href: 'class3/ch7/blends.html', ic: '⏰', t: 'cl, pl and bl', d: 'clock · plum · blue' },
+        { href: 'class3/ch7/pairs.html', ic: '🦁', t: 'Happy Families', d: 'lion → lioness' },
+        { href: 'class3/ch7/my-festival.html', ic: '🎉', t: 'My Favourite Festival', d: 'What do you eat on that day?' },
+      ]},
+      { key: 'think', name: '🔎 Let us explore', games: [
+        { href: 'class3/ch7/float-sink.html', ic: '🛁', t: 'Float or Sink?', d: 'Drop things into the tub' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch7/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch7/laddoo-race.html', ic: '🐘', t: 'Laddoo Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 1 }, (_, i) => ({ n: i + 8, title: 'Coming soon', sections: [] })),
   {
     n: 9, unit: 'Unit 3 · Good Food', title: 'Madhu’s Wish',
     sections: [

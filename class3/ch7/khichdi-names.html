@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .mt { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9rem; width: 100%; max-width: 72rem; margin: auto; } .mt button { width: 100%; border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 1.9rem; font-weight: 700; min-height: 4rem; margin-bottom: 0.5rem; padding: 0 1rem; line-height: 1.1; } .mt button.on { border-color: var(--orange); background: #fff4cc; } .mt button.ok { color: #1b2a20; border-color: #0003; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Khichdi Across India', subtitle: 'The Big Laddoo · Let us learn', back: '../../index.html#c3-ch7' });
+
+/* The names and states given in the book. */
+matchGame({ hint: 'Khichdi has different names across the country. Tap a dish. Then tap its state.', msg: 'You travelled across India with khichdi!', pairs: [['Gujarati khichdi', 'Gujarat'], ['Pongal', 'Tamil Nadu'], ['Bihari khichdi', 'Bihar'], ['Bajra khichdi', 'Rajasthan'], ['Kichuri', 'West Bengal'], ['Bisi bele bhat', 'Karnataka'], ['Moong khetchir', 'Kashmir']].map(([a, b]) => ['🍲 ' + a, b, `${a} is from ${b}.`]) });
+</script>
+</body>
+</html>

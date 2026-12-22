@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; width: 100%; } .c { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.7rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; line-height: 1.3; min-height: 11rem; } .c span { font-size: 4.4rem; display: block; line-height: 1.2; } .c.on { border-color: var(--orange); background: #fff4cc; }
+  .q .e { font-size: 7rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.5rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🔊 Hear the words</button><button class="big-btn orange" id="m2">❓ Which sound?</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Sound Words', subtitle: 'The Big Laddoo · New words', back: '../../index.html#c3-ch7' });
+
+const W = [['🌊', 'sea', 'very, very big water'], ['💦', 'splish-splash', 'the sound of water'], ['🔔', 'ding-dong', 'the sound of a bell'], ['⏰', 'tick-tock', 'the sound of a clock'], ['🌧️', 'pitter-patter', 'the sound of rain'], ['🚂', 'choo-choo', 'the sound of a train'], ['🚪', 'knock-knock', 'the sound at the door'], ['👏🏽', 'clap-clap', 'the sound of our hands']];
+G.$('#m1').onclick = () => { cards(W.map(([e, x, m]) => [e, `${x}: ${m}`]), 'Sea and splish-splash are new words in the poem. Tap a card. Say the word and make the sound.'); G.$$('.c').forEach((b, i) => (b.innerHTML = `<span>${W[i][0]}</span><b style="color:var(--purple);font-size:2.2rem">${W[i][1]}</b><br>${W[i][2]}`)); };
+const QS = [['💦', 'The child jumped into the water. ______!', 'splish-splash'], ['🌊', 'Fish and big ships are in the ______.', 'sea'], ['🔔', 'The bell rings ______.', 'ding-dong'], ['⏰', 'The clock goes ______.', 'tick-tock'], ['🌧️', 'The rain falls ______ on the roof.', 'pitter-patter'], ['🚂', 'The toy train goes ______.', 'choo-choo'], ['🚪', '______! Who is at the door?', 'knock-knock']];
+G.$('#m2').onclick = () => ask(QS, (q) => `<div class="e">${q[0]}</div><div class="t">${q[1]}</div>`, (q) => G.shuffle([q[2], ...G.shuffle(W.map((x) => x[1]).filter((x) => x !== q[2])).slice(0, 2)]), (q) => q[2], undefined, 'You know the sound words!', 'Read the sentence. Which word fits?');
+G.$('#m1').click();
+</script>
+</body>
+</html>

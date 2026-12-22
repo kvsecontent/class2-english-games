@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .q .e { font-size: 7rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.5rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; width: 100%; } .g3 h3 { margin: 0 0 0.4rem; font-size: 3rem; line-height: 1.1; color: var(--red); } .g3 button { display: flex; align-items: center; gap: 1rem; width: 100%; border: 0.2rem solid var(--line); border-radius: 1.1rem; background: #fff; font-family: var(--read); font-size: 2.2rem; font-weight: 700; min-height: 4.6rem; padding: 0 1.2rem; margin-top: 0.5rem; } .g3 button.on { background: #fff4cc; } .g3 span { font-size: 2.8rem; } .g3 b, .q b { color: var(--red); }
+  .se { font-family: var(--read); font-size: 2.6rem; font-weight: 700; min-height: 4.4rem; border-bottom: 0.25rem dashed var(--purple); max-width: 60rem; margin: 0.6rem auto; } .cl { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; min-height: 5rem; } .cl button { border: 0; border-radius: 1.2rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 2.1rem; font-weight: 700; padding: 0.4rem 1.5rem; min-height: 4.6rem; } .ew { font-size: 5.6rem; line-height: 1.1; } .ew small { font-size: 3rem; font-family: var(--read); color: var(--red); font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🔊 Hear the words</button><button class="big-btn orange" id="m2">❓ Find the letters</button><button class="big-btn green" id="m3">✏️ Make sentences</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'cl, pl and bl', subtitle: 'The Big Laddoo · Let us write · A', back: '../../index.html#c3-ch7' });
+
+/* play, plum, cloud, clock, blue and blanket are from the book. */
+const W = { pl: [['🤾🏽', 'play'], ['🍇', 'plum'], ['🍽️', 'plate'], ['🪴', 'plant']], cl: [['☁️', 'cloud'], ['⏰', 'clock'], ['🏫', 'class'], ['👏🏽', 'clap']], bl: [['🔵', 'blue'], ['🛏️', 'blanket'], ['⚫', 'black'], ['🧱', 'block']] };
+W.pl[1][0] = '<svg viewBox="0 0 60 60" style="width:1em;height:1em;vertical-align:-0.12em"><circle cx="30" cy="35" r="22" fill="#7b2d8b"/><path d="M30 14Q22 34 30 56" stroke="#5a1c68" stroke-width="3" fill="none"/><path d="M30 14Q32 4 44 4 42 14 30 14z" fill="#4caf50"/></svg>';
+const all = Object.entries(W).flatMap(([b, l]) => l.map(([e, x]) => [e, x, b]));
+function hear() {
+  G.$('#hint').textContent = 'Say the two letters together: pl, cl, bl. Tap each word and repeat it.';
+  G.$('#game').innerHTML = `<div class="g3">${Object.entries(W).map(([b, l]) => `<div class="card"><h3>${b}</h3>${l.map(([e, x]) => `<button data-w="${x}"><span>${e}</span><div><b>${b}</b>${x.slice(2)}</div></button>`).join('')}</div>`).join('')}</div>`;
+  G.$$('.g3 button').forEach((b) => (b.onclick = () => { if (!b.classList.contains('on')) G.star(); b.classList.add('on'); G.sfx('pop'); G.say(b.dataset.w); }));
+}
+const find = () => { ask(G.shuffle(all), (q) => `<div class="e">${q[0]}</div><div class="t" style="font-size:3.4rem">__ __ ${q[1].slice(2)}</div>`, () => ['pl', 'cl', 'bl'], (q) => q[2], (q) => `<b>${q[2]}</b>${q[1].slice(2)}`, 'You can use pl, cl and bl!', 'Look at the picture. Which two letters are missing?'); };
+const SE = [['🤾🏽', 'play', 'I play with my friends.'], [W.pl[1][0], 'plum', 'The plum is very sweet.'], ['☁️', 'cloud', 'I can see a white cloud.'], ['⏰', 'clock', 'The clock is on the wall.'], ['🔵', 'blue', 'My school bag is blue.'], ['🛏️', 'blanket', 'I sleep under a warm blanket.']];
+let k = 0;
+function make() {
+  const [e, x, s] = SE[k], ws = s.split(' '); let n = 0; G.$('#hint').textContent = 'Tap the words in the right order to make a sentence. Then make your own sentence with the red word.';
+  G.$('#game').innerHTML = `<div class="card center"><div class="progress" id="pg"></div><div class="ew">${e} <small>${x}</small></div><div class="se" id="se"></div><div class="cl">${G.shuffle(ws).map((a) => `<button>${a}</button>`).join('')}</div><div class="feedback" id="fb"></div></div><div class="row" style="margin-top:0.7rem"><button class="big-btn green" id="nx" style="visibility:hidden">Next ▶</button></div>`;
+  G.progress(G.$('#pg'), k, SE.length);
+  G.$$('.cl button').forEach((b) => (b.onclick = () => {
+    if (b.textContent !== ws[n]) { G.sfx('bad'); G.feedback(G.$('#fb'), false, n ? '🙂 Read it aloud. What comes next?' : '🙂 A sentence begins with a capital letter.'); return; }
+    n++; G.sfx('pop'); G.$('#se').textContent = ws.slice(0, n).join(' '); b.remove(); G.$('#fb').textContent = '';
+    if (n === ws.length) { G.star(2); G.sfx('good'); G.say(s); G.feedback(G.$('#fb'), true, `Now say your own sentence with “${x}”.`); G.$('#nx').style.visibility = ''; }
+  }));
+  G.$('#nx').onclick = () => { if (++k < SE.length) make(); else { k = 0; G.end({ title: 'Super sentences!', msg: 'Now write your own sentences in your book.', onReplay: make }); } };
+}
+G.$('#m1').onclick = hear; G.$('#m2').onclick = find; G.$('#m3').onclick = () => { k = 0; make(); }; hear();
+</script>
+</body>
+</html>

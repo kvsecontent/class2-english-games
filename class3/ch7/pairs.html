@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .mt { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9rem; width: 100%; max-width: 72rem; margin: auto; } .mt button { width: 100%; border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 1.9rem; font-weight: 700; min-height: 4rem; margin-bottom: 0.5rem; padding: 0 1rem; line-height: 1.1; } .mt button.on { border-color: var(--orange); background: #fff4cc; } .mt button.ok { color: #1b2a20; border-color: #0003; }
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; } .z { border: 0.3rem dashed var(--line); border-radius: var(--radius); background: #fff; min-height: 17rem; padding: 0.7rem; text-align: center; cursor: pointer; } .z b { font-size: 2.2rem; color: var(--purple); font-family: var(--read); } .in { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; } .in span { background: #dff7e8; border-radius: 1rem; font-family: var(--read); font-size: 1.6rem; font-weight: 700; padding: 0.3rem 0.9rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 0.8rem; min-height: 4.8rem; } .chip { background: var(--purple); color: #fff; border-radius: 1.2rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; padding: 0.5rem 1.1rem; cursor: grab; } .chip.picked { outline: 0.35rem solid var(--yellow); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🔗 Match the pairs</button><button class="big-btn orange" id="m2">🧺 He or she?</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Happy Families', subtitle: 'The Big Laddoo · Let us write · B', back: '../../index.html#c3-ch7' });
+
+/* The six pairs of the book, in the same order. */
+const PR = [['🐓 cock', 'hen', 'A cock and a hen'], ['🦁 lion', 'lioness', 'A lion and a lioness'], ['🦚 peacock', 'peahen', 'A peacock and a peahen'], ['🐎 mare', 'horse', 'A mare and a horse'], ['🐂 bull', 'cow', 'A bull and a cow'], ['🦆 drake', 'duck', 'A drake and a duck']];
+G.$('#m1').onclick = () => matchGame({ pairs: PR, hint: 'Tap an animal on the left. Then tap its partner on the right.', msg: 'All the animal families are together!' });
+G.$('#m2').onclick = () => sortGame({ boxes: ['👨🏽 he (father)', '👩🏽 she (mother)'], hint: 'Is it the father or the mother of the family? Drag each name to its box (or tap it, then tap the box).', msg: 'You know the he and she names!', items: [['', 'cock', 0], ['', 'hen', 1], ['', 'lion', 0], ['', 'lioness', 1], ['', 'peacock', 0], ['', 'peahen', 1], ['', 'bull', 0], ['', 'cow', 1], ['', 'drake', 0], ['', 'duck', 1], ['', 'mare', 1]] });
+G.$('#m1').click();
+</script>
+</body>
+</html>

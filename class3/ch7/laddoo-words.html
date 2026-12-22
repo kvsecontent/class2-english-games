@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .q .e { font-size: 7rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.5rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+  .two { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.2rem; width: 100%; align-items: center; } .two svg { width: 100%; max-height: 26.5rem; } .wl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; } .wl button { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 2.2rem; font-weight: 700; min-height: 4.7rem; } .wl .ok { background: #dff7e8; border-color: var(--green); } .wl .no { opacity: 0.4; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">👑 Words for the king</button><button class="big-btn orange" id="m2">🍋 How does it taste?</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Laddoo the King', subtitle: 'The Big Laddoo · Let us learn', back: '../../index.html#c3-ch7' });
+
+const KING = `<svg viewBox="0 0 300 330"><path d="M96 250V310H74M200 250V310H222" stroke="#c46a00" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M60 160Q10 200 60 240M240 160Q290 200 240 240" stroke="#c46a00" stroke-width="9" fill="none"/>${mv(LAD(150, 150, 98, 1) + '<path d="M100 66L92 18 126 44 150 8 174 44 208 18 200 66z" fill="#ffd93d" stroke="#c48a00" stroke-width="4"/>', 'rotate', '-3 150 150;3 150 150;-3 150 150', 2)}<path d="M56 206H244V282H56z" fill="#fff" stroke="#8a5cf6" stroke-width="5"/><text x="150" y="238" font-size="28" font-weight="800" text-anchor="middle" fill="#4b2fa0">LADDOO</text><text x="150" y="270" font-size="26" font-weight="800" text-anchor="middle" fill="#e63946">THE KING</text></svg>`;
+const WD = ['round', 'sweet', 'soft', 'tasty', 'yellow', 'big', 'small', 'fresh', 'yummy', 'golden'], NO = ['square', 'salty', 'noisy', 'blue', 'sour'];
+function words() {
+  let n = 0; G.$('#hint').textContent = 'Words like round and sweet tell us about a thing. Find the ten words that can tell us about a laddoo.';
+  G.$('#game').innerHTML = `<div class="two">${KING}<div><div class="wl">${G.shuffle([...WD, ...NO]).map((x) => `<button>${x}</button>`).join('')}</div><div class="feedback" id="fb"></div></div></div>`;
+  G.$$('.wl button').forEach((b) => (b.onclick = () => {
+    if (b.matches('.ok, .no')) return; const x = b.textContent, ok = WD.includes(x); b.classList.add(ok ? 'ok' : 'no'); G.sfx(ok ? 'good' : 'bad'); if (ok) { G.star(); n++; }
+    G.say(ok ? `The laddoo is ${x}.` : `A laddoo is not ${x}.`); G.feedback(G.$('#fb'), ok, ok ? `The laddoo is ${x}. (${n} of 10)` : `🙂 A laddoo is not ${x}.`);
+    if (ok && n === 10) setTimeout(() => b.isConnected && G.end({ title: 'Long live the king!', msg: 'You found all ten words. Write them in your book!', onReplay: words }), 1900);
+  }));
+}
+const QS = [['🟠', 'The laddoo is ______.', 'sweet', 'sour', 'bitter'], ['🍋', 'The lemon is ______.', 'sour', 'sweet', 'salty'], ['🍦', 'The ice cream is ______.', 'cold', 'hot', 'sour'], ['🌶️', 'The chilli is ______.', 'hot', 'sweet', 'cold'], ['🥔', 'The potato chips are ______.', 'salty', 'sour', 'bitter'], ['🥒', 'The bitter gourd (karela) is ______.', 'bitter', 'sweet', 'salty']];
+G.$('#m1').onclick = words; G.$('#m2').onclick = () => ask(QS, (q) => `<div class="e">${q[0]}</div><div class="t">${q[1]}</div>`, (q) => G.shuffle(q.slice(2)), (q) => q[2], undefined, 'You know the taste words!', 'Which word tells us about the food?');
+words();
+</script>
+</body>
+</html>

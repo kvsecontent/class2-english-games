@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 7 "The Big Laddoo" (o[0] is the right answer).
+   story-quiz.html uses the first 9; tug-of-war.html and laddoo-race.html use them all. */
+const BANK = [
+  { e: '🟠', t: 'What do all the laddoos become in the poem?', o: ['one big laddoo', 'one big cake', 'one big ball'] },
+  { e: '🧒🏽', t: 'What do all the children become?', o: ['one big child', 'one big fish', 'one big tree'] },
+  { e: '🌊', t: 'What do all the seas become?', o: ['one big sea', 'one big hill', 'one big road'] },
+  { e: '🤲🏽', t: 'What does the big child pick up?', o: ['the big laddoo', 'the big fish', 'the big ship'] },
+  { e: '🤾🏽', t: 'Where does the child throw the laddoo?', o: ['into the sea', 'into a box', 'on the roof'] },
+  { e: '💦', t: 'What sound does the water make?', o: ['splish-splash', 'ding-dong', 'tick-tock'] },
+  { e: '⭕', t: 'What is the shape of a laddoo?', o: ['round', 'square', 'flat'] },
+  { e: '😋', t: 'What does a laddoo taste like?', o: ['sweet', 'sour', 'bitter'] },
+  { e: '🌊', t: 'Which word in the poem means very, very big water?', o: ['sea', 'child', 'laddoo'] },
+  { e: '🌾', t: 'Where does wheat grow?', o: ['in a field', 'in a shop', 'in the sea'] },
+  { e: '🫓', t: 'What do we make chapattis with?', o: ['wheat flour', 'sugar', 'milk'] },
+  { e: '🎁', t: 'What did Jithu give Meena on her birthday?', o: ['a box of sweets', 'a kite', 'a storybook'] },
+  { e: '🦁', t: 'lion and ____', o: ['lioness', 'cow', 'hen'] },
+  { e: '🐂', t: 'bull and ____', o: ['cow', 'duck', 'peahen'] },
+  { e: '🐓', t: 'cock and ____', o: ['hen', 'horse', 'lioness'] },
+  { e: '🪨', t: 'What happens to a small stone in water?', o: ['It sinks', 'It floats', 'It flies'] },
+  { e: '🪶', t: 'What happens to a feather in water?', o: ['It floats', 'It sinks', 'It breaks'] },
+  { e: '🍲', t: 'What is khichdi usually made with?', o: ['rice and lentils', 'bread and jam', 'milk and sugar'] },
+  { e: '🪁', t: 'What do many people fly during Sankranti?', o: ['kites', 'planes', 'boats'] },
+  { e: '🍚', t: 'Which dish comes from Tamil Nadu?', o: ['Pongal', 'Kichuri', 'Bajra khichdi'] },
+  { e: '🔤', t: 'Which word begins with “cl”?', o: ['clock', 'plum', 'blue'] },
+  { e: '🔤', t: 'Which word begins with “bl”?', o: ['blanket', 'cloud', 'play'] },
+];

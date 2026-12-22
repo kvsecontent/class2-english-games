@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .two { display: grid; grid-template-columns: 0.64fr 1.3fr; gap: 1rem; width: 100%; align-items: center; } .two .scn { width: 100%; border-radius: var(--radius); display: block; } .tx { font-family: var(--read); font-size: 1.8rem; font-weight: 700; line-height: 1.45; text-align: left; }
+  .an { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; width: 100%; margin-top: 0.8rem; } .an button { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 1.5rem; font-weight: 700; min-height: 4.5rem; padding: 0.2rem 0.6rem; line-height: 1.2; } .an .ok { background: #dff7e8; border-color: var(--green); } .an .no { opacity: 0.45; }
+  .q .e { font-size: 3.6rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.3rem; font-weight: 700; margin: 0.4rem 0 1rem; } .choice { font-family: var(--read); font-size: 1.8rem; } .choice svg { display: block; height: 6.8rem; margin: auto; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🎂 What did Meena say?</button><button class="big-btn orange" id="m2">🎁 Guess by touch</button></div>
+  <p class="hint" id="hint" style="margin-bottom:0.5rem"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="food.js"></script>
+<script>
+G.init({ title: 'Meena’s Birthday Gift', subtitle: 'The Big Laddoo · Let us speak', back: '../../index.html#c3-ch7' });
+
+const PIC = SCENE('<rect width="800" height="500" fill="#ffe3ef"/><text x="60" y="110" font-size="80">🎈</text><text x="660" y="120" font-size="80">🎈</text><path d="M120 40Q400 110 680 40" stroke="#8a5cf6" stroke-width="4" fill="none"/>' + [180, 280, 380, 480, 580].map((x, i) => `<path d="M${x} ${62 + (i === 2 ? 12 : i % 2 ? 9 : 0)}h36l-18 34z" fill="${['#e63946', '#ffb703', '#2bb673', '#2f7de1', '#ff8fab'][i]}"/>`).join('') + P({ x: 290, y: 440, s: 2.6, c: '#2bb673', d: '#33415c', arms: [[[-19, -38]], [[34, -52]]] }) + P({ x: 510, y: 440, s: 2.8, t: 'g', c: '#ffb703', d: '#8a5cf6', arms: [[[-26, -54], [-24, -70]], [[19, -38]]], over: '<ellipse cx="-7.5" cy="-97" rx="6.5" ry="5.5" fill="#222"/><ellipse cx="7.5" cy="-97" rx="6.5" ry="5.5" fill="#222"/><path d="M-16 -99H16" stroke="#222" stroke-width="2"/>' }) + LAD(438, 232, 26) + '<path d="M0 390H800V500H0z" fill="#b5722c"/><path d="M270 380H530L560 440H240z" fill="#fff" stroke="#e63946" stroke-width="5"/>' + [300, 340, 380].map((x) => LAD(x, 408, 18)).join('') + [420, 456, 492].map((x) => `<path d="M${x} 396h28v22h-28z" fill="#fff6dc" stroke="#b98545" stroke-width="2"/>`).join(''));
+const AN = [['I touched it. It is round like a ball.', 1], ['I felt the tiny boondi on it.', 1], ['It smells sweet, like ghee.', 1], ['It is bigger than the other sweets.', 1], ['It sang a song to me.', 0], ['It told me its name.', 0]];
+function story() {
+  let n = 0; G.$('#hint').textContent = 'We know things by touch, smell, taste and sound, too. Tap the answers that Meena could give. Then say your own.';
+  const tx = 'It is Meena’s birthday. Her friend Jithu gives her a box of sweets. Meena cannot see properly. She feels the sweets with her fingers and picks up a big laddoo. She loves laddoos! Jithu is surprised. How did she know?';
+  G.$('#game').innerHTML = `<div class="two">${PIC}<div class="card tx">${tx}</div></div><div class="an">${G.shuffle(AN).map(([t, ok]) => `<button data-ok="${ok}">${t}</button>`).join('')}</div><div class="row" style="margin-top:0.6rem"><button class="big-btn" id="hr">🔊 Hear it</button><div class="feedback" id="fb" style="margin:0"></div></div>`;
+  G.$('#hr').onclick = () => G.say(tx);
+  G.$$('.an button').forEach((b) => (b.onclick = () => { if (b.matches('.ok, .no')) return; const ok = b.dataset.ok === '1'; b.classList.add(ok ? 'ok' : 'no'); G.sfx(ok ? 'good' : 'bad'); G.say(b.textContent); if (ok) { G.star(); n++; } G.feedback(G.$('#fb'), ok, ok ? (n === 4 ? '🎉 Meena is very clever! Now act it out in pairs.' : 'Yes, she could say that!') : '🙂 A laddoo cannot do that!'); if (n === 4 && ok) G.confetti(20); }));
+}
+const QS = [['It is round. It has tiny balls all over it.', 'laddoo'], ['It is flat. It has four corners.', 'barfi'], ['It is sticky. It goes round and round.', 'jalebi'], ['It is round and very soft. It is wet with sugar syrup.', 'gulab jamun'], ['It is dry and round. I can roll it like a ball.', 'laddoo'], ['It is flat and smooth on the top.', 'barfi']];
+G.$('#m1').onclick = story;
+G.$('#m2').onclick = () => ask(QS, (q) => `<div class="e">🤚🏽🎁</div><div class="t">${q[0]}</div>`, () => Object.keys(SW).map((x) => [SW[x] + x, x]), (q) => q[1], undefined, 'You can guess without looking!', 'Close your eyes and listen. Which sweet is in the box? (Play it in class with real things in a bag!)');
+story();
+</script>
+</body>
+</html>
