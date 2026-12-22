@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1rem; width: 100%; }
+  canvas { width: 100%; height: 26rem; border-radius: var(--radius); display: block; touch-action: none; background: #141c52; }
+  .tools { display: flex; gap: 0.35rem; justify-content: center; align-items: center; margin-top: 0.7rem; flex-wrap: wrap; } .tools .cl { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: var(--shadow); } .tools .on { outline: 0.3rem solid var(--ink); } .tools .big-btn { font-size: 1.1rem; min-width: 0; min-height: 3rem; padding: 0.2rem 0.6rem; }
+  .ln { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; border-bottom: 0.15rem dashed var(--line); padding: 0.45rem 0; font-family: var(--read); font-size: 1.5rem; font-weight: 700; }
+  .ln button { border: 0.2rem solid var(--line); border-radius: 0.9rem; background: #fff; font-family: var(--read); font-size: 1.35rem; font-weight: 700; min-height: 2.9rem; padding: 0.1rem 0.7rem; } .ln button.on { background: #eee6ff; border-color: var(--purple); color: var(--purple); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.7rem">Draw the Moon with your finger or pen. Then choose words to make five lines about the Moon, and copy them in your book.</p>
+  <div class="wrap"><div><canvas id="cv"></canvas><div class="tools" id="tools"></div></div>
+    <div class="card"><div id="lines"></div><div class="row" style="margin-top:0.7rem"><button class="big-btn green" id="read" style="font-size:1.4rem">🔊 Read my lines</button></div></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Describe the Moon', subtitle: 'Chandrayaan · Let us write · B', back: '../../index.html#c3-ch12' });
+
+const cv = G.$('#cv'), cx = cv.getContext('2d');
+let col = '#ffe27a', size = 14;
+function clear() { cv.width = cv.clientWidth; cv.height = cv.clientHeight; cx.lineCap = cx.lineJoin = 'round'; }
+G.$('#tools').innerHTML = ['#ffe27a', '#ffffff', '#b9bdc9', '#ff9e6d', '#6db7ff'].map((c) => `<button class="cl" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('')
+  + '<button class="big-btn purple" id="thick">✏️ Thin</button><button class="big-btn" id="full">🌕 Full</button><button class="big-btn" id="cres">🌙 Crescent</button><button class="big-btn ghost" data-c="erase">🧽</button><button class="big-btn ghost" id="clr">🗑️</button>';
+G.$$('[data-c]').forEach((b) => (b.onclick = () => { col = b.dataset.c; G.$$('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); }));
+G.$('[data-c]').classList.add('on');
+G.$('#thick').onclick = (e) => { size = size === 14 ? 40 : 14; e.currentTarget.textContent = size === 14 ? '✏️ Thin' : '🖌️ Thick'; };
+G.$('#clr').onclick = clear;
+/* dotted outlines to trace */
+function trace(crescent) {
+  const x = cv.width / 2, y = cv.height / 2, r = cv.height * 0.36;
+  cx.save(); cx.globalCompositeOperation = 'source-over'; cx.setLineDash([4, 18]); cx.lineWidth = 6; cx.strokeStyle = '#fff'; cx.beginPath();
+  if (crescent) { cx.arc(x, y, r, 1, 2 * Math.PI - 1); const px = x + r * Math.cos(1), h = r * Math.sin(1), d = r * 0.5, R = Math.hypot(d, h), a = Math.atan2(h, -d); cx.moveTo(px, y - h); cx.arc(px + d, y, R, -a, a - 2 * Math.PI, true); } else cx.arc(x, y, r, 0, 7);
+  cx.stroke(); cx.restore();
+}
+G.$('#full').onclick = () => { clear(); trace(false); }; G.$('#cres').onclick = () => { clear(); trace(true); };
+const last = new Map();
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+function stroke(a, b) { cx.globalCompositeOperation = col === 'erase' ? 'destination-out' : 'source-over'; cx.strokeStyle = col === 'erase' ? '#000' : col; cx.lineWidth = col === 'erase' ? 50 : size; cx.beginPath(); cx.moveTo(...a); cx.lineTo(b[0] + 0.1, b[1]); cx.stroke(); }
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = pos(e); last.set(e.pointerId, p); stroke(p, p); });
+window.addEventListener('pointermove', (e) => { if (!last.has(e.pointerId)) return; const p = pos(e); stroke(last.get(e.pointerId), p); last.set(e.pointerId, p); });
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, (e) => last.delete(e.pointerId)));
+
+const L = [['The Moon looks', ['bright', 'round', 'beautiful'], 'in the sky.'], ['We can see it', ['at night', 'in the evening'], '.'], ['Its shape', ['changes every night', 'is sometimes thin', 'is sometimes full'], '.'], ['The Moon is very', ['far from', 'quiet, unlike'], 'the Earth.'], ['India’s', ['Chandrayaan-3', 'spacecraft'], 'landed on the Moon.']];
+const got = L.map(() => null);
+G.$('#lines').innerHTML = L.map(([a, os, z], i) => `<div class="ln"><span style="color:var(--purple)">${i + 1}.</span>${a} ${os.map((o, k) => `<button data-i="${i}" data-k="${k}">${o}</button>`).join('')} ${z}</div>`).join('');
+const text = (i) => `${L[i][0]} ${L[i][1][got[i]]}${L[i][2] === '.' ? '' : ' '}${L[i][2]}`;
+G.$$('.ln button').forEach((b) => (b.onclick = () => {
+  const i = +b.dataset.i, first = got[i] === null; got[i] = +b.dataset.k;
+  G.$$(`.ln button[data-i="${i}"]`).forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); G.say(text(i));
+  if (first) { G.star(); if (!got.includes(null)) G.confetti(); }
+}));
+G.$('#read').onclick = () => { const t = L.map((_, i) => (got[i] === null ? '' : text(i))).filter(Boolean).join(' '); G.say(t || 'Choose the words first.'); };
+clear();
+</script>
+</body>
+</html>

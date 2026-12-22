@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; width: 100%; }
+  .col { padding: 0.5rem; } .col h3 { margin: 0 0 0.2rem; font-size: 1.5rem; line-height: 1.3; color: var(--purple); }
+  .o { display: flex; align-items: center; gap: 0.6rem; width: 100%; border: 0.2rem solid var(--line); border-radius: 1rem; background: #fff; font-family: var(--read); font-size: 1.4rem; font-weight: 700; min-height: 2.8rem; padding: 0 0.7rem; margin-bottom: 0.3rem; text-align: left; line-height: 1.1; } .o span { font-size: 1.7rem; } .o.on { background: #fff4cc; border-color: var(--yellow); }
+  .sen { font-family: var(--read); font-size: 2.1rem; font-weight: 700; margin: 0.6rem 0; min-height: 4rem; line-height: 1.3; width: 100%; padding: 0.6rem 1rem; } .sen u { color: var(--purple); text-decoration-style: dotted; }
+  .qs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; width: 100%; } .qc { border: 0.25rem solid var(--line); border-radius: 1.4rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.8rem; font-weight: 700; min-height: 6.4rem; padding: 0.3rem 1.2rem; line-height: 1.2; display: flex; align-items: center; gap: 1rem; text-align: left; } .qc span { font-size: 3.4rem; } .qc.on { background: #d9f7e8; border-color: var(--green); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">🧳 My trip</button><button class="big-btn orange" id="m2">👵🏽 Ask your elders</button></div>
+  <p class="hint" id="hint" style="margin-bottom:0.7rem"></p>
+  <div id="game" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Travel Talk', subtitle: 'Chandrayaan · Let us speak', back: '../../index.html#c3-ch12' });
+
+/* The two "Let us speak" tasks: share your own trip, and ask elders about theirs. */
+const COL = [
+  ['Where?', [['🏔️', 'the mountains'], ['🏖️', 'the sea'], ['🏡', 'a small village'], ['🏙️', 'a big city'], ['🐯', 'a forest park'], ['🏰', 'an old fort']]],
+  ['How?', [['🚆', 'train'], ['🚌', 'bus'], ['🚗', 'car'], ['✈️', 'aeroplane'], ['⛵', 'boat'], ['🚲', 'bicycle']]],
+  ['What did you see?', [['🌄', 'tall hills'], ['🌊', 'big waves'], ['🌾', 'green fields'], ['🐘', 'wild animals'], ['🛍️', 'busy markets'], ['🌌', 'many stars']]],
+  ['How was it?', [['🤩', 'exciting'], ['😊', 'fun'], ['😴', 'long and tiring'], ['😍', 'beautiful'], ['🥶', 'very cold'], ['😲', 'surprising']]],
+];
+let pick;
+const line = () => { const g = (i) => (pick[i] === null ? '<u>______</u>' : `<u>${COL[i][1][pick[i]][1]}</u>`); return `I went to ${g(0)} by ${g(1)}. I saw ${g(2)}. The trip was ${g(3)}.`; };
+function trip() {
+  pick = [null, null, null, null];
+  G.$('#hint').textContent = 'Have you ever travelled to a far-off place? Tap one from each box, then tell the class about your trip.';
+  G.$('#game').innerHTML = `<div class="cols">${COL.map(([h, os], c) => `<div class="card col"><h3>${h}</h3>${os.map(([e, w], k) => `<button class="o" data-c="${c}" data-k="${k}"><span>${e}</span>${w}</button>`).join('')}</div>`).join('')}</div>
+    <div class="card sen" id="sen">${line()}</div><div class="row"><button class="big-btn green" id="say1">🔊 Hear it</button><button class="big-btn ghost" id="new1">🔁 Next child</button></div>`;
+  G.$$('.o').forEach((b) => (b.onclick = () => {
+    const c = +b.dataset.c, full = pick.includes(null); pick[c] = +b.dataset.k; G.sfx('pop'); G.say(COL[c][1][pick[c]][1]);
+    G.$$(`.o[data-c="${c}"]`).forEach((x) => x.classList.toggle('on', x === b)); G.$('#sen').innerHTML = line();
+    if (full && !pick.includes(null)) { G.star(2); G.confetti(15); }
+  }));
+  G.$('#say1').onclick = () => G.say(G.$('#sen').textContent.replace(/_+/g, 'blank')); G.$('#new1').onclick = trip;
+}
+const ASK = [['🗺️', 'Which far-off place did you visit?'], ['🚂', 'How did you go there?'], ['⏰', 'How long did it take?'], ['🍲', 'What did you eat on the way?'], ['👨‍👩‍👧', 'Who went with you?'], ['😂', 'What was the funniest thing that happened?'], ['🎁', 'What did you bring back?'], ['🚀', 'Would you like to travel to the Moon?']];
+function ask() {
+  G.$('#hint').textContent = 'Chandrayaan travelled very far! Ask your elders about their trips. Practise these questions aloud – one child asks, another child answers as Grandma or Grandpa.';
+  G.$('#game').innerHTML = `<div class="qs">${ASK.map(([e, q]) => `<button class="qc"><span>${e}</span>${q}</button>`).join('')}</div>`;
+  G.$$('.qc').forEach((b, i) => (b.onclick = () => { if (!b.classList.contains('on')) G.star(); b.classList.add('on'); G.sfx('pop'); G.say(ASK[i][1]); }));
+}
+G.$('#m1').onclick = trip; G.$('#m2').onclick = ask;
+trip();
+</script>
+</body>
+</html>

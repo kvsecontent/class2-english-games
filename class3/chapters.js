@@ -179,5 +179,46 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  { n: 12, title: 'Coming soon', sections: [] },
+  {
+    n: 12, unit: 'Unit 4 · The Sky', title: 'Chandrayaan',
+    sections: [
+      { key: 'read', name: '📖 Let us read', games: [
+        { href: 'class3/ch12/story.html', ic: '🚀', t: 'Story Time', d: 'Rani learns about Chandrayaan' },
+        { href: 'class3/ch12/who-said.html', ic: '💬', t: 'Who Said It?', d: 'Rani, Pratik, Amma or Nandini Aunty?' },
+        { href: 'class3/ch12/new-words.html', ic: '🔤', t: 'New Words', d: 'curious · excitement · scientist' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch12/story-quiz.html', ic: '❓', t: 'Story Quiz', d: 'What do Chandra and Yaan mean?' },
+        { href: 'class3/ch12/moon-bag.html', ic: '🎒', t: 'My Moon Bag', d: 'Pack 10 things for the Moon' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch12/travel-talk.html', ic: '🧳', t: 'Travel Talk', d: 'Tell us about a far-off place' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch12/a-an.html', ic: '🐘', t: 'A or An?', d: 'a mouse · an elephant' },
+      ]},
+      { key: 'write', name: '✍️ Let us write', games: [
+        { href: 'class3/ch12/blends.html', ic: '🥄', t: 'sk · sw · sp · st', d: 'swings · stones · spoon · skirt' },
+        { href: 'class3/ch12/draw-moon.html', ic: '🎨', t: 'Describe the Moon', d: 'Draw it and make five lines' },
+      ]},
+      { key: 'listen', name: '📅 Fun with Words', games: [
+        { href: 'class3/ch12/days.html', ic: '📅', t: 'Days of the Week', d: 'Sunday is the first day' },
+      ]},
+      { key: 'play', name: '🛰️ Let us do', games: [
+        { href: 'class3/ch12/mission.html', ic: '🛰️', t: 'Chandrayaan-3 Chart', d: 'Fly to the Moon, then make the chart' },
+      ]},
+      { key: 'recite', name: '🔎 Let us explore', games: [
+        { href: 'class3/ch12/moon-stage.html', ic: '🎤', t: 'Moon Songs and Stories', d: 'Share in your mother tongue' },
+      ]},
+      { key: 'think', name: '🌟 Self Assessment', games: [
+        { href: 'class3/ch12/self-check.html', ic: '✅', t: 'I Can Do It!', d: 'What can you do now?' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch12/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch12/moon-race.html', ic: '🌕', t: 'Race to the Moon', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
 ];

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .e { font-size: 6rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.5rem; margin: 0.4rem 0 1.2rem; }
+  .choice { font-family: var(--read); font-size: 2.3rem; }
+  .words { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; width: 100%; }
+  .w { border: 0.25rem solid var(--line); border-radius: 1.6rem; background: #fff; box-shadow: var(--shadow); min-height: 14.6rem; padding: 0.6rem; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .w .e { font-size: 4.6rem; line-height: 1.15; display: block; } .w b { font-family: var(--read); font-size: 2.4rem; display: block; }
+  .w span.m { font-family: var(--read); font-size: 1.5rem; color: var(--purple); visibility: hidden; display: block; line-height: 1.3; }
+  .w.open { border-color: var(--purple); background: #f7f3ff; } .w.open span.m { visibility: visible; } .w.star3 b { color: var(--red); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="mL">👂 Learn the words</button><button class="big-btn orange" id="mQ">🎯 Find the word</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="game" style="width:100%;max-width:104rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'New Words', subtitle: 'Chandrayaan · New words', back: '../../index.html#c3-ch12' });
+
+/* The first seven are the book's "New words". */
+const W = [
+  ['curious', '🤔', 'wanting to know about everything', 'Rani is ____. She asks many questions.'], ['excitement', '🤩', 'a very happy, thrilled feeling', 'The children jumped with ____ when India won.'],
+  ['machines', '⚙️', 'things with parts that do work for us', 'A fan and a mixer are ____.'], ['confused', '😕', 'not able to understand', 'I was ____, so I asked my teacher again.'],
+  ['scientist', '👩🏽‍🔬', 'a person who studies science', 'A ____ finds out new things.'], ['rockets', '🚀', 'vehicles that fly up into space', 'Big ____ carry things into space.'],
+  ['Chandrayaan', '🌙', 'India’s spacecraft that goes to the Moon', '____ went to the Moon.'], ['landing', '🛬', 'coming down to the ground', 'We watched the ____ on TV and clapped.'],
+];
+function learn() {
+  G.$('#hint').textContent = 'Tap a word to hear it and see what it means. The red words are the New Words in your book.';
+  G.$('#game').innerHTML = `<div class="words">${W.map(([w, e, m], i) => `<button class="w ${i < 7 ? 'star3' : ''}"><span class="e">${e}</span><b>${w}</b><span class="m">${m}</span></button>`).join('')}</div>`;
+  G.$$('.w').forEach((b, i) => (b.onclick = () => { b.classList.add('open'); G.sfx('pop'); G.say(`${W[i][0]}. ${W[i][2]}.`); }));
+}
+function play() {
+  G.$('#hint').textContent = 'Which word completes the sentence?';
+  G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:84rem;margin:0 auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: W,
+    question: ([, e, , s]) => `<div class="e">${e}</div><div class="t">${s}</div>`,
+    options: (it) => G.shuffle([it, ...G.shuffle(W.filter((x) => x !== it)).slice(0, 2)]).map(([w]) => ({ label: w, value: w })),
+    answer: (it) => it[0], onShow: (it) => G.say(it[3].replace(/_+/g, 'blank')), endMsg: 'You know all the new words!' });
+}
+G.$('#mL').onclick = learn; G.$('#mQ').onclick = play;
+learn();
+</script>
+</body>
+</html>

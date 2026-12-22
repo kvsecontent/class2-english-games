@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .g7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.7rem; width: 100%; }
+  .d { border: 0.25rem solid var(--line); border-radius: 1.4rem; background: #fff; box-shadow: var(--shadow); min-height: 15rem; padding: 0.5rem 0.2rem; font-family: var(--read); font-size: 1.7rem; font-weight: 700; text-align: center; }
+  .d i { font-style: normal; display: block; font-family: var(--head); font-size: 5rem; font-weight: 800; line-height: 1.2; color: #d9cdf9; } .d .o { color: var(--red); display: block; font-size: 1.9rem; min-height: 3rem; margin-top: 0.5rem; }
+  .d.on { background: #fff4cc; border-color: var(--yellow); } .d.on i { color: var(--orange); }
+  .slot { border: 0.2rem dashed #b9a7f5; border-radius: 1rem; min-height: 4.4rem; margin: 0.6rem 0.4rem 0; display: flex; align-items: center; justify-content: center; color: #117a4a; font-size: 1.8rem; } .slot.full { border-style: solid; border-color: var(--green); background: #d9f7e8; } .slot.nope { animation: shake 0.4s; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 1.2rem; min-height: 4.4rem; } .chip { border: 0; border-radius: 1.1rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 1.9rem; font-weight: 700; min-height: 4.2rem; padding: 0.3rem 1.3rem; }
+  .an { border: 0.25rem solid var(--line); border-radius: 1.4rem; background: #fff; font-size: 6rem; line-height: 1.2; min-height: 11rem; } .an.right { background: #d9f7e8; border-color: var(--green); } .an.wrong { background: #ffe1e3; animation: shake 0.4s; }
+  .line { font-family: var(--read); font-size: 2.3rem; font-weight: 700; margin: 1rem 0 0; min-height: 3.4rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">📅 Read aloud</button><button class="big-btn orange" id="m2">🧩 Find the position</button><button class="big-btn green" id="m3">🐘 Who is third?</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="game" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Days of the Week', subtitle: 'Chandrayaan · Fun with Words · A and B', back: '../../index.html#c3-ch12' });
+
+const D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], O = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
+let run = 0;
+function read() {
+  run++;
+  G.$('#hint').textContent = 'There are seven days in a week. Tap each day and read the sentence aloud together.';
+  G.$('#game').innerHTML = `<div class="g7">${D.map((d, i) => `<button class="d"><i>${i + 1}</i>${d}<span class="o"></span></button>`).join('')}</div><div class="line" id="ln"></div><div class="row"><button class="big-btn green" id="all">🔊 Read all</button></div>`;
+  const show = (i) => { G.$$('.d').forEach((x, j) => x.classList.toggle('on', j === i)); G.$$('.d .o')[i].textContent = O[i]; G.$('#ln').innerHTML = `${D[i]} is the <b style="color:var(--red)">${O[i]}</b> day of the week.`; return `${D[i]} is the ${O[i]} day of the week.`; };
+  G.$$('.d').forEach((b, i) => (b.onclick = () => { run++; G.sfx('pop'); G.say(show(i)); }));
+  G.$('#all').onclick = () => { const my = ++run; const go = (i) => { if (my !== run || i > 6) return; G.say(show(i), { onend: () => setTimeout(() => go(i + 1), 300) }); }; go(0); };
+}
+function match() {
+  run++;
+  G.$('#hint').textContent = 'Drag each position to its day (or tap it, then the box). Sunday is done for you.';
+  G.$('#game').innerHTML = `<div class="g7">${D.map((d, i) => `<div class="d"><i>${i ? '📅' : 1}</i>${d}<div class="slot ${i ? '' : 'full'}" data-i="${i}">${i ? '' : 'first'}</div></div>`).join('')}</div><div class="bank">${G.shuffle([1, 2, 3, 4, 5, 6]).map((i) => `<button class="chip" data-i="${i}">${O[i]}</button>`).join('')}</div>`;
+  let left = 6;
+  G.tapDrag(G.$$('.chip'), G.$$('.slot'), (c, z) => {
+    if (z.classList.contains('full')) return;
+    if (c.dataset.i !== z.dataset.i) { z.classList.add('nope'); G.sfx('bad'); setTimeout(() => z.classList.remove('nope'), 450); return; }
+    const i = +c.dataset.i; c.remove(); z.textContent = O[i]; z.classList.add('full'); z.parentElement.querySelector('i').textContent = i + 1; G.sfx('good'); G.star(); G.say(`${D[i]} is the ${O[i]} day of the week.`);
+    if (!--left) setTimeout(() => G.end({ title: 'Well done!', msg: 'You know all seven days!', onReplay: match }), 2800);
+  });
+}
+const Z = [['🐘', 'elephant'], ['🐒', 'monkey'], ['🐄', 'cow'], ['🐕', 'dog'], ['🐈', 'cat'], ['🐇', 'rabbit'], ['🐐', 'goat'], ['🐎', 'horse'], ['🐪', 'camel']];
+function queue() {
+  const my = ++run; let n = 0;
+  G.$('#hint').innerHTML = 'The animals are standing in a line for the rocket ride! Count from the 🚀.';
+  const next = () => {
+    if (my !== run) return;
+    if (n === 7) return G.end({ title: 'All aboard!', msg: 'You know first, second and third!', onReplay: queue });
+    const line = G.shuffle(Z).slice(0, 7), order = queue.o ||= G.shuffle([0, 1, 2, 3, 4, 5, 6]), k = order[n]; let ok = false;
+    G.$('#game').innerHTML = `<div style="font-size:4rem;line-height:1.1;align-self:flex-start">🚀 <span style="font-size:1.6rem;font-weight:800">Start here ➜</span></div><div class="g7">${line.map(([e]) => `<button class="an">${e}</button>`).join('')}</div><div class="line">Who is <b style="color:var(--red)">${O[k]}</b> in the line?</div><div class="feedback" id="fb"></div>`;
+    G.say(`Who is ${O[k]} in the line?`);
+    G.$$('.an').forEach((b, i) => (b.onclick = () => {
+      if (ok) return;
+      if (i !== k) { b.classList.add('wrong'); G.sfx('bad'); G.feedback(G.$('#fb'), false, `The ${line[i][1]} is ${O[i]}. Try again!`); setTimeout(() => b.classList.remove('wrong'), 500); return; }
+      ok = true; b.classList.add('right'); G.star(); G.sfx('good'); G.feedback(G.$('#fb'), true, `🎉 Yes! The ${line[i][1]} is ${O[k]}.`); G.say(`Yes! The ${line[i][1]} is ${O[k]}.`); n++; setTimeout(next, 2400);
+    }));
+  };
+  queue.o = null; next();
+}
+G.$('#m1').onclick = read; G.$('#m2').onclick = match; G.$('#m3').onclick = queue;
+read();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .e { font-size: 6rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.7rem; font-weight: 700; margin: 0.4rem 0 1.1rem; }
+  .choice { font-family: var(--read); font-size: 3rem; color: var(--red); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Choose <b>sk</b>, <b>sw</b>, <b>sp</b> or <b>st</b> to complete the word. Then read the whole sentence aloud.</p>
+  <div class="card" id="game" style="width:100%;max-width:90rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'sk · sw · sp · st', subtitle: 'Chandrayaan · Let us write · A', back: '../../index.html#c3-ch12' });
+
+/* The first five sentences are the book's; the rest are extra practice. [picture, before, blend, rest of word, after] */
+const S = [['<svg viewBox="0 0 120 80" width="1.5em" height="1em"><path d="M14 78L30 6H90L106 78M30 6L46 78M90 6L74 78" fill="none" stroke="#8a5cf6" stroke-width="5" stroke-linecap="round"/><path d="M50 6V54M70 6V54" stroke="#555" stroke-width="2.5"/><rect x="44" y="53" width="32" height="7" rx="3" fill="#e63946"/></svg>', 'There are ', 'sw', 'ings', ' in the park.'], ['👦🏽🌊', 'The children throw ', 'st', 'ones', ' in the river.'], ['🥄', 'I need a ', 'sp', 'oon', ' and a bowl for soup.'], ['🐺', 'Have you heard the ', 'st', 'ory', ' of the boy who cried wolf?'], ['👗', 'The blue ', 'sk', 'irt', ' matched with the pink shirt.'],
+  ['⭐', 'Rani saw many ', 'st', 'ars', ' at night.'], ['🌌', 'The Moon is in the ', 'sk', 'y', '.'], ['🕷️', 'A ', 'sp', 'ider', ' made a web.'], ['🍬', 'Laddoos are ', 'sw', 'eet', '.'], ['🏊🏽', 'Fish can ', 'sw', 'im', '.']];
+G.quiz({ el: G.$('#game'), items: S, shuffleItems: false, question: ([e, a, , r, z]) => `<div class="e">${e}</div><div class="t">${a}<u>&nbsp;&nbsp;&nbsp;&nbsp;</u>${r}${z}</div>`,
+  options: () => ['sk', 'sw', 'sp', 'st'].map((x) => ({ label: x, value: x })), answer: (s) => s[2], explain: (s) => `${s[1]}<b>${s[2]}</b>${s[3]}${s[4]}`, endMsg: 'You made ten words!' });
+</script>
+</body>
+</html>

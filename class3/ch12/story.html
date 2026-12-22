@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .page { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.6rem; align-items: center; width: 100%; max-width: 110rem; }
+  .pic { border-radius: var(--radius); overflow: hidden; line-height: 0; }
+  .text { font-family: var(--read); font-size: 2.3rem; line-height: 1.5; }
+  .s { border-radius: 0.5rem; padding: 0 0.15rem; cursor: pointer; }
+  .s.now { background: #ffd34d; }
+  .hw { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .nav { margin: 1rem 0 0.6rem; }
+  .meaning { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; font-size: 1.7rem; border-radius: 1.2rem; padding: 0.8rem 1.4rem; display: none; max-width: 90vw; }
+  .meaning b { color: var(--yellow); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="card page" id="page"></div>
+  <div class="row nav">
+    <button class="big-btn ghost" id="prev">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn ghost" id="next">▶</button>
+    <button class="big-btn green" id="read">▶ Read</button><button class="big-btn ghost" id="stop">⏹</button>
+  </div>
+  <p class="hint" style="margin:0">Tap a sentence to hear it. Tap a <span class="hw">purple word</span> to see what it means.</p>
+  <div class="meaning" id="meaning"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="space.js"></script>
+<script>
+G.init({ title: 'Story Time', subtitle: 'Chandrayaan · Let us read', back: '../../index.html#c3-ch12' });
+
+/* The story retold in short, simple sentences – read it along with the book. */
+const TV = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect width="330" height="220" rx="12" fill="#333"/><rect x="12" y="12" width="306" height="196" fill="#0c1033"/><path d="M12 150Q160 125 318 145V208H12Z" fill="#b9bdc9"/>${LANDER(150, 118, 0.6)}${FLAG(230, 80, 0.7)}</g>`;
+const PAGES = [
+  { pic: DAY(TX('👧🏽', 260, 400, 230) + TX('❓', 460, 190, 110) + TX('💭', 590, 280, 120)), text: 'Rani lived in a village. She was very curious. She asked everyone many questions. “Why is the sky blue? Where does the Sun go at night?”' },
+  { pic: NIGHTSKY('<circle cx="610" cy="120" r="66" fill="#ffe9a3"/>' + TX('👩🏽', 200, 430, 190) + TX('👧🏽', 420, 440, 160) + TX('🎵', 310, 180, 80)), text: 'One evening, her mother sang a song about Chanda Mama. “Amma, how far is the Moon?” asked Rani. “It is very far in the sky,” said Amma. Rani thought about the Moon and fell asleep.' },
+  { pic: ROOM(TV(420, 90, 1) + TX('👦🏽', 160, 380, 180) + TX('👉🏽', 310, 300, 80)), text: 'Next morning, her elder brother Pratik was shouting with excitement. “Look, Rani! India is on the Moon!”' },
+  { pic: ROOM(TV(420, 90, 1) + TX('👧🏽', 200, 400, 190) + TX('❓', 340, 200, 90)), text: 'Rani saw machines on the Moon on TV. She was confused. “How did Chandrayaan reach the Moon?” she asked.' },
+  { pic: DAY(TX('🏠', 610, 390, 260) + TX('👧🏽', 150, 430, 130) + TX('👦🏽', 310, 430, 140)), text: 'Pratik said, “My friend Vivaan’s mother, Nandini Aunty, is a scientist. Let us ask her!” So they went to Vivaan’s house.' },
+  { pic: ROOM(ROCKET(680, 235, 0.95) + TX('👩🏽‍🔬', 420, 390, 190) + TX('👧🏽', 110, 420, 120) + TX('👦🏽', 240, 420, 120) + TX('🥤', 540, 390, 70)), text: 'Rani saw many models and photos of rockets there. Aunty gave the children sharbat. “Rani, what do you want to know?” she asked.' },
+  { pic: SVG(`<rect width="800" height="500" fill="#8fd0ff"/><path d="M0 440H800V500H0Z" fill="#8bbf6a"/>${ROCKET(400, 210, 1, true)}` + TX('☁️', 180, 160, 110) + TX('☁️', 640, 200, 110)), text: '“Which vehicle goes to the Moon?” asked Aunty. “A rocket!” said Pratik at once. “Very good!” said Aunty.' },
+  { pic: MOONLAND(LANDER(330, 290, 1.2) + FLAG(520, 250, 1.3) + ROVER(610, 400, 0.9)), text: '“Chandra means Moon and Yaan means vehicle,” said Aunty. Chandrayaan-3 took off on 14 July 2023. It landed on 23 August 2023. India was the first country to land near the south pole of the Moon!' },
+  { pic: NIGHTSKY('<circle cx="600" cy="130" r="80" fill="#ffe9a3"/>' + TX('👧🏽', 200, 420, 170) + TX('👩🏽‍🔬', 400, 420, 190) + TX('✨', 330, 200, 90)), text: 'Rani jumped with joy. “Can I go to the Moon, too?” Nandini Aunty smiled. “Maybe, one day!”' },
+];
+const WORDS = { curious: 'wanting to know about everything', excitement: 'a very happy, thrilled feeling', machines: 'things with parts that do work for us', confused: 'not able to understand', scientist: 'a person who studies science and finds out new things',
+  rockets: 'vehicles that fly up into space', rocket: 'a vehicle that flies up into space', chandrayaan: 'India’s spacecraft that goes to the Moon', village: 'a small place where fewer people live', models: 'small copies of real things', vehicle: 'something that carries people or things from place to place' };
+let i = 0, token = 0;
+function draw() {
+  const p = PAGES[i];
+  const ss = p.text.match(/[^.?!]+[.?!]+[”"]?(\s|$)/g) || [p.text];
+  G.$('#page').innerHTML = `<div class="pic">${p.pic}</div><div class="text">${ss.map((s) => `<span class="s">${s.replace(/[A-Za-z’']+/g, (w) => (WORDS[w.toLowerCase()] ? `<span class="hw" data-w="${w.toLowerCase()}">${w}</span>` : w))}</span>`).join('')}</div>`;
+  G.$('#num').textContent = `${i + 1} / ${PAGES.length}`;
+  G.$$('.s').forEach((s, k) => (s.onclick = (e) => {
+    if (e.target.classList.contains('hw')) return showWord(e.target.dataset.w);
+    stop(); readFrom(k, true);
+  }));
+}
+function showWord(w) {
+  stop();
+  const m = G.$('#meaning');
+  m.innerHTML = `<b>${w}</b> – ${WORDS[w]}`; m.style.display = 'block';
+  G.say(w + '. ' + WORDS[w]);
+  clearTimeout(showWord.t); showWord.t = setTimeout(() => (m.style.display = 'none'), 4000);
+}
+function readFrom(k, only) {
+  const my = token, ss = G.$$('.s');
+  if (k >= ss.length) { ss.forEach((x) => x.classList.remove('now')); return; }
+  ss.forEach((x, j) => x.classList.toggle('now', j === k));
+  G.say(ss[k].textContent, { rate: 0.8, onend: () => { if (my !== token) return; if (only) ss[k].classList.remove('now'); else setTimeout(() => my === token && readFrom(k + 1), 250); } });
+}
+function stop() { token++; speechSynthesis.cancel(); G.$$('.s.now').forEach((x) => x.classList.remove('now')); }
+G.$('#prev').onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+G.$('#next').onclick = () => { stop(); if (i < PAGES.length - 1) { i++; draw(); } else { G.star(3); G.end({ title: 'The End!', msg: 'Maybe, one day, you will go to the Moon too!', onReplay: () => { i = 0; draw(); } }); } };
+G.$('#read').onclick = () => { stop(); readFrom(0); };
+G.$('#stop').onclick = stop;
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 34rem; gap: 1rem; width: 100%; }
+  .items { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; }
+  .it { border: 0.2rem solid var(--line); border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.25rem; font-weight: 700; line-height: 1.15; padding: 0.3rem; min-height: 6.9rem; }
+  .it span { display: block; font-size: 2.5rem; line-height: 1.15; } .it svg { height: 2.7rem; } .it.on { background: #d9f7e8; border-color: var(--green); } .it.no { opacity: 0.4; }
+  .bag { padding: 0.8rem 1rem; } .bag h3 { margin: 0; font-size: 1.8rem; } .bag ol { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 1rem; margin: 0.4rem 0; padding: 0; list-style: none; text-align: left; font-family: var(--read); font-size: 1.4rem; font-weight: 700; }
+  .bag li { border-bottom: 0.15rem dashed var(--line); min-height: 3.6rem; display: flex; align-items: center; line-height: 1.1; } .bag li b { color: var(--purple); margin-right: 0.4rem; }
+  .tip { font-family: var(--read); font-size: 1.8rem; font-weight: 700; color: var(--purple); min-height: 2.8rem; margin-top: 0.6rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.6rem">The scientists invite you to spend 10 days on the Moon! Tap 10 things to pack. Tell the class <b>why</b> you need each one.</p>
+  <div class="wrap"><div class="items" id="items"></div>
+    <div class="card bag"><h3>🎒 My list (<span id="n">0</span> / 10)</h3><ol id="list"></ol><div class="row"><button class="big-btn green" id="read" style="font-size:1.4rem">🔊 Read my list</button><button class="big-btn ghost" id="again" style="font-size:1.4rem">🔁</button></div></div></div>
+  <div class="tip" id="tip"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="space.js"></script>
+<script>
+G.init({ title: 'My Moon Bag', subtitle: 'Chandrayaan · Let us think · B', back: '../../index.html#c3-ch12' });
+
+/* [picture, name, 1 = goes in the bag, what we say] */
+const ITEMS = [
+  ['🧑‍🚀', 'a space suit', 1, 'It keeps you safe on the Moon.'], ['💨', 'an oxygen tank', 1, 'There is no air to breathe on the Moon!'], ['💧', 'water', 1, 'You need water to drink every day.'], ['🍱', 'food packets', 1, 'You will need food for ten days.'], ['📷', 'a camera', 1, 'Take photos of the Earth!'],
+  [`<svg viewBox="-6 -4 92 118">${FLAG(0, 0)}</svg>`, 'our flag', 1, 'You can carry our tricolour with pride.'], ['🔦', 'a torch', 1, 'It helps you see in the dark.'], ['🌂', 'an umbrella', 0, 'It never rains on the Moon!'], ['🩹', 'a first-aid box', 1, 'It helps if you get hurt.'], ['📓', 'a notebook', 1, 'Write about all that you see.'],
+  ['🪁', 'a kite', 0, 'There is no wind on the Moon. A kite cannot fly!'], ['🛏️', 'a sleeping bag', 1, 'You need a good sleep.'], ['📻', 'a radio', 1, 'Talk to the scientists on the Earth.'], ['🧸', 'a teddy bear', 1, 'A soft friend to hug!'], ['🚲', 'a bicycle', 0, 'It is too big for the rocket!'],
+  ['😁', 'a toothbrush', 1, 'Keep your teeth clean on the Moon too!'], ['🧥', 'warm clothes', 1, 'It can get very, very cold there.'], ['📚', 'story books', 1, 'Read a story about Chanda Mama!'], ['🐟', 'a fishing net', 0, 'There are no rivers and no fish on the Moon!'], ['🧰', 'a tool box', 1, 'You can repair things that break.'],
+];
+let bag;
+function build() {
+  bag = [];
+  G.$('#tip').textContent = 'What will you take first?';
+  G.$('#items').innerHTML = ITEMS.map(([e, w], i) => `<button class="it" data-i="${i}"><span>${e}</span>${w}</button>`).join('');
+  G.$$('.it').forEach((b) => (b.onclick = () => tap(b, +b.dataset.i)));
+  list();
+}
+function tap(b, i) {
+  const [, w, ok, why] = ITEMS[i], cap = w[0].toUpperCase() + w.slice(1);
+  if (!ok) { b.classList.add('no'); G.sfx('bad'); G.$('#tip').textContent = `😄 ${cap}? ${why}`; G.say(`${w}? ${why}`); return; }
+  if (bag.includes(i)) { bag = bag.filter((x) => x !== i); b.classList.remove('on'); G.sfx('pop'); list(); return; }
+  if (bag.length >= 10) { G.$('#tip').textContent = '🎒 Your bag is full! Tap a green thing to take it out.'; G.say('Your bag is full!'); return; }
+  bag.push(i); b.classList.add('on'); G.sfx('good'); G.$('#tip').textContent = `💡 ${cap} – ${why}`; list();
+  if (bag.length === 10) { G.star(5); G.confetti(); G.say(`${w}. ${why} Your bag is ready! Now read your list.`); } else G.say(`${w}. ${why}`);
+}
+function list() { G.$('#n').textContent = bag.length; G.$('#list').innerHTML = Array.from({ length: 10 }, (_, k) => `<li><b>${k + 1}.</b>${bag[k] === undefined ? '' : ITEMS[bag[k]][1]}</li>`).join(''); }
+G.$('#read').onclick = () => G.say(bag.length ? `I am going to the Moon. I will take ${bag.map((i) => ITEMS[i][1]).join(', ')}.` : 'Your bag is empty!');
+G.$('#again').onclick = build;
+build();
+</script>
+</body>
+</html>

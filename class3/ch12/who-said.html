@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .bub { font-family: var(--read); font-size: 2.8rem; font-weight: 700; background: #eef5ff; border-radius: 2rem; padding: 1.4rem 2rem; margin: 0.4rem auto 1.4rem; display: inline-block; }
+  .choice { font-size: 1.8rem; min-width: 14rem; } .choice span { display: block; font-size: 6rem; line-height: 1.15; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Read what the person says. Who said it in the story? Then say it in that person’s voice!</p>
+  <div class="card" id="game" style="width:100%;max-width:96rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Who Said It?', subtitle: 'Chandrayaan · Let us read', back: '../../index.html#c3-ch12' });
+
+const WHO = { Rani: '👧🏽', Pratik: '👦🏽', Amma: '👩🏽', 'Nandini Aunty': '👩🏽‍🔬' };
+const ITEMS = [['Why is the sky blue?', 'Rani'], ['The Moon is very far in the sky.', 'Amma'], ['Look! India is on the Moon!', 'Pratik'], ['How did Chandrayaan reach the Moon?', 'Rani'],
+  ['Do you know which vehicle is used to go to the Moon?', 'Nandini Aunty'], ['I know, Aunty! It is a rocket.', 'Pratik'], ['Chandra means Moon.', 'Nandini Aunty'], ['Can I go to the Moon, too?', 'Rani'], ['Maybe, one day.', 'Nandini Aunty']];
+G.quiz({ el: G.$('#game'), items: ITEMS, shuffleItems: false, question: ([q]) => `<div class="bub">💬 “${q}”</div>`,
+  options: () => Object.entries(WHO).map(([n, e]) => ({ label: `<span>${e}</span>${n}`, value: n })), answer: (it) => it[1], onShow: ([q]) => G.say(q), explain: (it) => `${it[1]} said it.`, endMsg: 'Now act out the story with your friends!' });
+</script>
+</body>
+</html>

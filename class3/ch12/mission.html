@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  #sky { width: 100%; max-width: 76rem; border-radius: var(--radius); overflow: hidden; line-height: 0; margin-bottom: 0.8rem; } #sky svg { width: 100%; }
+  .cap { font-family: var(--read); font-size: 2rem; font-weight: 700; min-height: 3rem; margin-bottom: 0.5rem; }
+  .chart { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; width: 100%; background: #ffd9a8; border: 0.5rem solid #c98a4b; border-radius: 1rem; padding: 0.8rem; }
+  .clip { background: #fff; border-radius: 0.4rem; box-shadow: 0 0.2rem 0.5rem rgba(0,0,0,.25); padding: 0.4rem; display: grid; grid-template-columns: 11rem 1fr; gap: 0.6rem; align-items: center; min-height: 8.4rem; } .clip svg { border-radius: 0.3rem; display: block; }
+  .cp { border: 0.2rem dashed var(--orange); border-radius: 0.8rem; min-height: 5.6rem; display: flex; align-items: center; justify-content: center; font-family: var(--read); font-size: 1.35rem; font-weight: 700; line-height: 1.2; padding: 0.3rem; } .cp.full { border: 0; color: #117a4a; } .cp.nope { animation: shake 0.4s; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 0.9rem; } .chip { border: 0; border-radius: 1rem; background: var(--purple); color: #fff; font-family: var(--read); font-size: 1.4rem; font-weight: 700; min-height: 3.7rem; padding: 0.3rem 1rem; }
+  .fire { animation: fl 0.15s infinite alternate; } @keyframes fl { to { opacity: 0.6; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">🚀 Fly to the Moon</button><button class="big-btn orange" id="m2">📰 Make the class chart</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="game" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="space.js"></script>
+<script>
+G.init({ title: 'Chandrayaan-3 Chart', subtitle: 'Chandrayaan · Let us do · A', back: '../../index.html#c3-ch12' });
+
+/* Facts: launched 14 July 2023 from Sriharikota; landed 23 August 2023 near the Moon's south pole; lander Vikram, rover Pragyan. */
+const SKYV = (inner) => SVG(`<rect width="800" height="500" fill="#0c1033"/>${DOTS}${inner}`);
+const MOONB = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d6d9e2"/><g fill="#b3b8c6"><circle cx="${x - r * 0.3}" cy="${y - r * 0.25}" r="${r * 0.2}"/><circle cx="${x + r * 0.35}" cy="${y + r * 0.2}" r="${r * 0.15}"/><circle cx="${x - r * 0.1}" cy="${y + r * 0.45}" r="${r * 0.12}"/></g>`;
+const ST = [
+  [SVG(`<rect width="800" height="500" fill="#8fd0ff"/><path d="M0 440H800V500H0Z" fill="#8bbf6a"/>${ROCKET(400, 270, 1)}`), 'The rocket is ready at Sriharikota, India.', 'the rocket stands ready'],
+  [SVG(`<rect width="800" height="500" fill="#5aa9ef"/><path d="M0 470H800V500H0Z" fill="#8bbf6a"/>${ROCKET(400, 200, 0.95, true)}<g fill="#fff" opacity=".9"><circle cx="330" cy="470" r="50"/><circle cx="400" cy="480" r="60"/><circle cx="480" cy="470" r="50"/></g>`), 'Lift-off! It took off on 14 July 2023.', 'lift-off on 14 July 2023'],
+  [SKYV(`<ellipse cx="400" cy="250" rx="250" ry="150" fill="none" stroke="#ffd34d" stroke-width="5" stroke-dasharray="12 12"/>${EARTH(400, 250, 90)}${LANDER(640, 210, 0.45)}`), 'It went round and round the Earth.', 'going round the Earth'],
+  [SKYV(`${EARTH(90, 420, 60)}<path d="M150 390Q380 180 600 170" fill="none" stroke="#ffd34d" stroke-width="5" stroke-dasharray="12 12"/>${LANDER(400, 235, 0.5)}${MOONB(690, 150, 80)}`), 'Then it travelled a long, long way to the Moon.', 'on the way to the Moon'],
+  [MOONLAND(LANDER(400, 300, 1.4) + FLAG(600, 250, 1.2)), 'It landed on the Moon on 23 August 2023! The lander is called Vikram.', 'Vikram lands on 23 August 2023'],
+  [MOONLAND(LANDER(210, 290, 0.9) + ROVER(520, 390, 1.6)), 'A small rover came out and rolled on the Moon. Its name is Pragyan.', 'Pragyan rolls on the Moon'],
+];
+let i, tm;
+function fly() {
+  clearInterval(tm); i = 0;
+  G.$('#hint').textContent = 'Count down together: 10, 9, 8 … then follow Chandrayaan-3 to the Moon!';
+  G.$('#game').innerHTML = '<div id="sky"></div><div class="cap" id="cap"></div><div class="row"><button class="big-btn ghost" id="bk">◀</button><button class="big-btn green" id="go"></button></div>';
+  G.$('#sky').style.maxWidth = '36rem';
+  const show = (speak = true) => { G.$('#sky').innerHTML = ST[i][0]; G.$('#cap').textContent = `${i + 1}. ${ST[i][1]}`; G.$('#go').textContent = i === 0 ? '🔢 Count down!' : i === 5 ? '🔁 Again' : 'Next ▶'; if (speak) G.say(ST[i][1]); };
+  G.$('#bk').onclick = () => { clearInterval(tm); G.$('#go').disabled = false; i = Math.max(0, i - 1); show(); };
+  G.$('#go').onclick = () => {
+    if (i === 5) return fly();
+    if (i) { i++; show(); G.sfx('pop'); if (i === 4) { G.star(3); G.sfx('win'); G.confetti(); } return; }
+    let n = 10; G.$('#go').disabled = true;
+    const tick = () => { if (n) { G.$('#cap').innerHTML = `<b style="font-size:3rem;line-height:1;color:var(--red)">${n}</b>`; G.say(String(n), { rate: 1 }); n--; } else { clearInterval(tm); G.$('#go').disabled = false; i = 1; show(); G.sfx('win'); } };
+    tick(); tm = setInterval(tick, 1000);
+  };
+  show(false);
+}
+function chart() {
+  clearInterval(tm);
+  G.$('#hint').textContent = 'These are news clippings about Chandrayaan-3. Drag the right words to each picture. Then make a real chart in your group!';
+  G.$('#game').innerHTML = `<div class="chart">${ST.map(([p], k) => `<div class="clip">${p}<div class="cp" data-i="${k}">?</div></div>`).join('')}</div><div class="bank">${G.shuffle(ST.map((s, k) => k)).map((k) => `<button class="chip" data-i="${k}">${ST[k][2]}</button>`).join('')}</div>`;
+  let left = 6;
+  G.tapDrag(G.$$('.chip'), G.$$('.cp'), (c, z) => {
+    if (z.classList.contains('full')) return;
+    if (c.dataset.i !== z.dataset.i) { z.classList.add('nope'); G.sfx('bad'); setTimeout(() => z.classList.remove('nope'), 450); return; }
+    c.remove(); z.textContent = c.textContent; z.classList.add('full'); G.sfx('good'); G.star(); G.say(ST[z.dataset.i][1]);
+    if (!--left) setTimeout(() => G.end({ title: 'Chart ready!', msg: 'Now collect real clippings and make a chart with your group.', onReplay: chart }), 4000);
+  });
+}
+G.$('#m1').onclick = fly; G.$('#m2').onclick = chart;
+fly();
+</script>
+</body>
+</html>

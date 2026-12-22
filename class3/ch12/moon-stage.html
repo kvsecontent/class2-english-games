@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .stagebox { width: 100%; max-width: 90rem; min-height: 25rem; border-radius: var(--radius); background: radial-gradient(circle at 50% 100%, #5a4fb0, #141c52 70%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; border: 0.6rem solid #b3424a; }
+  .stagebox .big { font-size: 7rem; line-height: 1.1; } .stagebox .tt { font-size: 2.6rem; font-weight: 800; text-align: center; padding: 0 1rem; } .stagebox .st { font-family: var(--read); font-size: 1.9rem; text-align: center; padding: 0 1rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 9rem; width: 100%; max-width: 76rem; }
+  .w { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.9rem; font-weight: 700; min-height: 3.7rem; } .w.sel { background: #fff4cc; border-color: var(--yellow); } .w.done { background: #d9f7e8; border-color: var(--green); } .w.bad { animation: shake 0.4s; border-color: var(--red); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">🎤 Moon stage</button><button class="big-btn orange" id="m2">🔤 Moon words</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="game" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Moon Songs and Stories', subtitle: 'Chandrayaan · Let us explore · A', back: '../../index.html#c3-ch12' });
+
+const T = [['🎵', 'Sing a moon song', 'Sing a song about the Moon in your mother tongue.'], ['📖', 'Tell a moon story', 'Tell a story about the Moon that your family told you.'], ['👵🏽', 'My family says …', 'What does your grandma or grandpa say about the Moon?'], ['💃🏽', 'Moon dance', 'Sing the song again and add actions!'], ['🌏', 'Say it in English', 'Tell us one word from your song. What is it in English?'], ['❓', 'Moon riddle', 'I shine at night. My shape changes. Who am I? Now make your own riddle!']];
+let t = -1;
+function stage() {
+  G.$('#hint').textContent = 'Do you know a song or a story about the Moon in your mother tongue? Share it on the Moon stage! If not, ask your family and share it tomorrow.';
+  G.$('#game').innerHTML = '<div class="stagebox" id="sb"><div class="big">🌙🎤</div><div class="tt">Welcome to the Moon stage!</div><div class="st">Tap “Pick a card” to begin.</div></div><div class="row" style="margin-top:0.8rem"><button class="big-btn green" id="pk">🎴 Pick a card</button><button class="big-btn orange" id="clap">👏 Clap!</button></div>';
+  G.$('#pk').onclick = () => { t = (t + 1 + Math.floor(Math.random() * (T.length - 1))) % T.length; const [e, h, s] = T[t]; G.$('#sb').innerHTML = `<div class="big">${e}</div><div class="tt">${h}</div><div class="st">${s}</div>`; G.sfx('pop'); G.say(s); };
+  G.$('#clap').onclick = () => { G.star(); G.sfx('win'); G.confetti(); };
+}
+const W = [['चाँद', 'Moon'], ['तारा', 'star'], ['आसमान', 'sky'], ['रात', 'night'], ['बादल', 'cloud'], ['रोशनी', 'light']];
+function words() {
+  G.$('#hint').textContent = 'Tap a Hindi word, then its English word. Then say these words in your own language too!';
+  const R = G.shuffle(W), L = G.shuffle(W); let sel = null, left = W.length;
+  G.$('#game').innerHTML = `<div class="two">${L.map(([h], k) => `<button class="w l" data-w="${W.findIndex((x) => x[0] === h)}">${h}</button><button class="w r" data-w="${W.findIndex((x) => x[1] === R[k][1])}">${R[k][1]}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.$$('.w').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('done')) return;
+    const side = (x) => x.classList.contains('l');
+    if (!sel || side(sel) === side(b)) { sel?.classList.remove('sel'); sel = b; b.classList.add('sel'); G.sfx('pop'); if (!side(b)) G.say(W[b.dataset.w][1]); return; }
+    const a = sel; sel = null; a.classList.remove('sel');
+    if (a.dataset.w !== b.dataset.w) { [a, b].forEach((x) => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad'), 450); }); G.sfx('bad'); return; }
+    [a, b].forEach((x) => x.classList.add('done')); G.star(); G.sfx('good'); const [h, e] = W[b.dataset.w]; G.feedback(G.$('#fb'), true, `${h} = ${e}`); G.say(e);
+    if (!--left) setTimeout(() => G.end({ title: 'Well done!', msg: 'Now say these words in your mother tongue.', onReplay: words }), 1600);
+  }));
+}
+G.$('#m1').onclick = stage; G.$('#m2').onclick = words;
+stage();
+</script>
+</body>
+</html>
