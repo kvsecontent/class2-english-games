@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .bub { font-family: var(--read); font-size: 2.8rem; font-weight: 700; background: #eef5ff; border-radius: 2rem; padding: 1.4rem 2rem; margin: 0.4rem auto 1.4rem; display: inline-block; }
+  .choice { font-size: 1.8rem; min-width: 12rem; } .choice .fr { height: 9rem; } .choice span { display: block; font-size: 6rem; line-height: 1.15; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Read the clue. Which friend is speaking? Then say it in that friend’s voice!</p>
+  <div class="card" id="game" style="width:100%;max-width:96rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="shapes.js"></script>
+<script>
+G.init({ title: 'Who Am I?', subtitle: 'Best Friends · Let us read', back: '../../index.html#c3-ch3' });
+
+const WHO = ['circle', 'square', 'triangle', 'rectangle', 'star'];
+const ITEMS = [['I am round. I have no sharp edges.', 'circle'], ['I have four sides. All of them are equal.', 'square'], ['I have only three sides.', 'triangle'], ['Two of my sides are long and two are short.', 'rectangle'],
+  ['Children use me to draw a smiling face.', 'circle'], ['Children use me to draw mountains.', 'triangle'], ['You are friends. Why should you fight?', 'star'], ['I laughed aloud. Books and doors have my shape.', 'rectangle'], ['Many sweets have my shape. My sides are all the same.', 'square']];
+G.quiz({ el: G.$('#game'), items: ITEMS, shuffleItems: false, question: ([q]) => `<div class="bub">💬 “${q}”</div>`,
+  options: () => WHO.map((n) => ({ label: friend(n) + `<div>${NAMES[n]}</div>`, value: n })), answer: (it) => it[1], onShow: ([q]) => G.say(q), explain: (it) => `${NAMES[it[1]]} said it.`, endMsg: 'Now act out the story with your friends!' });
+</script>
+</body>
+</html>

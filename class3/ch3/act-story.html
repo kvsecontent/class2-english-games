@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .cast { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8rem; width: 100%; } .c { border: 0.3rem solid var(--line); border-radius: var(--radius); background: #fff; padding: 0.4rem; font-size: 1.5rem; font-weight: 800; opacity: 0.5; transition: 0.2s; } .c .fr { height: 9.5rem; display: block; margin: auto; } .c.on { opacity: 1; border-color: var(--orange); background: #fff4cc; transform: scale(1.03); }
+  .ln { font-family: var(--read); font-size: 2.8rem; font-weight: 700; } .act { font-size: 1.8rem; color: var(--purple); font-weight: 700; margin-top: 0.5rem; } .card.big { width: 100%; max-width: 100rem; margin: 1rem 0; min-height: 13rem; display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Make groups of 5. Each child is one friend. When your friend lights up, say the line and do the action!</p>
+  <div class="cast" id="cast"></div><div class="card big center"><div class="ln" id="ln"></div><div class="act" id="act"></div></div>
+  <div class="row"><button class="big-btn ghost" id="pv">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn green" id="nx">Next ▶</button><button class="big-btn" id="hr">🔊 Hear it</button></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="shapes.js"></script>
+<script>
+G.init({ title: 'Act the Story', subtitle: 'Best Friends · Let us speak', back: '../../index.html#c3-ch3' });
+
+/* A short play in our own words. all = everyone except the star. */
+const P = [['all', 'We are four friends!', '🤝 Hold hands and swing your arms.'], ['circle', 'I am round and beautiful. I am the best!', '🙆 Make a big round shape with your arms.'], ['square', 'No! I have four equal sides. I am the best!', '🙅 Shake your head, then draw a square in the air.'],
+  ['triangle', 'Just look at me! I have three sides. I am the best!', '🔺 Join your hands above your head.'], ['rectangle', 'Ha ha ha! No one is better than me!', '😂 Hold your tummy and laugh aloud.'], ['all', 'Dear Star, who is the best among us?', '🙏 Look up and ask the star.'],
+  ['star', 'You are friends. Why should you fight?', '🤔 Put a finger on your chin and think.'], ['star', 'Together, you can make beautiful pictures!', '🌟 Open your arms wide.'], ['all', 'We are sorry. We will never fight again!', '🤗 Shake hands with everyone.'], ['all', 'Best friends forever!', '🎉 Jump and clap!']];
+let n = 0;
+G.$('#cast').innerHTML = Object.keys(NAMES).map((k) => `<div class="c" data-k="${k}">${friend(k)}${NAMES[k]}</div>`).join('');
+function show() {
+  const [k, t, a] = P[n];
+  G.$$('.c').forEach((c) => c.classList.toggle('on', k === 'all' ? c.dataset.k !== 'star' : c.dataset.k === k));
+  G.$('#ln').textContent = `“${t}”`; G.$('#act').textContent = a; G.$('#num').textContent = `${n + 1} / ${P.length}`;
+}
+G.$('#pv').onclick = () => { n = Math.max(0, n - 1); show(); };
+G.$('#nx').onclick = () => { G.sfx('pop'); if (++n < P.length) return show(); G.star(5); G.end({ title: 'What a play!', msg: 'Clap for all the actors! Next group, please.', onReplay: () => { n = 0; show(); } }); };
+G.$('#hr').onclick = () => G.say(P[n][1]);
+show();
+</script>
+</body>
+</html>

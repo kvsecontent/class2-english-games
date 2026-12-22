@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .wrap { display: grid; grid-template-columns: 1.68fr 1fr; gap: 1rem; width: 100%; align-items: stretch; }
+  .scene { border-radius: var(--radius); overflow: hidden; border: 0.25rem solid var(--line); line-height: 0; } .scene svg { width: 100%; display: block; }
+  .h { cursor: pointer; } .h.lit { animation: glow 0.6s alternate infinite; } .h.got { filter: drop-shadow(0 0 7px #2bb673) drop-shadow(0 0 7px #2bb673); }
+  @keyframes glow { to { filter: drop-shadow(0 0 13px #ff6a00) drop-shadow(0 0 6px #ffb703); } }
+  .side { justify-content: center; gap: 0.6rem; } .side .lab { font-family: var(--read); font-size: 2rem; font-weight: 700; }
+  .q .t { font-family: var(--read); font-size: 1.9rem; font-weight: 700; margin-bottom: 0.7rem; } .side .choice { font-family: var(--read); font-size: 1.5rem; width: 100%; min-height: 4rem; }
+  .ct { font-size: 6rem; font-weight: 800; color: var(--purple); line-height: 1.1; } .kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; } .kinds button { border: 0.2rem solid var(--line); border-radius: 1rem; background: #fff; font-size: 1.4rem; font-weight: 800; min-height: 3.6rem; padding: 0.2rem 1rem; } .kinds button.on { background: #fff4cc; border-color: var(--orange); } .kinds button.ok { background: #dff7e8; border-color: var(--green); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn green" id="m1">👀 Look and tap</button><button class="big-btn purple" id="m2">👉 Point it out</button><button class="big-btn orange" id="m3">🔢 Count them</button><button class="big-btn" id="m4">❓ Answer</button></div>
+  <div class="wrap"><div class="scene" id="scene"></div><div class="card center side" id="side"></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Let Us Play!', subtitle: 'Unit 2 · Toys and Games · Picture reading', back: '../../index.html#c3-ch3' });
+
+/* Our own drawing of children playing in front of a house (the book's picture is on pages 36 and 37). */
+const LN = (pts, c, w) => `<polyline points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* One person. (x, y) is the ground; hip: hip height; legs and arms are lists of points measured from there. t: b boy, g girl, w woman, m man */
+function P({ x, y, t = 'b', s = 1.2, c = '#4d96ff', d = '#5a4632', hip = -44, legs = [[[-7, 0]], [[7, 0]]], arms = [[[-19, -38]], [[19, -38]]], hair = '#2b1b12', sk = '#c98d5f', skirt = 16, lean = 0, over = '', plait = 1 }) {
+  const sh = hip - 34, hx = lean, hy = sh - 19, long = t === 'g' || t === 'w';
+  return `<g class="p" data-t="${t}" transform="translate(${x} ${y}) scale(${s})"><rect x="-26" y="${hy - 20}" width="52" height="${-hy + 24}" fill="transparent"/>
+    ${legs.map((l, i) => LN([[i ? 6 : -6, hip], ...l], long ? sk : d, long ? 6 : 9)).join('')}${legs.map((l) => `<ellipse cx="${l.at(-1)[0] + 2}" cy="${l.at(-1)[1] + 1}" rx="7" ry="4" fill="#4a3020"/>`).join('')}
+    ${long ? `<path d="M-10 ${hip - 6}L10 ${hip - 6}L${skirt + 3} ${hip + (t === 'w' ? 36 : 26)}H${-skirt - 3}z" fill="${d}"/>` : ''}
+    <path d="M${-11 + lean * 0.7} ${sh}Q${lean * 0.7} ${sh - 6} ${11 + lean * 0.7} ${sh}L11 ${hip}H-11z" fill="${c}"/>
+    ${arms.map((a, i) => LN([[(i ? 10 : -10) + lean * 0.7, sh + 4], ...a], sk, 6)).join('')}
+    ${long ? `<path d="M${hx - 15} ${hy - 2}q-2 -17 15 -17t15 17l1 ${t === 'w' ? 6 : 12}h-32z" fill="${hair}"/>` : ''}${t === 'g' && plait ? LN([[hx + 13, hy + 6], [hx + 19, hy + 24]], hair, 6) : ''}
+    <circle cx="${hx}" cy="${hy}" r="14" fill="${sk}"/><path d="M${hx - 14.5} ${hy - 2}Q${hx - 13} ${hy - 17} ${hx} ${hy - 17}T${hx + 14.5} ${hy - 2}Q${hx + 4} ${hy - 10} ${hx - 14.5} ${hy - 2}z" fill="${hair}"/>
+    <circle cx="${hx - 5}" cy="${hy + 1}" r="1.8" fill="#222"/><circle cx="${hx + 5}" cy="${hy + 1}" r="1.8" fill="#222"/><path d="M${hx - 5} ${hy + 6}q5 5 10 0" stroke="#7a2b1b" stroke-width="2" fill="none" stroke-linecap="round"/>${over}</g>`;
+}
+const sit = [[[-16, -18], [-18, 0]], [[16, -18], [18, 0]]];
+const toy = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-13 -20H13L0 6z" fill="#e63946"/><ellipse cy="-20" rx="13" ry="5" fill="#ffc93c"/><path d="M-8 -10H8" stroke="#ffc93c" stroke-width="3"/><path d="M0 4v7" stroke="#333" stroke-width="3"/></g>`;
+const H = {
+  blind: ['The children are playing blindfold. One boy has a cloth over his eyes. He is trying to catch the others.', P({ x: 60, y: 205, t: 'g', c: '#ff8fab', d: '#8a5cf6', arms: [[[-24, -88]], [[22, -60]]] }) + P({ x: 180, y: 215, c: '#ffb703', arms: [[[-24, -72], [-40, -76]], [[-8, -66], [-36, -62]]], over: '<rect x="-15" y="-101" width="30" height="8" fill="#e63946"/><path d="M14 -98l12 -3-3 9z" fill="#e63946"/>' }) + P({ x: 290, y: 205, c: '#2bb673', arms: [[[-24, -86]], [[24, -86]]] })],
+  oldman: ['An old man is watching the children play.', P({ x: 400, y: 210, t: 'm', s: 1.35, c: '#f5f0e6', d: '#e8dfcc', hair: '#ddd', arms: [[[-15, -56], [-4, -44]], [[15, -56], [4, -44]]], over: '<path d="M-13 -108h26l-2 -11h-22z" fill="#7a5a3a"/><path d="M-9 -96h7M2 -96h7" stroke="#333" stroke-width="2"/>' })],
+  women: ['Three women are sitting outside the house. They are cleaning rice, making a garland and cutting vegetables.', P({ x: 560, y: 252, t: 'w', c: '#e63946', d: '#ffb703', hip: -26, skirt: 24, legs: [[[-8, 8]], [[8, 8]]], arms: [[[-12, -34]], [[12, -34]]], over: '<ellipse cy="-32" rx="22" ry="7" fill="#c68642"/><ellipse cy="-34" rx="16" ry="4" fill="#fff"/>' }) + P({ x: 655, y: 252, t: 'w', c: '#8a5cf6', d: '#2bb673', hip: -26, skirt: 24, legs: [[[-8, 8]], [[8, 8]]], arms: [[[-14, -36]], [[14, -36]]], over: '<path d="M-14 -36Q0 -14 14 -36" fill="none" stroke="#ff8a3d" stroke-width="7" stroke-dasharray="2 7" stroke-linecap="round"/>' }) + P({ x: 915, y: 252, t: 'w', c: '#13b5b1', d: '#e0559a', hip: -26, skirt: 24, legs: [[[-8, 8]], [[8, 8]]], arms: [[[-10, -32]], [[10, -32]]], over: '<path d="M-20 -34H20L14 -20H-14z" fill="#a9713a"/><circle cx="-7" cy="-36" r="5" fill="#e63946"/><circle cx="5" cy="-36" r="5" fill="#2bb673"/>' })],
+  kite: ['A boy is holding a kite. He is standing at the door.', P({ x: 780, y: 222, c: '#fff3b0', d: '#2f7de1', arms: [[[-20, -40]], [[20, -58], [28, -72]]] }) + '<g transform="translate(822 118)"><path d="M0 -30L26 0 0 34 -26 0z" fill="#ff4f79" stroke="#333" stroke-width="2"/><path d="M0 -30V34M-26 0H26" stroke="#333" stroke-width="2"/><path d="M0 34q10 12 0 24" stroke="#333" stroke-width="2" fill="none"/></g>'],
+  marbles: ['The boys are playing with marbles.', P({ x: 60, y: 395, c: '#e63946', hip: -20, legs: sit, arms: [[[-12, -14]], [[30, -14]]], lean: 6 }) + P({ x: 215, y: 395, c: '#4d96ff', hip: -20, legs: sit, arms: [[[-30, -14]], [[12, -14]]], lean: -6 }) + '<ellipse cx="137" cy="402" rx="38" ry="13" fill="none" stroke="#8b6a3a" stroke-width="3"/><g stroke="#333"><circle cx="125" cy="400" r="6" fill="#2f7de1"/><circle cx="140" cy="406" r="6" fill="#2bb673"/><circle cx="150" cy="398" r="6" fill="#ffb703"/><circle cx="136" cy="396" r="6" fill="#e63946"/><circle cx="102" cy="386" r="6" fill="#8a5cf6"/></g>'],
+  watch: ['This boy is sitting and watching the game. His crutches are beside him. They help him to walk.', P({ x: 322, y: 390, c: '#8a5cf6', hip: -18, legs: [[[-18, -14], [-14, 0]], [[14, -18], [20, 0]]], arms: [[[-16, -20]], [[14, -22]]] }) + '<g stroke="#a9713a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M285 412L375 418M285 424L375 430M375 412v13M375 424v13M345 410v12M345 422v12"/></g>'],
+  news: ['A girl is reading the newspaper. A boy is looking at it too.', P({ x: 455, y: 400, t: 'g', c: '#2bb673', d: '#2f7de1', arms: [[[-20, -58]], [[20, -58]]], over: '<path d="M-24 -76L0 -71 24 -76V-42L0 -37 -24 -42z" fill="#fff" stroke="#555" stroke-width="1.5"/><path d="M0 -71V-37M-19 -66L-5 -63M-19 -58L-5 -55M-19 -50L-5 -47M5 -63L19 -66M5 -55L19 -58M5 -47L19 -50" stroke="#777" stroke-width="2"/>' }) + P({ x: 540, y: 400, c: '#ff8a3d', arms: [[[-4, -60], [8, -62]], [[4, -58], [-8, -60]]], lean: -5 })],
+  spin: ['Two girls are holding hands and spinning round and round.', P({ x: 680, y: 405, t: 'g', c: '#ff4f79', d: '#13b5b1', lean: -10, skirt: 20, arms: [[[24, -66], [46, -64]], [[30, -70], [46, -66]]], legs: [[[4, 0]], [[14, 0]]], plait: 0 }) + P({ x: 790, y: 405, t: 'g', c: '#ffd93d', d: '#e63946', lean: 10, skirt: 20, arms: [[[-30, -70], [-46, -66]], [[-24, -66], [-46, -64]]], legs: [[[-14, 0]], [[-4, 0]]] }) + '<path d="M690 428Q735 446 784 428" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 8"/>'],
+  tops: ['A boy and a girl are spinning tops. We call it lattu.', P({ x: 110, y: 640, t: 'g', c: '#ffb703', d: '#e63946', arms: [[[-20, -44]], [[22, -58]]] }) + P({ x: 290, y: 640, c: '#13b5b1', arms: [[[-26, -54]], [[22, -46]]], lean: -5 }) + toy(150, 565, 0.9) + toy(200, 640, 1.2) + '<path d="M86 588q-14 14 -4 26t-6 24M317 586q16 14 4 28t8 28" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="200" cy="654" rx="26" ry="6" fill="none" stroke="#fff" stroke-width="3"/>'],
+  hop: ['A girl is playing hopscotch. She is hopping on one leg.', `<g fill="none" stroke="#fff" stroke-width="5">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${470 + i * 78} 580h78l-12 66h-78z"/>`).join('')}</g><g font-size="28" font-weight="800" fill="#fff" font-family="sans-serif" text-anchor="middle">${[1, 2, 3, 4, 5, 6].map((n, i) => `<text x="${503 + i * 78}" y="624">${n}</text>`).join('')}</g>` + P({ x: 660, y: 622, t: 'g', c: '#8a5cf6', d: '#ff8a3d', arms: [[[-28, -78]], [[28, -78]]], legs: [[[-2, 0]], [[16, -26], [30, -20]]] })],
+};
+const tree = (x, y) => `<rect x="${x - 9}" y="${y}" width="18" height="70" fill="#8b5a2b"/><circle cx="${x}" cy="${y - 14}" r="44" fill="#5fb35f"/><circle cx="${x - 30}" cy="${y + 4}" r="28" fill="#6cc06c"/><circle cx="${x + 30}" cy="${y + 4}" r="28" fill="#6cc06c"/>`;
+G.$('#scene').innerHTML = `<svg viewBox="0 0 980 680" xmlns="http://www.w3.org/2000/svg"><rect width="980" height="150" fill="#bfe6ff"/><path d="M0 120Q240 80 520 120V680H0z" fill="#e8d3a6"/><rect y="118" width="980" height="562" fill="#e8d3a6"/>${tree(120, 60)}${tree(345, 50)}
+  <path d="M0 460Q300 430 980 470" stroke="#dcc48f" stroke-width="10" fill="none"/><rect x="500" y="0" width="480" height="226" fill="#fff0cf" stroke="#a9713a" stroke-width="4"/><rect x="560" y="26" width="100" height="78" fill="#7a5a3a"/><path d="M585 26V104M610 26V104M635 26V104" stroke="#fff0cf" stroke-width="4"/><rect x="740" y="50" width="92" height="176" fill="#6b4423"/><rect x="490" y="222" width="490" height="40" fill="#d8a878"/>
+  ${Object.entries(H).map(([k, h]) => `<g class="h" data-k="${k}">${h[1]}</g>`).join('')}</svg>`;
+const side = G.$('#side'); let onTap = () => {};
+const wipe = () => G.$$('.h, .p').forEach((h) => h.classList.remove('lit', 'got'));
+const lit = (...ks) => { wipe(); ks.forEach((k) => G.$(`.h[data-k="${k}"]`).classList.add('lit')); };
+G.$('#scene').onclick = (e) => { const h = e.target.closest('.h'); if (h) onTap(h.dataset.k, h, e.target.closest('.p')); };
+function look() {
+  wipe(); side.innerHTML = '<div style="font-size:4rem">👀</div><div class="lab" id="lab">Look at the picture. Tap anyone and talk about what they are doing!</div>';
+  onTap = (k) => { lit(k); G.sfx('pop'); G.$('#lab').textContent = H[k][0]; G.say(H[k][0]); };
+}
+/* The book's exercise A. */
+const PT = [['The boys are playing with marbles.', 'marbles'], ['A girl is playing hopscotch.', 'hop'], ['A boy and a girl are spinning tops.', 'tops'], ['A boy is blindfolded.', 'blind'], ['A boy is holding a kite.', 'kite']];
+function point() {
+  let n = 0, busy = false;
+  const ask = () => { busy = false; wipe(); side.innerHTML = `<div class="progress" id="pg"></div><div class="lab" style="font-size:2.4rem">${PT[n][0]}</div><p class="hint">Point it out in the picture!</p><div class="feedback" id="fb"></div>`; G.progress(G.$('#pg'), n, PT.length); G.say(PT[n][0]); };
+  onTap = (k, h, p) => {
+    if (busy) return;
+    /* in the blindfold game only the boy with the cloth is right */
+    if (k !== PT[n][1] || (k === 'blind' && p !== G.$$('.p', h)[1])) { G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Look again!'); return; }
+    busy = true; h.classList.add('got'); G.star(); G.sfx('good'); G.feedback(G.$('#fb'), true, '🎉 You found it!');
+    const pg = G.$('#pg'); setTimeout(() => { if (!pg.isConnected) return; if (++n < PT.length) ask(); else G.end({ title: 'Sharp eyes!', msg: 'You found them all!', onReplay: point }); }, 1500);
+  };
+  ask();
+}
+const KIND = { girls: ['g'], boys: ['b'], children: ['g', 'b'], women: ['w'], animals: [] }, done = {};
+const total = (k) => G.$$('.p').filter((p) => KIND[k].includes(p.dataset.t)).length;
+function count(k = 'girls') {
+  wipe(); let n = 0; const N = total(k);
+  side.innerHTML = `<div class="kinds">${Object.keys(KIND).map((x) => `<button data-x="${x}" class="${x === k ? 'on' : ''} ${done[x] ? 'ok' : ''}">${x}${done[x] ? ' ' + total(x) : ''}</button>`).join('')}</div><div class="lab">Tap all the ${k} and count aloud.</div><div class="ct" id="ct">0</div><button class="big-btn green" id="ck">✔️ That is all</button><div class="feedback" id="fb"></div>`;
+  G.say(`Count the ${k}.`);
+  G.$$('.kinds button').forEach((b) => (b.onclick = () => count(b.dataset.x)));
+  onTap = (_, h, p) => {
+    if (!p || p.classList.contains('got')) return;
+    if (!KIND[k].includes(p.dataset.t)) { G.sfx('bad'); G.feedback(G.$('#fb'), false, k === 'animals' ? '🙂 That is not an animal!' : `🙂 We are counting ${k}.`); return; }
+    p.classList.add('got'); G.$('#ct').textContent = ++n; G.sfx('pop'); G.say(String(n)); G.$('#fb').textContent = '';
+  };
+  G.$('#ck').onclick = () => {
+    if (n < N) { G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 There are more. Look again!'); return; }
+    if (!done[k]) G.star(2); done[k] = true; G.sfx('good'); const t = N ? `There are ${N} ${k}!` : 'Zero! There are no animals in the picture.'; G.feedback(G.$('#fb'), true, '🎉 ' + t); G.say(t);
+    const b = G.$(`[data-x="${k}"]`); b.classList.add('ok'); b.textContent = `${k} ${N}`;
+    if (Object.keys(KIND).every((x) => done[x])) G.confetti();
+  };
+}
+/* The book's questions about the picture. */
+const QS = [['What games are the children playing?', ['marbles, tops and hopscotch', 'cricket and football', 'ludo and chess'], ['marbles', 'tops', 'hop', 'blind'], 'They are playing blindfold too!'], ['Some children are not playing. What is this boy doing?', ['watching the others play', 'sleeping', 'eating'], ['watch'], ''],
+  ['What are the women doing?', ['working and talking together', 'playing marbles', 'flying kites'], ['women'], 'Rice, flowers and vegetables!'], ['Who is reading the newspaper?', ['a girl', 'an old man', 'a woman'], ['news'], 'A boy is looking at it too.'],
+  ['What are the boy and the girl playing with?', ['tops', 'marbles', 'a ball'], ['tops'], 'We call it lattu.'], ['What is the old man doing?', ['watching the children', 'reading a book', 'selling toys'], ['oldman'], '']];
+function quiz() {
+  onTap = () => {};
+  G.quiz({ el: side, items: QS, shuffleItems: false, question: (q) => `<div class="t">${q[0]}</div>`, options: (q) => G.shuffle(q[1]).map((o) => ({ label: o, value: o })), answer: (q) => q[1][0], onShow: (q) => { lit(...q[2]); G.say(q[0]); }, explain: (q) => q[3], endMsg: 'You read the picture very well!' });
+}
+G.$('#m1').onclick = look; G.$('#m2').onclick = point; G.$('#m3').onclick = () => count(); G.$('#m4').onclick = quiz; look();
+</script>
+</body>
+</html>

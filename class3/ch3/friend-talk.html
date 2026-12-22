@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; } .cols h3 { margin: 0 0 0.4rem; font-size: 1.6rem; color: var(--purple); }
+  .o { display: flex; align-items: center; gap: 0.7rem; width: 100%; border: 0.2rem solid var(--line); border-radius: 1rem; background: #fff; font-family: var(--read); font-size: 1.6rem; font-weight: 700; min-height: 2.5rem; padding: 0 0.9rem; margin-bottom: 0.3rem; line-height: 1.2; text-align: left; } .o span { font-size: 1.6rem; } .o.on { background: #fff4cc; border-color: var(--yellow); }
+  .sen { font-family: var(--read); font-size: 1.6rem; line-height: 1.3; font-weight: 700; margin: 0.6rem 0; width: 100%; } .sen u { color: var(--purple); }
+  .q .e { font-size: 7rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.5rem; font-weight: 700; margin: 0.4rem 0 1.2rem; } .choice { font-size: 2rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🗣️ Talk about your friend</button><button class="big-btn orange" id="m2">💛 Good friend or not?</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'My Good Friend', subtitle: 'Best Friends · Let us think · 6', back: '../../index.html#c3-ch3' });
+
+const HOW = [['🎒', 'carries my bag when I am tired'], ['✏️', 'shares a pencil with me'], ['📖', 'helps me to read'], ['🤗', 'cheers me up when I am sad'], ['🍱', 'shares tiffin with me']];
+const DO = [['✅', 'finish my work faster'], ['🏏', 'play better games'], ['🎨', 'make a big, beautiful picture'], ['🌱', 'plant and water a garden'], ['💪', 'lift heavy things']];
+function talk() {
+  let a = null, b = null;
+  G.$('#hint').textContent = 'Who is your friend? What can you do when your friend helps you? Tap one from each box, then tell the class your friend’s name.';
+  const col = (l, c) => l.map(([e, t], i) => `<button class="o" data-c="${c}" data-i="${i}"><span>${e}</span>${t}</button>`).join('');
+  G.$('#game').innerHTML = `<div class="cols"><div class="card"><h3>My friend …</h3>${col(HOW, 'a')}</div><div class="card"><h3>Together, we can …</h3>${col(DO, 'b')}</div></div><div class="card sen" id="sen"></div><div class="row"><button class="big-btn green" id="hear">🔊 Hear it</button><button class="big-btn ghost" id="nx">🔁 Next child</button></div>`;
+  const txt = () => `My friend ${a === null ? '______' : HOW[a][1]}. Together, we can ${b === null ? '______' : DO[b][1]}.`;
+  const show = () => (G.$('#sen').innerHTML = `My friend <u>${a === null ? '______' : HOW[a][1]}</u>. Together, we can <u>${b === null ? '______' : DO[b][1]}</u>.`);
+  G.$$('.o').forEach((o) => (o.onclick = () => {
+    const was = a !== null && b !== null; if (o.dataset.c === 'a') a = +o.dataset.i; else b = +o.dataset.i;
+    G.$$(`.o[data-c="${o.dataset.c}"]`).forEach((x) => x.classList.toggle('on', x === o)); G.sfx('pop'); show();
+    if (a !== null && b !== null) { G.say(txt()); if (!was) G.star(2); }
+  }));
+  G.$('#hear').onclick = () => G.say(txt().replace(/_+/g, 'blank')); G.$('#nx').onclick = talk; show();
+}
+const GOOD = [['🤝', 'You fall down. Your friend helps you to get up.', true], ['😤', '“I am the best! You are not good.”', false], ['🖍️', 'Your friend shares crayons with you.', true], ['🙊', 'Your friend laughs when you make a mistake.', false],
+  ['👂', 'Your friend listens when you are sad.', true], ['🙏', 'After a fight, your friend says sorry.', true], ['🚫', 'Your friend says, “You cannot play with us.”', false], ['🧩', '“Let us do it together!”', true]];
+function good() {
+  G.$('#hint').textContent = 'Read it aloud. Is this what a good friend does?';
+  G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:86rem;margin:auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: GOOD, shuffleItems: false, question: ([e, t]) => `<div class="e">${e}</div><div class="t">${t}</div>`, options: () => [{ label: '💛 Good friend', value: true }, { label: '🙁 Not a good friend', value: false }],
+    answer: (it) => it[2], onShow: (it) => G.say(it[1]), endMsg: 'Be a good friend every day!' });
+}
+G.$('#m1').onclick = talk; G.$('#m2').onclick = good; talk();
+</script>
+</body>
+</html>

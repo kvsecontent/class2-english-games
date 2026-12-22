@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .zones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; width: 100%; }
+  .z { border: 0.3rem dashed var(--line); border-radius: var(--radius); background: #fff; min-height: 21rem; padding: 0.5rem; cursor: pointer; } .z .fr { height: 8rem; } .z b { font-size: 1.6rem; display: block; }
+  .in { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; } .in .ob { width: 5.2rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; margin-top: 0.9rem; min-height: 8.4rem; }
+  .chip { background: #fff; border: 0.2rem solid var(--line); border-radius: 1rem; padding: 0.4rem 0.6rem; font-family: var(--read); font-size: 1.2rem; font-weight: 700; cursor: grab; color: var(--ink); } .chip .ob { width: 5.4rem; display: block; margin: auto; } .chip.picked { border-color: var(--orange); background: #fff4cc; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Look at the shape of each thing. Drag it to the right friend (or tap it, then tap the friend).</p>
+  <div class="zones" id="zs"></div><div class="chips" id="cs"></div><div class="feedback" id="fb"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="shapes.js"></script>
+<script>
+G.init({ title: 'Shape Hunt', subtitle: 'Best Friends · Let us think · 7', back: '../../index.html#c3-ch3' });
+
+/* Eight things a round, two for each friend. The second round has the other eight. */
+let round = 0, left;
+const SETS = [['ball', 'clock', 'window', 'carrom board', 'samosa', 'mountain', 'door', 'envelope'], ['wheel', 'chapati', 'chess board', 'handkerchief', 'pizza slice', 'tent', 'book', 'blackboard']];
+const an = (n) => (/^[aeiou]/.test(n) ? 'an ' : 'a ') + n;
+function deal() {
+  left = 8;
+  G.$('#zs').innerHTML = ['circle', 'square', 'triangle', 'rectangle'].map((k) => `<div class="z" data-k="${k}">${friend(k)}<b>${NAMES[k]}</b><div class="in"></div></div>`).join('');
+  G.$('#cs').innerHTML = G.shuffle(SETS[round]).map((n) => `<div class="chip" data-n="${n}">${obj(n)}${n}</div>`).join('');
+  G.tapDrag(G.$$('.chip'), G.$$('.z'), (c, z) => {
+    const n = c.dataset.n, ok = OBJ[n][0] === z.dataset.k;
+    G.sfx(ok ? 'good' : 'bad');
+    if (!ok) { G.feedback(G.$('#fb'), false, '🙂 Look at the sides again!'); return; }
+    G.star(); G.$('.in', z).insertAdjacentHTML('beforeend', obj(n)); c.remove();
+    const t = `${an(n)[0].toUpperCase() + an(n).slice(1)} has the shape of a ${z.dataset.k}.`;
+    G.feedback(G.$('#fb'), true, t); G.say(t);
+    if (!--left) setTimeout(() => { if (round === 0) { round = 1; G.$('#fb').textContent = ''; deal(); } else G.end({ title: 'Shape expert!', msg: 'Now look around your classroom. What shapes can you see?', onReplay: () => { round = 0; G.$('#fb').textContent = ''; deal(); } }); }, 2200);
+  });
+}
+deal();
+</script>
+</body>
+</html>

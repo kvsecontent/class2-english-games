@@ -77,7 +77,50 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 6 }, (_, i) => ({ n: i + 3, title: 'Coming soon', sections: [] })),
+  {
+    n: 3, unit: 'Unit 1 · Fun with Friends', title: 'Best Friends',
+    sections: [
+      { key: 'recite', name: '📖 Let us read', games: [
+        { href: 'class3/ch3/story.html', ic: '🟠', t: 'Story Time', d: 'Circle, Square, Triangle and Rectangle' },
+        { href: 'class3/ch3/who-am-i.html', ic: '💬', t: 'Who Am I?', d: 'I am round. I have no sharp edges.' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch3/story-quiz.html', ic: '❓', t: 'Story Quiz', d: 'Why were they fighting?' },
+        { href: 'class3/ch3/true-false.html', ic: '✅', t: 'True or False', d: 'The triangle has two sides. T or F?' },
+        { href: 'class3/ch3/friend-talk.html', ic: '💛', t: 'My Good Friend', d: 'What can you do together?' },
+        { href: 'class3/ch3/shape-hunt.html', ic: '🔎', t: 'Shape Hunt', d: 'door · clock · samosa · window' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch3/act-story.html', ic: '🎭', t: 'Act the Story', d: 'Five friends, five actors!' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch3/a-an.html', ic: '🐜', t: 'A or An?', d: 'a pigeon and an ant' },
+      ]},
+      { key: 'write', name: '✏️ Let us write', games: [
+        { href: 'class3/ch3/my-friend.html', ic: '👫', t: 'My Friend', d: 'My friend’s name is …' },
+      ]},
+      { key: 'think', name: '🖍️ Let us do', games: [
+        { href: 'class3/ch3/draw-friends.html', ic: '✏️', t: 'Draw the Four Friends', d: 'Trace, add a face and colour' },
+      ]},
+      { key: 'recite', name: '🏠 Let us explore', games: [
+        { href: 'class3/ch3/shape-pictures.html', ic: '🏠', t: 'Shape Pictures', d: 'Make a house, a boy, mountains …' },
+      ]},
+      { key: 'listen', name: '🐒 Fun with Words', games: [
+        { href: 'class3/ch3/animal-actions.html', ic: '🦁', t: 'What Do They Do?', d: 'chirp · swing · bark · roar' },
+      ]},
+      { key: 'speak', name: '🪁 Unit 2 · Picture reading', games: [
+        { href: 'class3/ch3/playground.html', ic: '🪁', t: 'Let Us Play!', d: 'Look, point out, count and answer' },
+        { href: 'class3/ch3/playthings.html', ic: '🎯', t: 'Playthings', d: 'marbles · top · skipping rope' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch3/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch3/shape-race.html', ic: '🏆', t: 'Shape Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 5 }, (_, i) => ({ n: i + 4, title: 'Coming soon', sections: [] })),
   {
     n: 9, unit: 'Unit 3 · Good Food', title: 'Madhu’s Wish',
     sections: [

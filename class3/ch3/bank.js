@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 3 "Best Friends" (o[0] is the right answer).
+   story-quiz.html uses the first 9; tug-of-war.html and shape-race.html use them all. */
+const BANK = [
+  { e: '🟠🟦', t: 'Who were the four friends?', o: ['Circle, Square, Triangle and Rectangle', 'Sun, Moon, Star and Sky', 'Red, Blue, Green and Yellow'] },
+  { e: '😠', t: 'Why were they fighting?', o: ['Each one said, “I am the best!”', 'They wanted the same toy', 'They were hungry'] },
+  { e: '🤝', t: 'Who helped them to end their fight?', o: ['a star', 'a teacher', 'a pigeon'] },
+  { e: '💡', t: 'What lesson did the friends learn in the end?', o: ['Together we can do wonders', 'The biggest one is the best', 'We should play alone'] },
+  { e: '😊', t: 'Which shape do children use to draw a smiling face?', o: ['a circle', 'a triangle', 'a square'] },
+  { e: '⛰️', t: 'Which shape do children use to draw mountains?', o: ['a triangle', 'a circle', 'a rectangle'] },
+  { e: '😂', t: 'Who laughed aloud?', o: ['Rectangle', 'Circle', 'Star'] },
+  { e: '⭐', t: 'The star was ____.', o: ['wise', 'angry', 'sleepy'] },
+  { e: '🤞', t: 'What did the friends promise each other?', o: ['never to fight again', 'never to play again', 'never to meet the star'] },
+  { e: '🔢', t: 'How many sides does a triangle have?', o: ['three', 'two', 'four'] },
+  { e: '🟦', t: 'All four sides of a ____ are equal.', o: ['square', 'circle', 'triangle'] },
+  { e: '🚪', t: 'A door has the shape of a ____.', o: ['rectangle', 'circle', 'triangle'] },
+  { e: '🐜', t: 'A pigeon and ____ ant became friends.', o: ['an', 'a', 'and'] },
+  { e: '🦅', t: 'I saw ____ eagle yesterday.', o: ['an', 'a', 'two'] },
+  { e: '🐕', t: '____ dog is barking at the postman.', o: ['A', 'An', 'Am'] },
+  { e: '🌂', t: 'Maya bought ____ umbrella.', o: ['an', 'a', 'any'] },
+  { e: '🐦', t: 'Birds ____ and sing.', o: ['chirp', 'bark', 'roar'] },
+  { e: '🐒', t: 'Monkeys jump and ____.', o: ['swing', 'mew', 'chirp'] },
+  { e: '🐘', t: 'Elephants raise their ____.', o: ['trunks', 'wings', 'horns'] },
+  { e: '🦁', t: 'Which animal roars?', o: ['a lion', 'a cat', 'a dog'] },
+  { e: '🙈', t: 'A boy with a cloth tied over his eyes is ____.', o: ['blindfolded', 'sleeping', 'flying'] },
+  { e: '🪢', t: 'We jump over a skipping ____.', o: ['rope', 'marble', 'kite'] },
+];

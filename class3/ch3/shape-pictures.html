@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .bd { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; width: 100%; } .pal { display: flex; flex-direction: column; gap: 0.5rem; }
+  .pal .sh { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-size: 1.3rem; font-weight: 800; padding: 0.2rem; } .pal .sh svg { width: 4.5rem; height: 4.5rem; display: block; margin: auto; } .pal .sh.on { border-color: var(--orange); background: #fff4cc; }
+  #st { background: #eaf6ff; border: 0.25rem solid var(--line); border-radius: var(--radius); height: 27rem; max-width: 100%; display: block; margin: auto; touch-action: none; }
+  .t { cursor: pointer; } .t.sel { filter: drop-shadow(0 0 7px #ff8a00); }
+  .bar { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; min-height: 3.6rem; } .bar .big-btn { font-size: 1.3rem; min-width: 0; min-height: 3.3rem; padding: 0.2rem 0.9rem; } .bar .cl { width: 3rem; height: 3rem; border-radius: 50%; border: 0.25rem solid #fff; box-shadow: var(--shadow); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🏠 Finish the picture</button><button class="big-btn orange" id="m2">✨ Make your own picture</button></div>
+  <p class="hint" id="hint" style="margin-bottom:0.6rem"></p>
+  <div class="bd"><div class="pal" id="pal"></div><div><svg id="st" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg"></svg><div class="bar" id="bar"></div></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Shape Pictures', subtitle: 'Best Friends · Let us explore', back: '../../index.html#c3-ch3' });
+
+const SH = { circle: '<circle r="50"/>', square: '<rect x="-50" y="-50" width="100" height="100"/>', triangle: '<path d="M0 -50L50 50H-50z"/>', rectangle: '<rect x="-30" y="-50" width="60" height="100"/>' };
+/* each part: shape, x, y, width scale, height scale, colour, turn. A square always keeps equal sides. */
+const PICS = [
+  ['a house', [['square', 500, 330, 2.4, 2.4, '#ffd8a8'], ['triangle', 500, 135, 3.2, 1.5, '#e63946'], ['rectangle', 500, 380, 1, 1.4, '#8b5a2b'], ['square', 425, 290, 0.5, 0.5, '#6db7ff'], ['square', 575, 290, 0.5, 0.5, '#6db7ff'], ['circle', 850, 90, 1.2, 1.2, '#ffd93d'], ['rectangle', 180, 365, 0.7, 1.7, '#8b5a2b'], ['circle', 180, 215, 1.8, 1.8, '#2bb673']]],
+  ['a girl and a boy', [['circle', 330, 110, 1.3, 1.3, '#ffcf9f'], ['triangle', 330, 255, 2, 1.6, '#e0559a'], ['rectangle', 300, 390, 0.4, 1.1, '#ffcf9f'], ['rectangle', 360, 390, 0.4, 1.1, '#ffcf9f'], ['circle', 670, 110, 1.3, 1.3, '#ffcf9f'], ['rectangle', 670, 245, 1.7, 1.4, '#4d96ff'], ['rectangle', 645, 380, 0.5, 1.3, '#2b2140'], ['rectangle', 695, 380, 0.5, 1.3, '#2b2140']]],
+  ['mountains and tents', [['triangle', 230, 190, 3.6, 2.8, '#8a9a6b'], ['triangle', 520, 215, 3, 2.3, '#a9b88a'], ['circle', 860, 90, 1.3, 1.3, '#ffb703'], ['triangle', 690, 390, 2, 1.6, '#ff8a3d'], ['rectangle', 690, 425, 0.7, 0.9, '#7a3b10'], ['triangle', 900, 395, 1.6, 1.5, '#8a5cf6'], ['rectangle', 900, 435, 0.6, 0.7, '#3f2a7a']]],
+];
+const part = ([k, x, y, a, b, c, r = 0], i, dash) => `<g class="t" data-i="${i}" data-k="${k}" transform="translate(${x} ${y}) rotate(${r}) scale(${a} ${b})" fill="${dash ? '#fff' : c}" fill-opacity="${dash ? 0.6 : 1}" stroke="${dash ? '#7a6fa0' : '#2b2140'}" stroke-width="${dash ? 4 : 3}" ${dash ? 'stroke-dasharray="10 9"' : ''}>${SH[k].replace('/>', ' vector-effect="non-scaling-stroke"/>')}</g>`;
+const st = G.$('#st'), GROUND = '<path d="M0 440H1000V500H0z" fill="#a5dc8b"/>';
+let mode = 1, pick = null, pi = 0, left = 0, mine = [], sel = -1, hold = null;
+const F = { circle: '#ff9f43', square: '#4d96ff', triangle: '#2bb673', rectangle: '#b37feb' };
+G.$('#pal').innerHTML = Object.keys(SH).map((k) => `<button class="sh" data-k="${k}"><svg viewBox="-58 -58 116 116" fill="${F[k]}" stroke="#2b2140" stroke-width="4">${SH[k]}</svg>${k}</button>`).join('');
+G.$$('.sh').forEach((b) => (b.onclick = () => {
+  const k = b.dataset.k; G.sfx('pop'); G.say(k);
+  if (mode === 1) { pick = k; G.$$('.sh').forEach((x) => x.classList.toggle('on', x === b)); return; }
+  if (mine.length >= 40) return;
+  mine.push([k, 200 + ((mine.length * 130) % 640), 200 + (mine.length % 3) * 50, 1.4, 1.4, F[k], 0]); sel = mine.length - 1; own(); G.star();
+}));
+function follow() {
+  mode = 1; pick = null; G.$$('.sh').forEach((x) => x.classList.remove('on'));
+  const [n, ps] = PICS[pi]; left = ps.length;
+  G.$('#hint').textContent = `Together, the friends can make ${n}! Tap a shape, then tap where it goes in the picture.`;
+  st.innerHTML = GROUND + ps.map((p, i) => part(p, i, true)).join('');
+  G.$('#bar').innerHTML = PICS.map((p, i) => `<button class="big-btn ${i === pi ? 'green' : 'ghost'}" data-p="${i}">${p[0]}</button>`).join('') + '<div class="feedback" id="fb" style="margin:0 0 0 1rem"></div>';
+  G.$$('[data-p]').forEach((b) => (b.onclick = () => { pi = +b.dataset.p; follow(); }));
+}
+function own() {
+  mode = 2; G.$$('.sh').forEach((x) => x.classList.remove('on'));
+  G.$('#hint').textContent = 'Tap a shape to add it. Drag it with your finger. Make it big, small or a new colour. What will you make?';
+  st.innerHTML = GROUND + mine.map((p, i) => part(p, i)).join('');
+  if (mine[sel]) G.$(`.t[data-i="${sel}"]`).classList.add('sel');
+  G.$('#bar').innerHTML = ['#e63946', '#ff9f43', '#ffd93d', '#2bb673', '#4d96ff', '#8a5cf6', '#8b5a2b', '#ffffff'].map((c) => `<button class="cl" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('') + [['big', '➕ Big'], ['small', '➖ Small'], ['turn', '🔄 Turn'], ['del', '🗑️ Remove'], ['new', '📄 New']].map(([a, t]) => `<button class="big-btn ghost" data-a="${a}">${t}</button>`).join('');
+  G.$$('[data-c]').forEach((b) => (b.onclick = () => { if (mine[sel]) { mine[sel][5] = b.dataset.c; own(); } }));
+  G.$$('[data-a]').forEach((b) => (b.onclick = () => {
+    const p = mine[sel], a = b.dataset.a; G.sfx('pop');
+    if (a === 'new') { mine = []; sel = -1; } else if (!p) return;
+    else if (a === 'del') { mine.splice(sel, 1); sel = -1; } else if (a === 'turn') p[6] = (p[6] + 45) % 360;
+    else { const f = a === 'big' ? 1.2 : 1 / 1.2; if (p[3] * f < 0.25 || p[3] * f > 6) return; p[3] *= f; p[4] *= f; }
+    own();
+  }));
+}
+const at = (e) => { const r = st.getBoundingClientRect(); return [((e.clientX - r.left) * 1000) / r.width, ((e.clientY - r.top) * 500) / r.height]; };
+st.addEventListener('pointerdown', (e) => {
+  const g = e.target.closest('.t');
+  if (mode === 1) {
+    if (!g || g.dataset.ok) return;
+    const fb = G.$('#fb');
+    if (!pick) { G.feedback(fb, false, '👈 First tap a shape.'); return; }
+    if (g.dataset.k !== pick) { G.sfx('bad'); G.feedback(fb, false, `🙂 That is not a ${pick}. Try again!`); return; }
+    const i = +g.dataset.i, ps = PICS[pi][1];
+    g.outerHTML = part(ps[i], i); G.$(`.t[data-i="${i}"]`).dataset.ok = 1; G.star(); G.sfx('good'); G.feedback(fb, true, `🎉 A ${pick}!`);
+    if (!--left) { G.confetti(); G.feedback(fb, true, `🎉 Together they made ${PICS[pi][0]}!`); G.say(`Together they made ${PICS[pi][0]}!`); }
+    return;
+  }
+  sel = g ? +g.dataset.i : -1; own();
+  if (g) { const [x, y] = at(e); hold = [e.pointerId, x - mine[sel][1], y - mine[sel][2]]; }
+});
+window.addEventListener('pointermove', (e) => {
+  if (!hold || hold[0] !== e.pointerId || !mine[sel]) return;
+  const [x, y] = at(e), p = mine[sel]; p[1] = Math.max(0, Math.min(1000, x - hold[1])); p[2] = Math.max(0, Math.min(500, y - hold[2]));
+  G.$(`.t[data-i="${sel}"]`).setAttribute('transform', `translate(${p[1]} ${p[2]}) rotate(${p[6]}) scale(${p[3]} ${p[4]})`);
+});
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, () => (hold = null)));
+G.$('#m1').onclick = follow; G.$('#m2').onclick = own; follow();
+</script>
+</body>
+</html>

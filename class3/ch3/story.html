@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .page { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.6rem; align-items: center; width: 100%; max-width: 110rem; }
+  .pic { border-radius: var(--radius); overflow: hidden; line-height: 0; }
+  .text { font-family: var(--read); font-size: 2.3rem; line-height: 1.5; }
+  .s { border-radius: 0.5rem; padding: 0 0.15rem; cursor: pointer; }
+  .s.now { background: #ffd34d; }
+  .hw { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .nav { margin: 1rem 0 0.6rem; }
+  .meaning { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 60; background: var(--ink); color: #fff; font-size: 1.7rem; border-radius: 1.2rem; padding: 0.8rem 1.4rem; display: none; max-width: 90vw; }
+  .meaning b { color: var(--yellow); }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="card page" id="page"></div>
+  <div class="row nav">
+    <button class="big-btn ghost" id="prev">◀</button><span class="prompt" id="num" style="margin:0"></span><button class="big-btn ghost" id="next">▶</button>
+    <button class="big-btn green" id="read">▶ Read</button><button class="big-btn ghost" id="stop">⏹</button>
+  </div>
+  <p class="hint" style="margin:0">Tap a sentence to hear it. Tap a <span class="hw">purple word</span> to see what it means.</p>
+  <div class="meaning" id="meaning"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="shapes.js"></script>
+<script>
+G.init({ title: 'Story Time', subtitle: 'Best Friends · Let us read', back: '../../index.html#c3-ch3' });
+
+/* The story retold in short, simple sentences – read it along with the book. */
+const TV = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect width="330" height="220" rx="12" fill="#333"/><rect x="12" y="12" width="306" height="196" fill="#0c1033"/><path d="M12 150Q160 125 318 145V208H12Z" fill="#b9bdc9"/>${LANDER(150, 118, 0.6)}${FLAG(230, 80, 0.7)}</g>`;
+const S = (bg, inner) => `<svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">${bg}${inner}</svg>`;
+const PARK = '<rect width="800" height="500" fill="#cdeeff"/><path d="M0 330Q200 260 420 320T800 300V500H0z" fill="#a5dc8b"/><circle cx="710" cy="70" r="38" fill="#ffd93d"/>';
+const PLAIN = (c) => `<rect width="800" height="500" fill="${c}"/>`;
+const put = (n, x, y, s = 110) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${OBJ[n][1]}</svg>`;
+const FOUR = (m) => FR('rectangle', 120, 260, 0.95, m) + FR('circle', 310, 270, 0.95, m) + FR('square', 500, 270, 0.95, m) + FR('triangle', 690, 280, 0.95, m);
+const PAGES = [
+  { pic: S(PARK, FOUR('smile')), text: 'Circle, Square, Triangle and Rectangle were four friends. They played together every day.' },
+  { pic: S(PARK, FOUR('sad') + '<text x="400" y="110" font-size="90" text-anchor="middle">💢</text>'), text: 'One day, the friends had a fight. “I am the best!” said each one.' },
+  { pic: S(PLAIN('#fff0dc'), FR('circle', 400, 240, 1.5, 'open') + put('ball', 60, 50) + put('wheel', 60, 320) + put('clock', 630, 50) + put('chapati', 630, 320)), text: 'Circle said, “I am round and beautiful. I have no sharp edges. Children draw a smiling face with me. I am the best!”' },
+  { pic: S(PLAIN('#e4efff'), FR('square', 400, 240, 1.5, 'open') + put('window', 60, 50) + put('carrom board', 60, 320) + put('chess board', 630, 50) + put('handkerchief', 630, 320)), text: 'Square did not agree. “I have four equal sides,” said Square. “Many tasty sweets are square. I am the best!”' },
+  { pic: S(PLAIN('#e2f7ea'), FR('triangle', 400, 240, 1.5, 'open') + put('samosa', 60, 50) + put('pizza slice', 60, 320) + put('mountain', 630, 50) + put('tent', 630, 320)), text: 'Then Triangle spoke in a loud voice. “I have three sides. Children draw mountains with me. They eat yummy snacks in my shape. I am the best!”' },
+  { pic: S(PLAIN('#f3eaff'), FR('rectangle', 400, 240, 1.35, 'open') + put('door', 60, 50) + put('book', 60, 320) + put('envelope', 630, 50) + put('blackboard', 630, 320)), text: 'Rectangle laughed aloud. “I have four sides. Two are long and two are short. Books and doors have my shape. I am the best!”' },
+  { pic: S(PARK, FR('star', 160, 260, 1.2) + FR('rectangle', 370, 280, 0.65, 'sad') + FR('circle', 500, 290, 0.65, 'sad') + FR('square', 620, 290, 0.65, 'sad') + FR('triangle', 735, 290, 0.6, 'sad')), text: 'The friends could not decide who was the best. After some time, they met a star. “Please tell us who is the best!” they asked her.' },
+  { pic: S(PLAIN('#cdeeff'), `<path d="M0 420H800V500H0z" fill="#a5dc8b"/><rect x="330" y="250" width="180" height="180" fill="${COL.square}"/><path d="M300 250L420 130 540 250z" fill="${COL.triangle}"/><rect x="395" y="330" width="50" height="100" fill="${COL.rectangle}"/><circle cx="690" cy="90" r="48" fill="${COL.circle}"/><rect x="622" y="310" width="30" height="120" fill="#a9713a"/><circle cx="637" cy="270" r="66" fill="${COL.triangle}"/>` + FR('star', 150, 290, 1.1, 'open')), text: 'The star was wise. She thought for a while. “You are friends, so why should you fight?” she said. “Together, you can make beautiful pictures and patterns!”' },
+  { pic: S(PARK, FR('rectangle', 90, 280, 0.8) + FR('circle', 240, 285, 0.8) + FR('star', 400, 260, 0.95) + FR('square', 560, 285, 0.8) + FR('triangle', 710, 290, 0.75) + '<text x="400" y="110" font-size="70" text-anchor="middle">❤️</text>'), text: 'The friends understood their mistake. They promised never to fight again. They stayed best friends forever!' },
+];
+const WORDS = { fight: 'an angry quarrel', sharp: 'pointed; it can poke or cut', edges: 'the sides or borders of a thing', equal: 'the same in size', agree: 'to think the same as someone else', yummy: 'very tasty', aloud: 'in a voice that others can hear', decide: 'to choose after thinking', wise: 'able to think and give good advice', patterns: 'shapes or colours that repeat in a design', mistake: 'something wrong that we did', promised: 'said that they would surely do it', forever: 'for always' };
+let i = 0, token = 0;
+function draw() {
+  const p = PAGES[i];
+  const ss = p.text.match(/[^.?!]+[.?!]+[”"]?(\s|$)/g) || [p.text];
+  G.$('#page').innerHTML = `<div class="pic">${p.pic}</div><div class="text">${ss.map((s) => `<span class="s">${s.replace(/[A-Za-z’']+/g, (w) => (WORDS[w.toLowerCase()] ? `<span class="hw" data-w="${w.toLowerCase()}">${w}</span>` : w))}</span>`).join('')}</div>`;
+  G.$('#num').textContent = `${i + 1} / ${PAGES.length}`;
+  G.$$('.s').forEach((s, k) => (s.onclick = (e) => {
+    if (e.target.classList.contains('hw')) return showWord(e.target.dataset.w);
+    stop(); readFrom(k, true);
+  }));
+}
+function showWord(w) {
+  stop();
+  const m = G.$('#meaning');
+  m.innerHTML = `<b>${w}</b> – ${WORDS[w]}`; m.style.display = 'block';
+  G.say(w + '. ' + WORDS[w]);
+  clearTimeout(showWord.t); showWord.t = setTimeout(() => (m.style.display = 'none'), 4000);
+}
+function readFrom(k, only) {
+  const my = token, ss = G.$$('.s');
+  if (k >= ss.length) { ss.forEach((x) => x.classList.remove('now')); return; }
+  ss.forEach((x, j) => x.classList.toggle('now', j === k));
+  G.say(ss[k].textContent, { rate: 0.8, onend: () => { if (my !== token) return; if (only) ss[k].classList.remove('now'); else setTimeout(() => my === token && readFrom(k + 1), 250); } });
+}
+function stop() { token++; speechSynthesis.cancel(); G.$$('.s.now').forEach((x) => x.classList.remove('now')); }
+G.$('#prev').onclick = () => { stop(); i = Math.max(0, i - 1); draw(); };
+G.$('#next').onclick = () => { stop(); if (i < PAGES.length - 1) { i++; draw(); } else { G.star(3); G.end({ title: 'The End!', msg: 'Together, friends can do wonders!', onReplay: () => { i = 0; draw(); } }); } };
+G.$('#read').onclick = () => { stop(); readFrom(0); };
+G.$('#stop').onclick = stop;
+draw();
+</script>
+</body>
+</html>

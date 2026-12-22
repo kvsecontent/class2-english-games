@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .q .e { font-size: 6rem; line-height: 1.1; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.3rem 0 0.8rem; }
+  .choice { font-size: 2.6rem; min-width: 14rem; } .choice span { font-size: 3.4rem; vertical-align: middle; margin-right: 0.5rem; }
+  #game .feedback { margin: 0.4rem 0 0; }
+  .rule { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; width: 100%; } .rule .card { min-height: 25rem; } .rule h3 { font-size: 5rem; line-height: 1; margin: 0; } .rule .an { font-size: 5rem; line-height: 1.1; } .rule p { font-family: var(--read); font-size: 1.7rem; margin: 0.3rem 0 0.7rem; }
+  .ws { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; } .ws button { border: 0.2rem solid var(--line); border-radius: 1rem; background: #fff; font-family: var(--read); font-size: 1.7rem; font-weight: 700; min-height: 3.6rem; padding: 0.2rem 0.9rem; }
+  .gap { display: inline-block; min-width: 5rem; border-bottom: 0.25rem solid var(--ink); color: var(--purple); text-align: center; line-height: 1.2; } .gap.now { background: #fff4cc; border-color: var(--orange); border-radius: 0.5rem 0.5rem 0 0; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes" style="margin-bottom:0.8rem"><button class="big-btn purple" id="m1">👂 Listen and learn</button><button class="big-btn orange" id="m2">🕊️ Pigeon or Ant?</button><button class="big-btn green" id="m3">✏️ Fill in the blanks</button></div>
+  <p class="hint" id="hint"></p>
+  <div id="game" style="width:100%;max-width:100rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'A or An?', subtitle: 'Best Friends · Let us learn · A, B, C', back: '../../index.html#c3-ch3' });
+
+const A = [['🕊️', 'pigeon'], ['🐕', 'dog'], ['🐄', 'cow'], ['🐦', 'sparrow'], ['⭐', 'star'], ['🎈', 'balloon']], AN = [['🐜', 'ant'], ['🦅', 'eagle'], ['🥚', 'egg'], ['🍦', 'ice cream'], ['🍊', 'orange'], ['🌂', 'umbrella']];
+function learn() {
+  G.$('#hint').innerHTML = '<b>A</b> pigeon and <b>an</b> ant became friends. Listen to the <b>first sound</b>. Tap a word to hear it.';
+  const btns = (l, a) => `<div class="ws">${l.map(([e, w]) => `<button data-s="${a} ${w}">${e} <b style="color:var(--${a === 'a' ? 'blue' : 'red'})">${a}</b> ${w}</button>`).join('')}</div>`;
+  G.$('#game').innerHTML = `<div class="rule"><div class="card center"><div class="an">🕊️</div><h3 style="color:var(--blue)">a</h3><p>before words that begin with a <b>consonant sound</b></p>${btns(A, 'a')}</div>
+    <div class="card center"><div class="an">🐜</div><h3 style="color:var(--red)">an</h3><p>before words that begin with a <b>vowel sound</b> – a, e, i, o, u</p>${btns(AN, 'an')}</div></div>`;
+  G.$$('.ws button').forEach((b) => (b.onclick = () => { G.sfx('pop'); G.say(b.dataset.s); }));
+}
+/* hour and uniform show that the sound matters, not the letter. */
+const SORT = [['🍎', 'apple', 'an'], ['🍕', 'pizza', 'a'], ['🥚', 'egg', 'an'], ['🚗', 'car', 'a'], ['🌂', 'umbrella', 'an'], ['📖', 'book', 'a'], ['🦉', 'owl', 'an'], ['🔺', 'triangle', 'a'], ['🐘', 'elephant', 'an'], ['👫🏽', 'friend', 'a'],
+  ['⏰', 'hour', 'an', 'Tricky! We say “our”. The h is silent, so it is an hour.'], ['👔', 'uniform', 'a', 'Tricky! It begins with the sound “you”, so it is a uniform.']];
+function sort() {
+  G.$('#hint').innerHTML = 'Say the word aloud. Does it go to the pigeon (<b>a</b>) or the ant (<b>an</b>)?';
+  G.$('#game').innerHTML = '<div class="card" id="qz"></div>';
+  G.quiz({ el: G.$('#qz'), items: SORT, shuffleItems: false, question: ([e, w]) => `<div class="e">${e}</div><div class="t">____ ${w}</div>`,
+    options: () => [{ label: '<span>🕊️</span>a', value: 'a' }, { label: '<span>🐜</span>an', value: 'an' }], answer: (it) => it[2], onShow: (it) => G.say(it[1]), explain: (it) => it[3] || `<b>${it[2]}</b> ${it[1]}`, endMsg: 'Your ears are very sharp!' });
+}
+/* The sentences are the book's exercises A, B and C. * marks each blank. */
+const FILL = [['🐕', '* dog is barking at the postman.', ['A']], ['🐄', 'My mother gives chapattis to * cow every day.', ['a']], ['🐦', 'In summers, * sparrow builds its nest on the mango tree near our house.', ['a']],
+  ['🦅', 'I saw * eagle yesterday.', ['an']], ['🌂', 'Maya bought * umbrella for the monsoon.', ['an']], ['🍦', '* ice-cream man brings his cart in the evenings.', ['An']],
+  ['🐔🥚', '* brown hen laid * egg.', ['A', 'an']], ['🦅🏢', '* eagle sat on * building.', ['An', 'a']], ['🍑🟤🍊', 'Mary ate * apricot, * chikoo and * orange.', ['an', 'a', 'an']]];
+let f, g;
+function fill() { f = 0; G.$('#hint').innerHTML = 'Fill each blank with <b>a</b> or <b>an</b>.'; G.$('#game').innerHTML = '<div class="card center" id="fl"></div>'; ask(); }
+function ask() {
+  g = 0; const [e, s, a] = FILL[f]; let k = 0;
+  G.$('#fl').innerHTML = `<div class="progress" id="pg"></div><div class="q"><div class="e">${e}</div><div class="t">${s.replace(/\*/g, () => `<span class="gap ${k++ ? '' : 'now'}">&nbsp;</span>`)}</div></div>
+    <div class="row"><button class="choice" data-v="a"><span>🕊️</span>a</button><button class="choice" data-v="an"><span>🐜</span>an</button></div><div class="feedback" id="fb"></div>`;
+  G.progress(G.$('#pg'), f, FILL.length); G.say(s.replace(/\*/g, 'blank'));
+  G.$$('#fl .choice').forEach((b) => (b.onclick = () => {
+    if (g >= a.length) return;
+    if (b.dataset.v !== a[g].toLowerCase()) { b.classList.add('wrong'); G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Say the next word aloud. What sound do you hear first?'); setTimeout(() => b.classList.remove('wrong'), 500); return; }
+    const gs = G.$$('#fl .gap'); gs[g].textContent = a[g]; gs[g].classList.remove('now'); G.star(); G.sfx('good'); g++; G.$('#fb').textContent = '';
+    if (g < a.length) { gs[g].classList.add('now'); return; }
+    let n = 0; G.feedback(G.$('#fb'), true, '🎉 Well done!'); G.say(s.replace(/\*/g, () => a[n++]));
+    const here = G.$('#fl');
+    setTimeout(() => { if (!here.isConnected) return; if (++f < FILL.length) ask(); else G.end({ title: 'Well done!', msg: 'You can use a and an!', onReplay: fill }); }, 3200);
+  }));
+}
+G.$('#m1').onclick = learn; G.$('#m2').onclick = sort; G.$('#m3').onclick = fill;
+learn();
+</script>
+</body>
+</html>

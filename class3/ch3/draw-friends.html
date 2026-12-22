@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  canvas { width: 100%; height: 32rem; border-radius: var(--radius); display: block; touch-action: none; background: #fff; border: 0.2rem solid var(--line); }
+  .tools { display: flex; gap: 0.5rem; justify-content: center; align-items: center; margin-top: 0.7rem; flex-wrap: wrap; } .tools .cl { width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: var(--shadow); } .tools .on { outline: 0.3rem solid var(--ink); } .tools .big-btn { font-size: 1.3rem; min-width: 0; min-height: 3.4rem; padding: 0.2rem 0.9rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.7rem">Trace the dotted shapes to draw the four friends. Then give each one a face, arms and legs. Colour them!</p>
+  <div style="width:100%"><canvas id="cv"></canvas><div class="tools" id="tools"></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Draw the Four Friends', subtitle: 'Best Friends · Let us do', back: '../../index.html#c3-ch3' });
+
+const cv = G.$('#cv'), cx = cv.getContext('2d');
+let col = '#2b2140', size = 10;
+function clear() { cv.width = cv.clientWidth; cv.height = cv.clientHeight; cx.lineCap = cx.lineJoin = 'round'; }
+G.$('#tools').innerHTML = ['#2b2140', '#e63946', '#ff9f43', '#2bb673', '#2f7de1', '#8a5cf6', '#8b5a2b'].map((c) => `<button class="cl" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('')
+  + '<button class="big-btn purple" id="thick">✏️ Thin</button><button class="big-btn" id="dots">⚪ Shapes</button><button class="big-btn" id="body">🙂 With faces</button><button class="big-btn ghost" data-c="erase">🧽</button><button class="big-btn ghost" id="clr">🗑️</button>';
+G.$$('[data-c]').forEach((b) => (b.onclick = () => { col = b.dataset.c; G.$$('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); }));
+G.$('[data-c]').classList.add('on');
+G.$('#thick').onclick = (e) => { size = size === 10 ? 34 : 10; e.currentTarget.textContent = size === 10 ? '✏️ Thin' : '🖌️ Thick'; };
+G.$('#clr').onclick = clear;
+const last = new Map();
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+function stroke(a, b) { cx.globalCompositeOperation = col === 'erase' ? 'destination-out' : 'source-over'; cx.strokeStyle = col === 'erase' ? '#000' : col; cx.lineWidth = col === 'erase' ? 50 : size; cx.beginPath(); cx.moveTo(...a); cx.lineTo(b[0] + 0.1, b[1]); cx.stroke(); }
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = pos(e); last.set(e.pointerId, p); stroke(p, p); });
+window.addEventListener('pointermove', (e) => { if (!last.has(e.pointerId)) return; const p = pos(e); stroke(last.get(e.pointerId), p); last.set(e.pointerId, p); });
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, (e) => last.delete(e.pointerId)));
+
+
+/* dotted outlines of the four friends, with their names below */
+function outline(faces) {
+  clear();
+  const w = cv.width, h = cv.height, r = Math.min(w / 11, h * 0.24), y = h * 0.42;
+  cx.save(); cx.globalCompositeOperation = 'source-over'; cx.strokeStyle = '#a79fc0'; cx.fillStyle = '#7a6fa0'; cx.lineWidth = 5; cx.setLineDash([3, 14]); cx.textAlign = 'center'; cx.font = `800 ${Math.round(h * 0.06)}px "Baloo 2", sans-serif`;
+  ['Circle', 'Square', 'Triangle', 'Rectangle'].forEach((n, i) => {
+    const x = w * (0.13 + i * 0.247), P = new Path2D(); let wd = r, bt = r, fy = y;
+    if (i === 0) P.arc(x, y, r, 0, 7);
+    else if (i === 1) P.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8), wd = bt = r * 0.9;
+    else if (i === 2) P.moveTo(x, y - r * 1.1), P.lineTo(x + r * 1.15, y + r * 0.9), P.lineTo(x - r * 1.15, y + r * 0.9), P.closePath(), wd = r * 0.58, bt = r * 0.9, fy = y + r * 0.35;
+    else P.rect(x - r * 0.7, y - r * 1.2, r * 1.4, r * 2.4), wd = r * 0.7, bt = r * 1.2;
+    cx.stroke(P);
+    if (faces) {
+      const Q = new Path2D(); Q.arc(x - r * 0.25, fy - r * 0.15, r * 0.12, 0, 7); Q.moveTo(x + r * 0.37, fy - r * 0.15); Q.arc(x + r * 0.25, fy - r * 0.15, r * 0.12, 0, 7); Q.moveTo(x - r * 0.3, fy + r * 0.2); Q.quadraticCurveTo(x, fy + r * 0.55, x + r * 0.3, fy + r * 0.2);
+      [-1, 1].forEach((s) => { Q.moveTo(x + s * wd, y + r * 0.1); Q.lineTo(x + s * (wd + r * 0.35), y - r * 0.35); Q.moveTo(x + s * r * 0.3, y + bt); Q.lineTo(x + s * r * 0.3, y + bt + r * 0.45); Q.lineTo(x + s * r * 0.55, y + bt + r * 0.45); });
+      cx.stroke(Q);
+    }
+    cx.fillText(n, x, h * 0.95);
+  });
+  cx.restore();
+}
+G.$('#dots').onclick = () => { outline(false); G.sfx('pop'); }; G.$('#body').onclick = () => { outline(true); G.sfx('pop'); };
+outline(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .gr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; width: 100%; } .a { border: 0.25rem solid var(--line); border-radius: var(--radius); background: #fff; font-family: var(--read); font-size: 1.6rem; font-weight: 700; padding: 0.4rem; } .a span { display: block; font-size: 5.6rem; line-height: 1.2; } .a.on { background: #fff4cc; border-color: var(--yellow); }
+  .hello { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin-top: 0.9rem; width: 100%; min-height: 6rem; display: flex; align-items: center; justify-content: center; } .hello b, .t b { color: var(--red); }
+  .q .e { font-size: 8rem; line-height: 1.15; } .q .t { font-family: var(--read); font-size: 2.6rem; font-weight: 700; margin: 0.3rem 0 1rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+  .act { font-size: 9rem; line-height: 1.2; } .big { font-family: var(--read); font-size: 3.4rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🐾 Meet the animals</button><button class="big-btn orange" id="m2">❓ Who does it?</button><button class="big-btn green" id="m3">🎭 Act it out</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'What Do They Do?', subtitle: 'Best Friends · Fun with Words', back: '../../index.html#c3-ch3' });
+
+/* The first six animals and their action words are in the book's rhyme; duck and frog are extra. */
+const A = [['🐦', 'birds', 'chirp', 'sing'], ['🐒', 'monkeys', 'jump', 'swing'], ['🐕', 'dogs', 'run', 'bark'], ['🐈', 'cats', 'mew', 'play'], ['🐘', 'elephants', 'walk', 'raise our trunks'], ['🦁', 'lions', 'roar', 'hunt'], ['🦆', 'ducks', 'quack', 'swim'], ['🐸', 'frogs', 'croak', 'hop']];
+const line = (a) => `Hello, we are ${a[1]}! We <b>${a[2]}</b> and <b>${a[3]}</b>.`;
+const plain = (s) => s.replace(/<[^>]+>/g, '');
+function meet() {
+  G.$('#hint').innerHTML = 'Read the rhyme in your book first. Then ask, “Who are you? What do you do?” and tap an animal. The <b style="color:var(--red)">red words</b> are action words.';
+  G.$('#game').innerHTML = `<div class="gr">${A.map((a, i) => `<button class="a" data-i="${i}"><span>${a[0]}</span>${a[1]}</button>`).join('')}</div><div class="card hello" id="sy">👆 Tap an animal!</div>`;
+  G.$$('.a').forEach((b) => (b.onclick = () => { G.$$('.a').forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); const t = line(A[+b.dataset.i]); G.$('#sy').innerHTML = `<div>${t}</div>`; G.say(plain(t)); }));
+}
+const Q = [['We chirp and sing.', 'birds'], ['We jump and swing.', 'monkeys'], ['We run and bark.', 'dogs'], ['We mew in the dark.', 'cats'], ['We raise our trunks.', 'elephants'], ['We roar and hunt.', 'lions'], ['We quack and swim.', 'ducks'], ['We croak and hop.', 'frogs']];
+function who() {
+  G.$('#hint').textContent = 'Read what they do. Who are they?';
+  G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:86rem;margin:auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: Q, question: ([t]) => `<div class="t">“${t}”</div>`, options: ([, n]) => G.shuffle([A.find((a) => a[1] === n), ...G.shuffle(A.filter((a) => a[1] !== n)).slice(0, 3)]).map((a) => ({ label: `<div style="font-size:6rem;line-height:1.2">${a[0]}</div>${a[1]}`, value: a[1] })),
+    answer: (it) => it[1], onShow: (it) => G.say(it[0] + ' Who are we?'), endMsg: 'You know so many action words!' });
+}
+let deck = [];
+function act() {
+  G.$('#hint').textContent = 'One child comes to the front. Everyone asks, “Who are you? What do you do?” The child does the action and the class guesses!';
+  G.$('#game').innerHTML = '<div class="card center" style="max-width:70rem;margin:auto"><div class="act" id="ac">🎭</div><div class="big" id="bt">Ready?</div><div class="row" style="margin-top:1rem"><button class="big-btn green" id="nx">🎴 New action</button><button class="big-btn" id="sh">👀 Show the animal</button></div></div>';
+  let cur = null;
+  G.$('#nx').onclick = () => { if (!deck.length) deck = G.shuffle(A); cur = deck.pop(); G.sfx('pop'); G.$('#ac').textContent = '🎭'; G.$('#bt').textContent = `We ${cur[2]} and ${cur[3]}.`; };
+  G.$('#sh').onclick = () => { if (!cur) return; G.$('#ac').textContent = cur[0]; G.$('#bt').innerHTML = line(cur); G.say(plain(line(cur))); G.star(); cur = null; };
+}
+G.$('#m1').onclick = meet; G.$('#m2').onclick = who; G.$('#m3').onclick = act; meet();
+</script>
+</body>
+</html>

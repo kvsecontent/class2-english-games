@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 1.7fr; gap: 1rem; width: 100%; }
+  canvas { width: 100%; height: 26rem; border-radius: var(--radius); display: block; touch-action: none; background: #fff; border: 0.2rem solid var(--line); }
+  .tools { display: flex; gap: 0.35rem; justify-content: center; align-items: center; margin-top: 0.7rem; flex-wrap: wrap; } .tools .cl { width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 0.3rem solid #fff; box-shadow: var(--shadow); } .tools .on { outline: 0.3rem solid var(--ink); } .tools .big-btn { font-size: 1.1rem; min-width: 0; min-height: 3rem; padding: 0.2rem 0.6rem; }
+  .ln { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; border-bottom: 0.15rem dashed var(--line); padding: 0.3rem 0; font-family: var(--read); font-size: 1.5rem; font-weight: 700; }
+  .ln button { border: 0.2rem solid var(--line); border-radius: 0.9rem; background: #fff; font-family: var(--read); font-size: 1.35rem; font-weight: 700; min-height: 2.4rem; padding: 0 0.7rem; } .ln button.on { background: #eee6ff; border-color: var(--purple); color: var(--purple); }
+
+  .ln input { font-family: var(--read); font-size: 1.4rem; font-weight: 700; width: 14rem; border: 0.2rem solid var(--line); border-radius: 0.9rem; padding: 0 0.7rem; min-height: 2.4rem; color: var(--purple); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint" style="margin-bottom:0.7rem">Draw your friend. Then fill in the lines about your friend, read them aloud and copy them in your book.</p>
+  <div class="wrap"><div><canvas id="cv"></canvas><div class="tools" id="tools"></div></div>
+    <div class="card"><div id="lines"></div><div class="row" style="margin-top:0.6rem"><button class="big-btn green" id="read" style="font-size:1.3rem">🔊 Read my lines</button><button class="big-btn ghost" id="nx" style="font-size:1.3rem">🔁 Next child</button></div></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'My Friend', subtitle: 'Best Friends · Let us write · A, B', back: '../../index.html#c3-ch3' });
+
+const cv = G.$('#cv'), cx = cv.getContext('2d');
+let col = '#2b2140', size = 10;
+function clear() { cv.width = cv.clientWidth; cv.height = cv.clientHeight; cx.lineCap = cx.lineJoin = 'round'; }
+G.$('#tools').innerHTML = ['#2b2140', '#e63946', '#ff9f43', '#2bb673', '#2f7de1', '#8a5cf6', '#8b5a2b'].map((c) => `<button class="cl" data-c="${c}" style="background:${c}" aria-label="colour"></button>`).join('')
+  + '<button class="big-btn purple" id="thick">✏️ Thin</button><button class="big-btn ghost" data-c="erase">🧽</button><button class="big-btn ghost" id="clr">🗑️</button>';
+G.$$('[data-c]').forEach((b) => (b.onclick = () => { col = b.dataset.c; G.$$('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); }));
+G.$('[data-c]').classList.add('on');
+G.$('#thick').onclick = (e) => { size = size === 10 ? 34 : 10; e.currentTarget.textContent = size === 10 ? '✏️ Thin' : '🖌️ Thick'; };
+G.$('#clr').onclick = clear;
+const last = new Map();
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+function stroke(a, b) { cx.globalCompositeOperation = col === 'erase' ? 'destination-out' : 'source-over'; cx.strokeStyle = col === 'erase' ? '#000' : col; cx.lineWidth = col === 'erase' ? 50 : size; cx.beginPath(); cx.moveTo(...a); cx.lineTo(b[0] + 0.1, b[1]); cx.stroke(); }
+cv.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = pos(e); last.set(e.pointerId, p); stroke(p, p); });
+window.addEventListener('pointermove', (e) => { if (!last.has(e.pointerId)) return; const p = pos(e); stroke(last.get(e.pointerId), p); last.set(e.pointerId, p); });
+['pointerup', 'pointercancel'].forEach((t) => window.addEventListener(t, (e) => last.delete(e.pointerId)));
+
+
+/* H = He/She, P = His/Her; the choice in line 2 changes them everywhere. */
+const L = [['My friend’s name is', null, '.'], ['H is a', ['girl', 'boy'], '.'], ['H is', ['seven', 'eight', 'nine'], 'years old.'], ['P favourite colour is', ['red', 'blue', 'green', 'pink'], '.'], ['H likes to play', ['kho-kho', 'cricket', 'chess', 'ludo'], '.'], ['H wants to become', ['a teacher', 'a doctor', 'a pilot'], '.']];
+let got, who;
+const pn = (s) => s.replace(/^H\b/, who ? (who === 'girl' ? 'She' : 'He') : 'He/She').replace(/^P\b/, who ? (who === 'girl' ? 'Her' : 'His') : 'His/Her');
+function text(i) { const v = i ? L[i][1][got[i]] : got[0]; return `${pn(L[i][0])} ${v}${L[i][2] === '.' ? '' : ' '}${L[i][2]}`; }
+function draw() {
+  got = L.map(() => null); who = null;
+  G.$('#lines').innerHTML = L.map(([a, os, z], i) => `<div class="ln"><span style="color:var(--purple)">${i + 1}.</span><span class="pn" data-i="${i}">${pn(a)}</span> ${os ? os.map((o, k) => `<button data-i="${i}" data-k="${k}">${o}</button>`).join('') : '<input id="nm" placeholder="name" autocomplete="off" aria-label="Friend’s name">'} ${z}</div>`).join('') + '<div class="ln" style="border:0;color:var(--red)">I love my friend. ❤️</div>';
+  G.$('#nm').oninput = (e) => (got[0] = e.target.value.trim() || null);
+  G.$$('.ln button').forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, first = got[i] === null; got[i] = +b.dataset.k;
+    if (i === 1) { who = L[1][1][got[1]]; G.$$('.pn').forEach((s) => (s.textContent = pn(L[+s.dataset.i][0]))); }
+    G.$$(`.ln button[data-i="${i}"]`).forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); G.say(who ? text(i) : b.textContent);
+    if (first) { G.star(); if (!got.slice(1).includes(null)) G.confetti(); }
+  }));
+}
+G.$('#read').onclick = () => { const t = L.map((_, i) => (got[i] === null || (!who && i) ? '' : text(i))).filter(Boolean).join(' '); G.say(t ? t + ' I love my friend.' : 'Fill in the lines first.'); };
+G.$('#nx').onclick = () => { clear(); draw(); };
+clear(); draw();
+</script>
+</body>
+</html>

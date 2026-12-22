@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .q .ob { width: 9.5rem; } .q .t { font-family: var(--read); font-size: 2.4rem; font-weight: 700; margin: 0.2rem 0 0.9rem; } .choice { font-family: var(--read); font-size: 2.1rem; }
+  .mt { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 8rem; width: 100%; max-width: 84rem; margin: auto; } .w { border: 0.25rem solid var(--line); border-radius: 1.2rem; background: #fff; font-family: var(--read); font-size: 2.1rem; font-weight: 700; min-height: 3.7rem; display: flex; align-items: center; justify-content: center; gap: 1rem; } .w .ob { width: 3.3rem; } .w.sel { border-color: var(--orange); background: #fff4cc; } .w.done { border-color: var(--green); background: #dff7e8; }
+  .cols { display: grid; grid-template-columns: 1.3fr 1.4fr; gap: 1rem; } .cols h3 { margin: 0 0 0.5rem; font-size: 1.7rem; color: var(--purple); } .os { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .o { border: 0.2rem solid var(--line); border-radius: 1rem; background: #fff; font-family: var(--read); font-size: 1.5rem; font-weight: 700; min-height: 3rem; padding: 0 0.6rem; line-height: 1.2; } .o.on { background: #fff4cc; border-color: var(--yellow); }
+  .sen { font-family: var(--read); font-size: 2rem; font-weight: 700; margin: 0.7rem 0; } .sen u { color: var(--purple); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes"><button class="big-btn purple" id="m1">🪀 Name the plaything</button><button class="big-btn orange" id="m2">🔤 Hindi and English</button><button class="big-btn green" id="m3">💬 My favourite game</button></div>
+  <p class="hint" id="hint"></p><div id="game" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Playthings', subtitle: 'Unit 2 · Toys and Games', back: '../../index.html#c3-ch3' });
+
+const W = (s) => `<svg viewBox="0 0 100 100" class="ob" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+const mar = (x, y, c) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}" stroke="#333" stroke-width="2"/><path d="M${x - 8} ${y - 2}q8 -8 16 2" fill="none" stroke="#fff" stroke-width="3"/>`;
+/* marbles, a top and a skipping rope are in the book; the others are extra. */
+const T = [
+  ['marbles', 'कंचे', mar(26, 30, '#2f7de1') + mar(58, 24, '#2bb673') + mar(80, 50, '#e63946') + mar(48, 54, '#ffb703') + mar(24, 72, '#8a5cf6') + mar(64, 80, '#13b5b1')],
+  ['a top', 'लट्टू', '<path d="M18 34Q50 14 82 34 80 56 50 82 20 56 18 34z" fill="#e63946" stroke="#333" stroke-width="3"/><path d="M19 42Q50 56 81 42M27 57Q50 68 73 57" fill="none" stroke="#ffc93c" stroke-width="6"/><path d="M50 82V95M50 24V12" stroke="#333" stroke-width="5"/>'],
+  ['a skipping rope', 'रस्सी', '<path d="M24 62C-10 10 60 -6 50 40S110 50 78 64" fill="none" stroke="#e0a030" stroke-width="5"/><path d="M24 62L30 88M78 64L70 90" stroke="#e63946" stroke-width="11"/>'],
+  ['a kite', 'पतंग', '<path d="M50 6L84 44 50 80 16 44z" fill="#ff4f79" stroke="#333" stroke-width="3"/><path d="M50 6V80M16 44H84" stroke="#333" stroke-width="2.5"/><path d="M50 80q12 8 0 16" fill="none" stroke="#333" stroke-width="3"/>'],
+  ['a ball', 'गेंद', '<circle cx="50" cy="50" r="38" fill="#ff8a3d" stroke="#333" stroke-width="3"/><path d="M14 40Q50 60 86 40M50 12V88" fill="none" stroke="#fff" stroke-width="5"/>'],
+  ['a swing', 'झूला', '<path d="M14 92L28 10H72L86 92" fill="none" stroke="#8a5cf6" stroke-width="6"/><path d="M40 10V66M60 10V66" stroke="#555" stroke-width="3"/><rect x="33" y="64" width="34" height="9" rx="3" fill="#e63946"/>'],
+];
+const bare = (n) => n.replace(/^an? /, '');
+function naming() {
+  G.$('#hint').textContent = 'What is it? Tap its name, then write the name in your book.';
+  G.$('#game').innerHTML = '<div class="card" id="qz" style="max-width:80rem;margin:auto"></div>';
+  G.quiz({ el: G.$('#qz'), items: T, shuffleItems: false, question: (t) => `${W(t[2])}<div class="t">${t[0] === 'marbles' ? 'These are ____.' : 'This is ____.'}</div>`,
+    options: (t) => G.shuffle([t, ...G.shuffle(T.filter((x) => x !== t)).slice(0, 2)]).map((x) => ({ label: x[0], value: x[0] })), answer: (t) => t[0], onShow: (t) => G.say(t[0] === 'marbles' ? 'What are these?' : 'What is this?'), explain: (t) => (t[0] === 'marbles' ? 'These are marbles.' : `This is ${t[0]}.`), endMsg: 'You know your playthings!' });
+}
+function match() {
+  let l = null, n = 0;
+  G.$('#hint').textContent = 'Tap a Hindi word, then its English word. What do you call it in your own language?';
+  const R = G.shuffle(T), Lf = G.shuffle(T);
+  G.$('#game').innerHTML = `<div class="mt">${Lf.map((t, i) => `<button class="w l" data-w="${t[0]}">${t[1]}</button><button class="w r" data-w="${R[i][0]}">${W(R[i][2])}${bare(R[i][0])}</button>`).join('')}</div><div class="feedback" id="fb"></div>`;
+  G.$$('.w.l').forEach((b) => (b.onclick = () => { if (b.classList.contains('done')) return; l = b; G.$$('.w.l').forEach((x) => x.classList.toggle('sel', x === b)); G.sfx('pop'); }));
+  G.$$('.w.r').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('done')) return;
+    if (!l) { G.feedback(G.$('#fb'), false, '👈 First tap a Hindi word.'); return; }
+    if (l.dataset.w !== b.dataset.w) { G.sfx('bad'); G.feedback(G.$('#fb'), false, '🙂 Try again!'); return; }
+    [l, b].forEach((x) => { x.classList.remove('sel'); x.classList.add('done'); }); G.feedback(G.$('#fb'), true, `${l.textContent} = ${bare(b.dataset.w)}`); l = null; G.star(); G.sfx('good'); G.say(bare(b.dataset.w));
+    if (++n === T.length) setTimeout(() => b.isConnected && G.end({ title: 'Well done!', msg: 'You know the names in two languages!', onReplay: match }), 1600);
+  }));
+}
+const WHERE = ['in the park', 'in front of my house', 'on the school ground', 'at home', 'on the terrace', 'in the lane'], GAME = ['marbles', 'hopscotch', 'kho-kho', 'cricket', 'hide and seek', 'spinning tops', 'kabaddi', 'ludo'];
+function mine() {
+  const v = [null, null];
+  G.$('#hint').textContent = 'Where do you usually play? What is your favourite game? If you were in the picture, which game would you play?';
+  const col = (a, c) => `<div class="os">${a.map((o, i) => `<button class="o" data-c="${c}" data-i="${i}">${o}</button>`).join('')}</div>`;
+  G.$('#game').innerHTML = `<div class="cols"><div class="card"><h3>I usually play …</h3>${col(WHERE, 0)}</div><div class="card"><h3>My favourite game is …</h3>${col(GAME, 1)}</div></div><div class="card sen" id="sen"></div><div class="row"><button class="big-btn green" id="hr">🔊 Hear it</button><button class="big-btn ghost" id="nx">🔁 Next child</button></div>`;
+  const txt = (u) => { const f = (x) => (x === null ? '______' : u ? `<u>${x}</u>` : x); return `I usually play ${f(v[0])}. My favourite game is ${f(v[1])}.`; };
+  const show = () => (G.$('#sen').innerHTML = txt(true));
+  G.$$('.o').forEach((b) => (b.onclick = () => { const c = +b.dataset.c, full = !v.includes(null); v[c] = b.textContent; G.$$(`.o[data-c="${c}"]`).forEach((x) => x.classList.toggle('on', x === b)); G.sfx('pop'); show(); if (!v.includes(null)) { G.say(txt()); if (!full) G.star(2); } }));
+  G.$('#hr').onclick = () => G.say(txt().replace(/_+/g, 'blank')); G.$('#nx').onclick = mine; show();
+}
+G.$('#m1').onclick = naming; G.$('#m2').onclick = match; G.$('#m3').onclick = mine; naming();
+</script>
+</body>
+</html>
