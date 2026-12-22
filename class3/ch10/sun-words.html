@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .eq { display: flex; align-items: center; justify-content: center; gap: 1rem; font-family: var(--read); font-size: 3.6rem; font-weight: 700; margin: 0.6rem 0 1.2rem; flex-wrap: wrap; }
+  .eq .a { background: #e7f1ff; border-radius: 1rem; padding: 0.2rem 1rem; }
+  .eq .b { min-width: 9rem; border-radius: 1rem; padding: 0.2rem 1rem; border: 0.3rem dashed var(--orange); color: var(--orange); }
+  .eq .n { min-width: 12rem; color: var(--green); }
+  .q .clue { font-size: 6.5rem; line-height: 1; }
+  .q .clue.hide { filter: blur(0.5rem); }
+  .q .mean { font-size: 1.7rem; font-weight: 700; color: var(--purple); }
+  .choice { font-family: var(--read); }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Look at the blurry picture. Add a word to <b>sun</b> to make the new word!</p>
+  <div class="card" id="game" style="width:100%;max-width:80rem"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Sun Words', subtitle: 'Night · Let us learn · B', back: '../../index.html#c3-ch10' });
+
+/* The book's seven words: light, flower, rays, set, rise, glasses, day. */
+const ITEMS = [
+  { a: 'sun', b: 'light', e: '🏞️', m: 'the light that comes from the Sun' },
+  { a: 'sun', b: 'flower', e: '🌻', m: 'a big yellow flower' },
+  { a: 'sun', b: 'rays', e: '🔆', m: 'lines of light from the Sun' },
+  { a: 'sun', b: 'set', e: '🌇', m: 'when the Sun goes down in the evening' },
+  { a: 'sun', b: 'rise', e: '🌄', m: 'when the Sun comes up in the morning' },
+  { a: 'sun', b: 'glasses', e: '🕶️', m: 'dark glasses we wear in bright light' },
+  { a: 'sun', b: 'day', e: '📅', m: 'the day after Saturday – we write it with a capital S: Sunday' },
+];
+const FRIENDS = ITEMS.map((x) => x.b);
+
+G.quiz({
+  el: G.$('#game'),
+  items: ITEMS,
+  question: (it) => `<div class="clue hide">${it.e}</div>
+    <div class="mean">${it.m}</div>
+    <div class="eq"><span class="a">${it.a}</span>+<span class="b">?</span>=<span class="n">?</span></div>`,
+  options: () => G.shuffle(FRIENDS).map((f) => ({ label: f, value: f })),
+  answer: (it) => it.b,
+  onShow: (it, el) => {
+    G.say(it.m + '. sun, and which word?');
+    G.$$('.choice', el).forEach((btn) => btn.addEventListener('click', () => {
+      if (!btn.classList.contains('right')) return;
+      G.$('.b', el).textContent = it.b;
+      G.$('.n', el).textContent = it.b === 'day' ? 'Sunday' : it.a + it.b;
+      G.$('.clue', el).classList.remove('hide');
+    }));
+  },
+  explain: (it) => `sun + ${it.b} = <b>${it.b === 'day' ? 'Sunday' : 'sun' + it.b}</b>`,
+  endMsg: 'You made seven sun words!',
+});
+</script>
+</body>
+</html>

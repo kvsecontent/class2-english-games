@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.1rem; width: 100%; max-width: 104rem; background: linear-gradient(#4aa8f0, #cfeeff); border-radius: 2rem; padding: 1.6rem; }
+  .wd { border: 0; background: rgba(255, 255, 255, 0.92); border-radius: 1.2rem; font-family: var(--read); font-size: 2.2rem; font-weight: 700; min-height: 7.6rem; color: var(--ink); position: relative; display: flex; gap: 0.5rem; align-items: center; justify-content: center; line-height: 1; }
+  .wd span { font-size: 2.4rem; display: none; }
+  .wd.yes span, .wd.no span { display: block; }
+  .wd.yes::after { content: ''; position: absolute; inset: 0.3rem; border: 0.4rem solid var(--red); border-radius: 50%; animation: pop 0.35s; }
+  .wd.no { opacity: 0.5; animation: shake 0.4s; }
+  .count { font-size: 1.8rem; font-weight: 800; margin-top: 0.8rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Read each word. Tap it to <b>circle</b> the words that are found in the sky.</p>
+  <div class="grid" id="grid"></div>
+  <div class="count" id="count"></div>
+  <div class="feedback" id="fb"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'In the Sky', subtitle: 'Night · Let us learn · A', back: '../../index.html#c3-ch10' });
+
+/* The book's fourteen words; 1 = found in the sky. */
+const WORDS = [['Stars', '✨', 1], ['Storm', '⛈️', 1], ['Store', '🏪', 0], ['Stain', '👕', 0], ['Sun', '🌞', 1], ['Bicycle', '🚲', 0], ['Moon', '🌙', 1], ['Rain', '🌧️', 1], ['Clouds', '☁️', 1], ['Flowers', '🌸', 0], ['Rainbow', '🌈', 1], ['Monkeys', '🐒', 0], ['Computer', '💻', 0], ['Shoes', '👟', 0]];
+const TOTAL = WORDS.filter((w) => w[2]).length;
+function build() {
+  let found = 0;
+  const show = () => (G.$('#count').textContent = `⭕ ${found} of ${TOTAL} found`);
+  G.$('#fb').textContent = '';
+  G.$('#grid').innerHTML = G.shuffle(WORDS).map(([w, e, ok]) => `<button class="wd" data-w="${w}" data-ok="${ok}"><span>${e}</span>${w}</button>`).join('');
+  show();
+  G.$$('.wd').forEach((b) => (b.onclick = () => {
+    if (b.classList.contains('yes') || b.classList.contains('no')) return;
+    if (b.dataset.ok === '1') {
+      b.classList.add('yes'); found++; show(); G.star(); G.sfx('good'); G.say(b.dataset.w); G.$('#fb').textContent = '';
+      if (found === TOTAL) setTimeout(() => G.end({ title: 'Sky star!', msg: 'You found all the sky words.', onReplay: build }), 1200);
+    } else { b.classList.add('no'); G.sfx('bad'); G.feedback(G.$('#fb'), false, `${b.dataset.w} – not in the sky!`); }
+  }));
+}
+build();
+</script>
+</body>
+</html>

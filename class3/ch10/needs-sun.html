@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-bottom: 1rem; min-height: 9.4rem; }
+  .chip { border: 0; border-radius: 1.2rem; background: #fff; box-shadow: var(--shadow); font-family: var(--read); font-size: 1.9rem; font-weight: 700; padding: 0.4rem 1.1rem; min-height: 4.2rem; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); line-height: 1; }
+  .chip span { font-size: 2.6rem; }
+  .bins { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; width: 100%; max-width: 100rem; }
+  .bin { border-radius: 2rem; padding: 0.8rem; min-height: 19rem; border: 0.35rem solid; display: flex; flex-wrap: wrap; gap: 0.6rem; align-content: flex-start; justify-content: center; }
+  .bin h3 { width: 100%; margin: 0; font-size: 2rem; }
+  .bin .chip { box-shadow: none; font-size: 1.6rem; min-height: 3.4rem; }
+  .bin.nope { animation: shake 0.4s; }
+  .why { font-family: var(--read); font-size: 2rem; font-weight: 700; min-height: 3.2rem; margin-top: 0.8rem; color: #117a4a; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <p class="hint">Which of these need the Sun? Drag each one to a box (or tap it, then the box). First say <b>why</b>!</p>
+  <div class="bank" id="bank"></div>
+  <div class="bins">
+    <div class="bin" data-k="1" style="border-color:#f7b500;background:#fff7d6"><h3 style="color:#b07a00">🌞 Needs the Sun</h3></div>
+    <div class="bin" data-k="0" style="border-color:#9aa3b5;background:#f1f3f8"><h3 style="color:#5b6478">🚫 Does not need the Sun</h3></div>
+  </div>
+  <div class="why" id="why"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Who Needs the Sun?', subtitle: 'Night · Let us think · A2', back: '../../index.html#c3-ch10' });
+
+/* The first five are the book's; the last three are extra. */
+const ITEMS = [
+  ['sunflower', '🌻', 1, 'A sunflower needs sunlight to grow.'],
+  ['toys', '🧸', 0, 'Toys are not living things. They do not grow.'],
+  ['plants', '🌱', 1, 'Plants need sunlight to make their food.'],
+  ['table', '<svg viewBox="0 0 60 44" width="1.2em" height=".9em"><path d="M4 6h52v8H4z" fill="#a8683a"/><path d="M12 14v28M48 14v28" stroke="#8b5a2b" stroke-width="6"/></svg>', 0, 'A table is not a living thing.'],
+  ['children', '🧒🏽', 1, 'Children need the Sun for light, warmth and strong bones.'],
+  ['shoes', '👟', 0, 'Shoes are not living things.'],
+  ['birds', '🐦', 1, 'Birds need the Sun for light and warmth.'],
+  ['mango tree', '🌳', 1, 'A mango tree needs sunlight to give us fruit.'],
+];
+function build() {
+  G.$$('.bin .chip').forEach((c) => c.remove());
+  G.$('#why').textContent = '';
+  G.$('#bank').innerHTML = G.shuffle(ITEMS.map((x, i) => [...x, i])).map(([w, e, , , i]) => `<button class="chip" data-i="${i}"><span>${e}</span>${w}</button>`).join('');
+  let done = 0;
+  // clone the boxes so a replay does not keep the old tap listeners
+  G.$$('.bin').forEach((b) => b.replaceWith(b.cloneNode(true)));
+  G.tapDrag(G.$$('#bank .chip'), G.$$('.bin'), (chip, bin) => {
+    const [, , need, why] = ITEMS[chip.dataset.i];
+    if (String(need) === bin.dataset.k) {
+      chip.dataset.locked = 1; bin.append(chip);
+      G.sfx('good'); G.star(); G.$('#why').textContent = '💡 ' + why;
+      G.say(why);
+      if (++done === ITEMS.length) setTimeout(() => G.end({ title: 'Sunny work!', msg: 'All living things need the Sun.', onReplay: build }), 3200);
+    } else { bin.classList.add('nope'); G.sfx('bad'); setTimeout(() => bin.classList.remove('nope'), 450); }
+  });
+}
+build();
+</script>
+</body>
+</html>

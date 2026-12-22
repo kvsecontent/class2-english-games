@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .wrap { display: grid; grid-template-columns: 1.7fr 1fr; gap: 1.2rem; width: 100%; align-items: stretch; }
+  .room { border-radius: var(--radius); overflow: hidden; border: 0.25rem solid var(--line); }
+  .room svg { width: 100%; display: block; }
+  .o { cursor: pointer; }
+  .o.yes { animation: glow 0.5s alternate 6; }
+  .o.no { opacity: 0.35; }
+  @keyframes glow { to { filter: drop-shadow(0 0 14px #ff8a00) brightness(1.15); } }
+  .clue { gap: 0.7rem; justify-content: flex-start; }
+  .clue .spy { font-size: 4.4rem; line-height: 1; }
+  .clue .c { font-family: var(--read); font-size: 1.8rem; font-weight: 700; background: #fff4cc; border-radius: 1rem; padding: 0.5rem 1rem; width: 100%; animation: pop 0.35s; }
+  .big { font-family: var(--read); font-size: 2.6rem; font-weight: 700; min-height: 6.5rem; display: flex; align-items: center; justify-content: center; }
+  .pal { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-bottom: 0.6rem; }
+  .pal button { border: 0.25rem solid var(--line); border-radius: 1.2rem; min-width: 7rem; min-height: 3.8rem; font-size: 1.6rem; font-weight: 800; font-family: var(--head); color: #fff; padding: 0.3rem 1rem; }
+  .pal button.l { background: #fff; color: var(--ink); }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mGuess">🔎 Guess my object</button>
+    <button class="big-btn orange" id="mSpy">🕵️ You be the Spy</button>
+  </div>
+  <div id="area" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'I Spy!', subtitle: 'Night · Let us do · Let us play a game', back: '../../index.html#c3-ch10' });
+const area = G.$('#area');
+
+/* name: [colour, use clue, drawing]. Two objects share most colours, so extra clues matter – as in the real game. */
+const OBJ = {
+  curtain: ['pink', 'It hangs at the window.', '<path d="M95 70h90q-10 120 5 230H95z M405 70h-90q10 120-5 230h95z" fill="#ff7ab0"/><rect x="80" y="58" width="340" height="16" rx="8" fill="#a8683a"/>'],
+  clock: ['white', 'It tells us the time.', '<circle cx="560" cy="130" r="58" fill="#fff" stroke="#3a3350" stroke-width="10"/><path d="M560 130V92M560 130l26 16" stroke="#3a3350" stroke-width="8" stroke-linecap="round"/>'],
+  shelf: ['brown', 'We keep things on it.', '<rect x="690" y="200" width="270" height="22" rx="5" fill="#8b5a2b"/>'],
+  books: ['blue', 'We read them.', '<rect x="715" y="112" width="30" height="88" fill="#2f7de1"/><rect x="749" y="100" width="30" height="100" fill="#1d5fb8"/><rect x="783" y="118" width="30" height="82" fill="#4b95f0"/>'],
+  plant: ['green', 'It is a living thing. It needs the Sun.', '<path d="M890 150q-60-20-45-75 45 15 45 75q0-65 48-80 14 60-48 80z" fill="#2bb673"/><path d="M890 152v10" stroke="#1d8a55" stroke-width="8"/><path d="M856 158h68l-10 42h-48z" fill="#f4f1ea" stroke="#d8d0c0" stroke-width="3"/>'],
+  lamp: ['yellow', 'It gives us light at night.', '<path d="M560 330l22-72h66l22 72z" fill="#ffc93c"/><path d="M615 330v66M585 398h60" stroke="#6b6280" stroke-width="10" stroke-linecap="round"/>'],
+  apple: ['red', 'We can eat it.', '<path d="M760 352c-16-14-44-6-42 20 2 22 24 34 42 26 18 8 40-4 42-26 2-26-26-34-42-20z" fill="#e63946"/><path d="M760 352q0-16 10-22" stroke="#6b3e12" stroke-width="6" fill="none"/>'],
+  table: ['brown', 'It has four legs. We work on it.', '<rect x="520" y="400" width="340" height="24" rx="6" fill="#a8683a"/><path d="M548 424v150M832 424v150" stroke="#8b5a2b" stroke-width="22"/>'],
+  chair: ['blue', 'We sit on it.', '<rect x="330" y="330" width="24" height="250" fill="#1d5fb8"/><rect x="330" y="330" width="120" height="30" rx="10" fill="#2f7de1"/><rect x="330" y="376" width="120" height="24" rx="10" fill="#2f7de1"/><rect x="426" y="330" width="24" height="140" fill="#1d5fb8"/><rect x="318" y="460" width="150" height="28" rx="8" fill="#2f7de1"/><rect x="438" y="480" width="22" height="100" fill="#1d5fb8"/>'],
+  ball: ['red', 'It is round. We play with it.', '<circle cx="230" cy="560" r="46" fill="#e63946"/><path d="M190 540q40 26 80 0" stroke="#fff" stroke-width="8" fill="none"/>'],
+  bag: ['green', 'We carry our books in it to school.', '<rect x="640" y="478" width="120" height="112" rx="22" fill="#2bb673"/><path d="M672 480q0-30 28-30t28 30" stroke="#1d8a55" stroke-width="10" fill="none"/><rect x="662" y="530" width="76" height="42" rx="8" fill="#1d8a55"/>'],
+  bucket: ['yellow', 'We fill water in it.', '<path d="M60 480h110l-16 106H76z" fill="#ffc93c"/><path d="M62 480q53-66 106 0" stroke="#6b6280" stroke-width="7" fill="none"/>'],
+};
+const ROOM = `<svg viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg"><rect width="1000" height="450" fill="#fdf0d5"/><rect y="450" width="1000" height="170" fill="#e2c39a"/>
+  <rect x="120" y="70" width="260" height="210" fill="#bfe6ff" stroke="#fff" stroke-width="12"/><path d="M250 70v210M120 175h260" stroke="#fff" stroke-width="8"/>
+  ${Object.entries(OBJ).map(([k, o]) => `<g class="o" data-k="${k}">${o[2]}</g>`).join('')}</svg>`;
+const clean = (k) => (k === 'books' ? 'the books' : `the ${k}`);
+
+function guess() {
+  const order = G.shuffle(Object.keys(OBJ)).slice(0, 6);
+  let r = 0, shown = 0, busy = false;
+  area.innerHTML = `<div class="wrap"><div class="room">${ROOM}</div><div class="card center clue" id="clue"></div></div>`;
+  const clues = (k) => [`I spy with my little eye something that is <u>${OBJ[k][0]}</u>!`, `It begins with the letter <u>${k[0].toUpperCase()}</u>.`, OBJ[k][1]];
+  function addClue() {
+    const c = clues(order[r])[shown++];
+    G.$('#cs').insertAdjacentHTML('beforeend', `<div class="c">${c}</div>`);
+    if (shown >= 3) G.$('#more').disabled = true;
+    G.say(c.replace(/<[^>]+>/g, ''));
+  }
+  function round() {
+    if (r >= order.length) { G.end({ title: 'Super Spy!', msg: 'You found every object. Now you be the Spy!', onReplay: guess }); return; }
+    shown = 0; busy = false;
+    G.$$('.o').forEach((o) => o.classList.remove('yes', 'no'));
+    G.$('#clue').innerHTML = `<div class="progress" id="pg"></div><div class="spy">🕵️</div><div id="cs" class="center" style="gap:.6rem;width:100%"></div><button class="big-btn orange" id="more">💡 One more clue</button><div class="feedback" id="fb"></div>`;
+    G.progress(G.$('#pg'), r, order.length);
+    G.$('#more').onclick = addClue;
+    addClue();
+  }
+  G.$$('.o').forEach((o) => (o.onclick = () => {
+    if (busy) return;
+    const k = o.dataset.k, t = order[r];
+    if (k === t) {
+      busy = true; o.classList.add('yes'); G.star(4 - shown); G.sfx('good');
+      G.feedback(G.$('#fb'), true, `🎉 Yes! It is ${clean(k)}.`);
+      G.say(`Yes! It is ${clean(k)}.`);
+      r++; setTimeout(round, 2800);
+    } else {
+      o.classList.add('no'); G.sfx('bad'); setTimeout(() => o.classList.remove('no'), 700);
+      G.feedback(G.$('#fb'), false, OBJ[k][0] === OBJ[t][0] ? `Yes, it is ${OBJ[k][0]} – but not my object!` : `Not ${clean(k)}. Try again!`);
+    }
+  }));
+  round();
+}
+
+/* For the real classroom: the child who is the Spy picks clues, and the board says them. */
+const PAL = { red: '#e63946', blue: '#2f7de1', green: '#2bb673', yellow: '#e0a800', brown: '#8b5a2b', black: '#222', orange: '#ff8a3d', pink: '#ef5da8', white: '#a9a9b8' };
+const MORE = ['big', 'small', 'round', 'long', 'soft', 'hard', 'on the wall', 'near the door'];
+function spy() {
+  area.innerHTML = `<div class="center"><p class="hint">Spy, secretly choose something in <b>your classroom</b>. Tap its colour. If it is tricky, tap more clues. The child who guesses right is the new Spy!</p>
+    <div class="card big" id="big" style="width:100%;max-width:92rem;margin-bottom:1rem">🕵️ I spy with my little eye …</div>
+    <div class="pal">${Object.entries(PAL).map(([c, h]) => `<button data-c="${c}" style="background:${h}">${c}</button>`).join('')}</div>
+    <div class="pal">${MORE.map((m) => `<button class="l" data-c="${m}">${m}</button>`).join('')}</div>
+    <button class="big-btn green" id="got">🎉 Guessed! New Spy</button></div>`;
+  let cs = [];
+  const idle = '🕵️ I spy with my little eye …';
+  G.$$('.pal button').forEach((b) => (b.onclick = () => {
+    if (cs.includes(b.dataset.c)) return;
+    cs.push(b.dataset.c); G.sfx('pop');
+    const t = `I spy with my little eye something that is ${cs.length > 1 ? cs.slice(0, -1).join(', ') + ' and ' + cs.at(-1) : cs[0]}!`;
+    G.$('#big').textContent = '🕵️ ' + t; G.say(t);
+  }));
+  G.$('#got').onclick = () => { cs = []; G.$('#big').textContent = idle; G.star(); G.sfx('win'); G.confetti(20); G.say('Well done! You are the new Spy.'); };
+}
+G.$('#mGuess').onclick = guess;
+G.$('#mSpy').onclick = spy;
+guess();
+</script>
+</body>
+</html>

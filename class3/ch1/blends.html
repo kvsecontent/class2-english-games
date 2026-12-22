@@ -44,7 +44,7 @@ function sayMode() {
   area.innerHTML = `<p class="hint">Tap a word. Listen and repeat. Then make a sentence with it!</p>
     <div class="cols">${Object.entries(SETS).map(([b, s]) => `<div class="col">
       <h3 style="background:${s.c}">${b}</h3>
-      ${s.words.map(([w, e]) => `<button class="word" data-w="${w}"><span>${e}</span><b>${w.slice(0, 2)}</b>${w.slice(2)}</button>`).join('')}
+      ${s.words.map(([w, e]) => `<button class="word" data-w="${w}"><span>${e}</span><div><b>${w.slice(0, 2)}</b>${w.slice(2)}</div></button>`).join('')}
     </div>`).join('')}</div>
     <p class="say-sent">💬 Example: <i>This is a green crayon. I can play the drum.</i></p>`;
   G.$$('.word', area).forEach((b) => (b.onclick = () => G.say(b.dataset.w, { rate: 0.65 })));

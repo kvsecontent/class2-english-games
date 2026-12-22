@@ -79,7 +79,7 @@ const CHAPTERS3 = [
   },
   ...Array.from({ length: 6 }, (_, i) => ({ n: i + 3, title: 'Coming soon', sections: [] })),
   {
-    n: 9, unit: 'A story by Sudha Murty', title: 'Madhu’s Wish',
+    n: 9, unit: 'Unit 3 · Good Food', title: 'Madhu’s Wish',
     sections: [
       { key: 'recite', name: '📖 Let us read', games: [
         { href: 'class3/ch9/story.html', ic: '🌳', t: 'Story Time', d: 'Read and listen: Madhu’s Wish' },
@@ -112,5 +112,38 @@ const CHAPTERS3 = [
       ]},
     ],
   },
-  ...Array.from({ length: 3 }, (_, i) => ({ n: i + 10, title: 'Coming soon', sections: [] })),
+  {
+    n: 10, unit: 'Unit 4 · The Sky', title: 'Night',
+    sections: [
+      { key: 'listen', name: '🖼️ Picture reading', games: [
+        { href: 'class3/ch10/street.html', ic: '🏘️', t: 'On the Street', d: 'Look, tap, and answer the questions' },
+      ]},
+      { key: 'recite', name: '🎵 Let us recite', games: [
+        { href: 'class3/ch10/poem.html', ic: '🌙', t: 'Poem Time', d: 'Read “Night” and watch the sky change' },
+        { href: 'class3/ch10/rhyme.html', ic: '🎶', t: 'Finish the Poem', d: 'bright – night · hill – still' },
+      ]},
+      { key: 'think', name: '💭 Let us think', games: [
+        { href: 'class3/ch10/poem-quiz.html', ic: '❓', t: 'Poem Quiz', d: 'Where does the Sun go?' },
+        { href: 'class3/ch10/needs-sun.html', ic: '🌻', t: 'Who Needs the Sun?', d: 'sunflower · toys · plants · table' },
+        { href: 'class3/ch10/sky-talk.html', ic: '🌅', t: 'Look at the Sky', d: 'Sunrise, day, sunset, night – let us talk' },
+      ]},
+      { key: 'play', name: '🕵️ Let us do', games: [
+        { href: 'class3/ch10/i-spy.html', ic: '🔎', t: 'I Spy!', d: 'I spy something that is blue!' },
+      ]},
+      { key: 'speak', name: '🗣️ Let us speak', games: [
+        { href: 'class3/ch10/blends.html', ic: '⭐', t: 'sp · st · sk', d: 'I spy a few stars in the sky' },
+      ]},
+      { key: 'read', name: '📚 Let us learn', games: [
+        { href: 'class3/ch10/sky-words.html', ic: '☁️', t: 'In the Sky', d: 'Circle the words found in the sky' },
+        { href: 'class3/ch10/sun-words.html', ic: '🌞', t: 'Sun Words', d: 'sun + light = sunlight' },
+      ]},
+      { key: 'tug', name: '🪢 Tug of War', games: [
+        { href: 'class3/ch10/tug-of-war.html', ic: '🪢', t: 'Tug of War', d: 'Two players – each right answer pulls the rope!' },
+      ]},
+      { key: 'play', name: '🏁 Class challenge', games: [
+        { href: 'class3/ch10/sun-moon-race.html', ic: '🏆', t: 'Sun and Moon Race', d: 'Team A vs Team B – whole chapter quiz' },
+      ]},
+    ],
+  },
+  ...Array.from({ length: 2 }, (_, i) => ({ n: i + 11, title: 'Coming soon', sections: [] })),
 ];

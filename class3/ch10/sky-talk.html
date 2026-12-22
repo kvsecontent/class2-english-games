@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; width: 100%; align-items: start; }
+  #sky { border-radius: var(--radius); overflow: hidden; aspect-ratio: 8 / 5; border: 0.25rem solid var(--line); }
+  #time { width: 100%; touch-action: none; }
+  #time { -webkit-appearance: none; appearance: none; background: linear-gradient(90deg, #1b2a6b 0 18%, #ff9e6d 27%, #4aa8f0 36% 64%, #ff7e50 74%, #1b2a6b 82%); border-radius: 2rem; height: 1.6rem; margin: 1rem 0; }
+  #time::-webkit-slider-thumb { -webkit-appearance: none; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: #ffc93c; border: 0.3rem solid #fff; box-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.45); }
+  .qcard .big-btn { font-size: 1.4rem; padding-left: 1.1rem; padding-right: 1.1rem; }
+  .times { gap: 0.6rem; } .times .big-btn { font-size: 1.4rem; }
+  .cols { display: flex; gap: 0.6rem; justify-content: center; margin-top: 0.7rem; min-height: 3.2rem; flex-wrap: wrap; }
+  .cols span { border-radius: 1rem; padding: 0.3rem 1rem; font-weight: 800; font-size: 1.4rem; color: #fff; }
+  .qcard { gap: 0.9rem; min-height: 32rem; justify-content: center; text-align: center; }
+  .qcard .emo { font-size: 5rem; line-height: 1.1; }
+  .qcard .qq { font-family: var(--read); font-size: 2.3rem; font-weight: 700; }
+  .qcard .starter { font-family: var(--read); font-size: 1.7rem; background: #fff4cc; border-radius: 1rem; padding: 0.6rem 1rem; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wrap">
+    <div>
+      <div id="sky"></div>
+      <input type="range" id="time" min="0" max="24" step="0.1" value="6.2" aria-label="Time of day">
+      <div class="row times">
+        <button class="big-btn orange" data-h="6.2">🌅 Sunrise</button><button class="big-btn" data-h="12">🌞 Day</button>
+        <button class="big-btn red" data-h="17.8">🌇 Sunset</button><button class="big-btn purple" data-h="22">🌙 Night</button>
+      </div>
+      <div class="cols" id="cols"></div>
+    </div>
+    <div class="card center qcard" id="q"></div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="sky.js"></script>
+<script>
+G.init({ title: 'Look at the Sky', subtitle: 'Night · Let us think · A3 and B', back: '../../index.html#c3-ch10' });
+
+const sky = SKY(G.$('#sky'));
+const C = { orange: '#f77f00', pink: '#ef5da8', yellow: '#d9a400', purple: '#7b4fd0', red: '#e63946', blue: '#2f7de1', white: '#9aa3b5', 'dark blue': '#1b2a6b', black: '#222', silver: '#7d8597' };
+const PART = { sunrise: ['orange', 'pink', 'yellow', 'purple'], day: ['blue', 'white', 'yellow'], sunset: ['red', 'orange', 'pink', 'purple'], night: ['dark blue', 'black', 'silver'] };
+const part = (h) => (h < 5 || h >= 19.3 ? 'night' : h < 7.8 ? 'sunrise' : h < 16.3 ? 'day' : 'sunset');
+let now = '';
+function setTime(h, speak) {
+  sky.set(h);
+  G.$('#time').value = h;
+  const p = part(h);
+  if (p !== now) {
+    now = p;
+    G.$('#cols').innerHTML = PART[p].map((c) => `<span style="background:${C[c]}">${c}</span>`).join('');
+  }
+  if (speak) G.say(`${p}. We can see ${PART[p].join(', ')}.`);
+}
+G.$('#time').oninput = (e) => setTime(+e.target.value);
+G.$$('.times button').forEach((b) => (b.onclick = () => setTime(+b.dataset.h, true)));
+
+/* The book's questions, each with the time of day to show. */
+const QS = [
+  { h: 10, e: '☁️🌈🐦', q: 'The poem talks about the Sun in the sky. What else do you see when you look up at the sky?', s: 'I see ______ and ______ in the sky.' },
+  { h: 6.2, e: '🌅🌇', q: 'What different colours do we get to see during sunrise and sunset?', s: 'At sunrise the sky is ______. At sunset it is ______.' },
+  { h: 22, e: '🌙⭐', q: 'What do you see when you look at the sky at night?', s: 'At night I can see the ______ and many ______.' },
+  { h: 7, e: '🥱😊', q: 'How do you feel when you open your eyes in the morning?', s: 'I feel ______ when I open my eyes in the morning.' },
+  { h: 22, e: '🌑❄️', q: 'Imagine a day when the Sun doesn’t come out. Talk about how the day would be.', s: 'It would be ______. We could not ______. The plants would ______.' },
+];
+let i = 0;
+function draw(speak = true) {
+  const t = QS[i];
+  setTime(t.h);
+  G.$('#q').innerHTML = `<div class="progress" id="pg"></div><div class="emo">${t.e}</div><div class="qq">${t.q}</div><div class="starter">💬 ${t.s}</div>
+    <div class="row"><button class="big-btn ghost" id="prev">◀</button><button class="say" id="sayq">🔊</button><button class="big-btn green" id="good">⭐ Good answer!</button><button class="big-btn ghost" id="next">▶</button></div>`;
+  G.progress(G.$('#pg'), i, QS.length);
+  if (speak) G.say(t.q);
+  G.$('#sayq').onclick = () => G.say(t.q);
+  G.$('#good').onclick = (e) => { G.star(); G.sfx('good'); G.confetti(15); e.currentTarget.disabled = true; };
+  G.$('#prev').onclick = () => { i = Math.max(0, i - 1); draw(); };
+  G.$('#next').onclick = () => { if (i < QS.length - 1) { i++; draw(); } else G.end({ title: 'Great talking!', msg: 'You shared lovely ideas about the sky.', onReplay: () => { i = 0; draw(); } }); };
+}
+draw();
+</script>
+</body>
+</html>

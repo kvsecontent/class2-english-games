@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.8rem; }
+  .poem { font-family: var(--read); font-size: 1.9rem; line-height: 1.75; width: 100%; max-width: 62rem; }
+  .gap { display: inline-flex; min-width: 7rem; height: 2.8rem; vertical-align: middle; align-items: center; justify-content: center; border-radius: 0.8rem; border: 0.25rem dashed var(--orange); background: #fffaf0; color: var(--orange); }
+  .gap.filled { border-style: solid; border-color: var(--green); background: #d9f7e8; color: #117a4a; font-weight: 700; animation: pop 0.35s; }
+  .gap.nope { border-color: var(--red); animation: shake 0.4s; }
+  .bank { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin-top: 0.8rem; }
+  .chip { border: 0; border-radius: 1rem; background: #27306e; color: #fff; font-family: var(--read); font-size: 2.1rem; font-weight: 700; padding: 0.3rem 1.4rem; min-height: 3.8rem; box-shadow: 0 0.35rem 0 rgba(0, 0, 0, 0.2); }
+  .chip.used { visibility: hidden; }
+  .q .e { font-size: 6rem; line-height: 1.1; }
+  .q .t { font-family: var(--read); font-size: 2.6rem; margin: 0.4rem 0 1rem; }
+  .choice { font-family: var(--read); font-size: 2.6rem; min-width: 12rem; }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn purple" id="mFill">✏️ Finish the poem</button>
+    <button class="big-btn orange" id="mRhyme">🎵 Rhyming words</button>
+  </div>
+  <div id="area" class="center" style="width:100%"></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'Finish the Poem', subtitle: 'Night · Let us recite', back: '../../index.html#c3-ch10' });
+const area = G.$('#area');
+const TEXT = ['The sun that shines all day so [bright],', 'I wonder where it goes at [night].', 'It sinks behind a distant [hill]', 'And all the world grows dark and [still].', 'And then I go to bed and [sleep]', 'Until the day begins to [peep].'];
+
+function fill() {
+  area.innerHTML = `<p class="hint">Drag the words back into the poem (or tap a word, then a gap). The words at the ends of the lines rhyme!</p>
+    <div class="card poem">${TEXT.map((l) => l.replace(/\[(\w+)\]/, '<span class="gap" data-w="$1">?</span>')).join('<br>')}</div>
+    <div class="bank">${G.shuffle(['bright', 'night', 'hill', 'still', 'sleep', 'peep']).map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join('')}</div>`;
+  let done = 0;
+  G.tapDrag(G.$$('.chip'), G.$$('.gap'), (chip, gap) => {
+    if (gap.classList.contains('filled')) return;
+    if (chip.dataset.w === gap.dataset.w) {
+      gap.textContent = chip.dataset.w; gap.classList.add('filled');
+      chip.classList.add('used'); chip.dataset.locked = 1;
+      G.sfx('good'); G.star(); G.say(chip.dataset.w);
+      if (++done === 6) setTimeout(() => G.end({ title: 'Poem complete!', msg: 'bright – night, hill – still, sleep – peep. They all rhyme!', onReplay: fill }), 1200);
+    } else { gap.classList.add('nope'); G.sfx('bad'); setTimeout(() => gap.classList.remove('nope'), 450); }
+  });
+}
+
+/* First three pairs are from the poem. */
+const PAIRS = [['bright', 'night', '🌃', ['hill', 'sleep']], ['hill', 'still', '⛰️', ['bright', 'peep']], ['sleep', 'peep', '😴', ['still', 'night']], ['star', 'car', '⭐', ['sky', 'moon']], ['moon', 'spoon', '🌙', ['star', 'rain']], ['sky', 'fly', '🌌', ['sun', 'cloud']], ['sun', 'run', '🌞', ['star', 'day']], ['day', 'play', '🌤️', ['night', 'dark']]];
+function rhyme() {
+  area.innerHTML = '<p class="hint">Rhyming words end with the same sound. Tap the word that rhymes.</p><div class="card" id="game" style="width:100%;max-width:76rem"></div>';
+  G.quiz({
+    el: G.$('#game'), items: PAIRS, shuffleItems: false,
+    question: (p) => `<div class="e">${p[2]}</div><div class="t">Which word rhymes with <b>${p[0]}</b>?</div>`,
+    options: (p) => G.shuffle([p[1], ...p[3]]).map((o) => ({ label: o, value: o })),
+    answer: (p) => p[1],
+    onShow: (p) => G.say(`Which word rhymes with ${p[0]}?`),
+    explain: (p) => `<b>${p[0]}</b> – <b>${p[1]}</b>`,
+    endMsg: 'You can hear rhyming words!',
+  });
+}
+G.$('#mFill').onclick = fill;
+G.$('#mRhyme').onclick = rhyme;
+fill();
+</script>
+</body>
+</html>

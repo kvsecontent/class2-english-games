@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.2rem; align-items: stretch; }
+  .poem { font-family: var(--read); font-size: 2.15rem; line-height: 1.55; }
+  .stanza { margin-bottom: 0.8rem; }
+  .line { display: block; border-radius: 0.6rem; padding: 0 0.5rem; transition: background 0.2s; }
+  .line.now { background: #ffd34d; }
+  .w { cursor: pointer; }
+  .w.new { color: var(--purple); font-weight: 700; text-decoration: underline dotted; }
+  .side { display: flex; flex-direction: column; gap: 0.8rem; }
+  #sky { border-radius: var(--radius); overflow: hidden; aspect-ratio: 8 / 5; border: 0.25rem solid var(--line); }
+  .side .big-btn { font-size: 1.3rem; padding-left: 1rem; padding-right: 1rem; }
+  .mean { font-size: 1.3rem; font-weight: 700; text-align: center; min-height: 2.4rem; }
+  .mean b { color: var(--purple); }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wrap">
+    <div class="card poem" id="poem"></div>
+    <div class="side">
+      <div id="sky"></div>
+      <div class="mean" id="mean">Tap any word to hear it. Tap a <b>purple</b> word for its meaning.</div>
+      <div class="row">
+        <button class="big-btn green" id="readAll">▶ Read the poem</button>
+        <button class="big-btn orange" id="echo">🗣️ My turn, your turn</button>
+        <button class="big-btn ghost" id="stop">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../../assets/common.js"></script>
+<script src="sky.js"></script>
+<script>
+G.init({ title: 'Poem Time: Night', subtitle: 'Night · Let us recite', back: '../../index.html#c3-ch10' });
+
+/* Each line has the hour the sky should show while it is read. */
+const POEM = [
+  [['The sun that shines all day so bright,', 12], ['I wonder where it goes at night.', 16.5], ['It sinks behind a distant hill', 18], ['And all the world grows dark and still.', 21]],
+  [['And then I go to bed and sleep', 23], ['Until the day begins to peep.', 5.4], ['And when my eyes open,', 6.4], ['I see the Sun is', 7.5], ['shining down on me.', 10]],
+];
+const NEW = { wonder: 'to think and want to know', distant: 'far away', peep: 'to show just a little; to look out' };
+const sky = SKY(G.$('#sky'));
+sky.set(12);
+
+G.$('#poem').innerHTML = POEM.map((st) => `<div class="stanza">${st.map(([ln, h]) => `<span class="line" data-h="${h}">${ln.split(' ').map((w) => {
+  const bare = w.toLowerCase().replace(/[^a-z]/g, '');
+  return `<span class="w ${NEW[bare] ? 'new' : ''}" data-w="${bare}">${w}</span>`;
+}).join(' ')}</span>`).join('')}</div>`).join('');
+
+const lines = G.$$('.line');
+let token = 0;
+const clear = () => G.$$('.now').forEach((e) => e.classList.remove('now'));
+function stopAll() { token++; speechSynthesis.cancel(); clear(); }
+G.$('#poem').onclick = (e) => {
+  const w = e.target.closest('.w');
+  if (!w) return;
+  stopAll();
+  sky.set(+w.closest('.line').dataset.h);
+  const m = NEW[w.dataset.w];
+  if (m) G.$('#mean').innerHTML = `<b>${w.dataset.w}</b> – ${m}`;
+  G.say(m ? `${w.dataset.w}. ${m}` : w.dataset.w, { rate: 0.7 });
+};
+function readFrom(i, pause) {
+  const my = token;
+  clear();
+  if (i >= lines.length) { if (pause) { G.star(3); G.confetti(20); } return; }
+  lines[i].classList.add('now');
+  sky.set(+lines[i].dataset.h);
+  G.say(lines[i].textContent, { rate: 0.72, onend: () => { if (my === token) setTimeout(() => my === token && readFrom(i + 1, pause), pause || 350); } });
+}
+G.$('#readAll').onclick = () => { stopAll(); readFrom(0, 0); };
+G.$('#echo').onclick = () => { stopAll(); readFrom(0, 3200); };
+G.$('#stop').onclick = stopAll;
+</script>
+</body>
+</html>

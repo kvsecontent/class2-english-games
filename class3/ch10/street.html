@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .modes { margin-bottom: 0.7rem; } .modes .big-btn { font-size: 1.4rem; }
+  .wrap { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1.2rem; width: 100%; align-items: stretch; }
+  .scene { border-radius: var(--radius); overflow: hidden; border: 0.25rem solid var(--line); }
+  .scene svg { width: 100%; display: block; }
+  .h { cursor: pointer; }
+  .h.lit { animation: glow 0.6s alternate infinite; }
+  .h.got { filter: drop-shadow(0 0 10px #2bb673) drop-shadow(0 0 10px #2bb673); }
+  @keyframes glow { to { filter: drop-shadow(0 0 16px #ff6a00) drop-shadow(0 0 8px #ffb703); } }
+  .side { justify-content: center; gap: 0.6rem; }
+  .side .lab { font-family: var(--read); font-size: 2.2rem; font-weight: 700; }
+  .q .t { font-family: var(--read); font-size: 1.9rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .side .choice { font-family: var(--read); font-size: 1.6rem; width: 100%; min-height: 4.4rem; }
+  .found { font-size: 3.4rem; min-height: 5rem; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="stage center">
+  <div class="row modes">
+    <button class="big-btn green" id="mLook">👀 Look and tap</button>
+    <button class="big-btn purple" id="mAsk">❓ Answer the questions</button>
+    <button class="big-btn orange" id="mFind">🐾 Find the animals</button>
+  </div>
+  <div class="wrap"><div class="scene" id="scene"></div><div class="card center side" id="side"></div></div>
+</main>
+<script src="../../assets/common.js"></script>
+<script>
+G.init({ title: 'On the Street', subtitle: 'Unit 4 · The Sky · Picture reading', back: '../../index.html#c3-ch10' });
+
+/* Our own drawing of a busy street with the things the book's questions ask about. */
+const T = (x, y, s, e) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${e}</text>`;
+const shop = (x, w, c, sign, goods) => `<rect x="${x}" y="110" width="${w}" height="130" fill="#fff3dc" stroke="#7a5a3a" stroke-width="3"/>
+  <path d="M${x - 8} 110h${w + 16}l-14 40H${x + 6}z" fill="${c}"/><rect x="${x + 20}" y="68" width="${w - 40}" height="38" rx="6" fill="#3a3350"/>
+  <text x="${x + w / 2}" y="96" font-size="25" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">${sign}</text>${T(x + w / 2, 218, 54, goods)}`;
+const stall = (x, w, c, sign, goods) => `<path d="M${x - 8} 560h${w + 16}l-16 36H${x + 8}z" fill="${c}"/><rect x="${x}" y="596" width="${w}" height="104" fill="#fff3dc" stroke="#7a5a3a" stroke-width="3"/>
+  ${T(x + w / 2, 656, 48, goods)}<text x="${x + w / 2}" y="690" font-size="24" font-weight="800" fill="#3a3350" text-anchor="middle" font-family="sans-serif">${sign}</text>`;
+const bin = (x, c, t) => `<rect x="${x}" y="196" width="54" height="74" rx="8" fill="${c}"/><rect x="${x - 6}" y="184" width="66" height="16" rx="6" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><text x="${x + 27}" y="244" font-size="26" text-anchor="middle">${t}</text>`;
+const lattu = (x, y) => `<path d="M${x - 20} ${y}h40l-20 36z" fill="#e63946"/><ellipse cx="${x}" cy="${y}" rx="20" ry="8" fill="#ffc93c"/><rect x="${x - 3}" y="${y - 16}" width="6" height="14" fill="#7a5a3a"/>`;
+
+/* key: [what we say, drawing, animal?] */
+const H = {
+  shops: ['These are shops: clothes, groceries and food.', shop(20, 240, '#e63946', 'CLOTHES', '👕👗') + shop(290, 250, '#2f7de1', 'GROCERIES', '🍚🧂') + shop(720, 230, '#8a5cf6', 'FOOD', '🍛🥘')],
+  stalls: ['These are stalls: fruits, books and snacks.', stall(30, 230, '#2bb673', 'FRUITS', '🍎🍌') + stall(300, 200, '#ff8a3d', 'BOOKS', '📚') + stall(720, 230, '#13b5b1', 'SNACKS', '🥜🌽')],
+  bins: ['There are two dustbins. Blue is for dry waste. Green is for wet waste.', bin(570, '#2f7de1', '📦') + bin(644, '#2bb673', '🍌')],
+  cat: ['A cat is walking on the roof.', T(850, 64, 58, '🐈'), 'cat'],
+  cart: ['A bullock is pulling a cart.', `<rect x="196" y="318" width="170" height="16" fill="#8b5a2b"/><rect x="230" y="270" width="136" height="50" rx="8" fill="#c68642"/>${T(298, 282, 46, '🌾🌾')}<circle cx="310" cy="350" r="38" fill="none" stroke="#6b3e12" stroke-width="9"/><path d="M310 312v76M272 350h76" stroke="#6b3e12" stroke-width="5"/>${T(140, 380, 112, '🐂')}`, 'bullock'],
+  goats: ['Many goats are walking on the street.', T(500, 350, 62, '🐐') + T(575, 385, 62, '🐐') + T(480, 420, 62, '🐐') + T(655, 340, 62, '🐐'), 'goats'],
+  man: ['This man cannot see. His white stick helps him to find the way.', T(890, 390, 110, '🧑🏽‍🦯') + '<path d="M899 311h11" stroke="#111" stroke-width="7" stroke-linecap="round"/>'],
+  dog: ['A woman is walking with her dog.', T(700, 500, 90, '🚶🏽‍♀️') + T(775, 505, 58, '🐕'), 'dog'],
+  boys: ['The boys are playing with spinning tops. We call it lattu.', T(90, 520, 92, '👦🏽') + T(290, 520, 92, '👦🏻') + lattu(160, 490) + lattu(215, 500)],
+  cycle: ['A man is riding a bicycle.', T(430, 530, 84, '🚴🏽')],
+};
+G.$('#scene').innerHTML = `<svg viewBox="0 0 980 710" xmlns="http://www.w3.org/2000/svg"><rect width="980" height="240" fill="#bfe6ff"/><path d="M0 170Q240 40 480 150T980 100V240H0z" fill="#9ad18a"/>
+  <rect y="238" width="980" height="322" fill="#e9dcc3"/><rect y="560" width="980" height="150" fill="#d8c7a5"/><path d="M0 400H980" stroke="#fff" stroke-width="6" stroke-dasharray="40 34" opacity=".5"/>
+  ${Object.entries(H).map(([k, h]) => `<g class="h" data-k="${k}">${h[1]}</g>`).join('')}</svg>`;
+const side = G.$('#side');
+let onTap = () => {};
+const wipe = () => G.$$('.h').forEach((h) => h.classList.remove('lit', 'got'));
+const lit = (...ks) => { wipe(); ks.forEach((k) => G.$(`.h[data-k="${k}"]`).classList.add('lit')); };
+G.$$('.h').forEach((h) => (h.onclick = () => onTap(h.dataset.k, h)));
+
+function look() {
+  wipe();
+  side.innerHTML = '<div style="font-size:4rem">👀</div><div class="lab" id="lab">Look at the picture carefully. Tap anything and talk about it!</div>';
+  onTap = (k) => { lit(k); G.sfx('pop'); G.$('#lab').textContent = H[k][0]; G.say(H[k][0]); };
+}
+
+/* The book's questions 1 to 5. */
+const QS = [
+  { t: 'What can you see on both sides of the street?', o: ['shops and stalls', 'rivers and boats', 'farms and tractors'], h: ['shops', 'stalls'], x: 'There are shops and stalls on both sides.' },
+  { t: 'Why are there two dustbins, one blue and one green?', o: ['Blue is for dry waste and green is for wet waste.', 'Blue is for boys and green is for girls.', 'They are just for decoration.'], h: ['bins'], x: 'Paper goes in blue. Fruit peels go in green.' },
+  { t: 'Why is the man in dark glasses holding a white stick?', o: ['He cannot see. The stick helps him find his way.', 'He wants to play with it.', 'He is selling sticks.'], h: ['man'], x: 'We should help him to cross the road.' },
+  { t: 'Which toy are the boys playing with?', o: ['spinning tops (lattu)', 'kites', 'marbles'], h: ['boys'], x: 'They are spinning tops!' },
+  { t: 'How many bullock-carts are there in the picture?', o: ['one', 'two', 'four'], h: ['cart'], x: 'There is one bullock-cart.' },
+];
+function ask() {
+  onTap = () => {};
+  G.quiz({
+    el: side, items: QS, shuffleItems: false,
+    question: (q) => `<div class="t">${q.t}</div>`,
+    options: (q) => G.shuffle(q.o).map((o) => ({ label: o, value: o })),
+    answer: (q) => q.o[0],
+    onShow: (q) => { lit(...q.h); G.say(q.t); },
+    explain: (q) => q.x,
+    endMsg: 'You read the picture very well! Now find the animals.',
+  });
+}
+
+/* Question 6: name the different animals. */
+function find() {
+  wipe();
+  const E = { bullock: '🐂', goats: '🐐', dog: '🐕', cat: '🐈' }, got = new Set();
+  side.innerHTML = '<div class="lab">Name the different animals in the picture. Tap each one!</div><div class="found" id="found"></div><div class="lab" id="names" style="font-size:1.7rem"></div><div class="feedback" id="fb"></div>';
+  G.say('Name the different animals in the picture.');
+  onTap = (k, h) => {
+    const a = H[k][2];
+    if (!a) { G.sfx('bad'); G.feedback(G.$('#fb'), false, 'No animal there. Look again!'); return; }
+    if (got.has(a)) return;
+    got.add(a); h.classList.add('got'); G.star(); G.sfx('good'); G.say(a);
+    G.$('#fb').textContent = '';
+    G.$('#found').textContent = [...got].map((x) => E[x]).join(' ');
+    G.$('#names').textContent = `${[...got].join(', ')}  (${got.size} of 4)`;
+    if (got.size === 4) setTimeout(() => G.end({ title: 'Sharp eyes!', msg: 'A bullock, goats, a dog and a cat!', onReplay: find }), 1400);
+  };
+}
+G.$('#mLook').onclick = look;
+G.$('#mAsk').onclick = ask;
+G.$('#mFind').onclick = find;
+look();
+</script>
+</body>
+</html>

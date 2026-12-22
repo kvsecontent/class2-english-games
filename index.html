@@ -596,6 +596,8 @@ function pickClass(id, n = 1) {
 function show(n) {
   const ch = cls.chapters.find((c) => c.n === n) || cls.chapters[0];
   [...tabs.children].forEach((b) => b.classList.toggle('on', +b.dataset.n === ch.n));
+  const on = tabs.querySelector('.on');
+  if (on) tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2;
   history.replaceState(null, '', (cls.id === 2 ? '#ch' : `#c${cls.id}-ch`) + ch.n);
   if (!ch.sections.length) {
     main.innerHTML = `<div class="soon-box"><div>🚧</div>Class ${cls.id} · Chapter ${ch.n} games are coming soon!</div>`;

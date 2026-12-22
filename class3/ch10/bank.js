@@ -1,0 +1,26 @@
+/* Whole-chapter questions for Class 3 · Chapter 10 "Night" (o[0] is the right answer).
+   poem-quiz.html uses the first 8; tug-of-war.html and sun-moon-race.html use them all. */
+const BANK = [
+  { e: '🌇', t: 'In the poem, where does the Sun go at the end of the day?', o: ['behind a distant hill', 'under the bed', 'into a river'] },
+  { e: '🌞', t: 'The sun shines all day so ____.', o: ['bright', 'dark', 'cold'] },
+  { e: '🌃', t: 'What happens to the world when the Sun sinks?', o: ['It grows dark and still.', 'It grows hot and noisy.', 'It turns green.'] },
+  { e: '🛏️', t: 'What does the child do at night?', o: ['goes to bed and sleeps', 'goes to school', 'plays outside'] },
+  { e: '🌅', t: 'The child sleeps until the day begins to ____.', o: ['peep', 'jump', 'sing'] },
+  { e: '👀', t: 'What does the child see when the eyes open?', o: ['the Sun shining down', 'the Moon and stars', 'a rainbow'] },
+  { e: '⛰️', t: 'A “distant hill” is a hill that is ____.', o: ['far away', 'very near', 'very small'] },
+  { e: '🤔', t: '“I wonder” means ____.', o: ['I want to know', 'I am hungry', 'I am sleepy'] },
+  { e: '🎵', t: 'Which word rhymes with “bright”?', o: ['night', 'hill', 'sleep'] },
+  { e: '🎵', t: 'Which word rhymes with “hill”?', o: ['still', 'peep', 'day'] },
+  { e: '🎵', t: 'Which word rhymes with “sleep”?', o: ['peep', 'bright', 'still'] },
+  { e: '🌻', t: 'Which of these needs the Sun to grow?', o: ['a sunflower', 'a table', 'a toy'] },
+  { e: '🌌', t: 'Which of these is found in the sky?', o: ['clouds', 'shoes', 'a computer'] },
+  { e: '🚲', t: 'Which of these is NOT found in the sky?', o: ['a bicycle', 'a rainbow', 'the Moon'] },
+  { e: '🌅', t: 'The time when the Sun comes up is ____.', o: ['sunrise', 'sunset', 'sunglasses'] },
+  { e: '🌇', t: 'The time when the Sun goes down is ____.', o: ['sunset', 'sunrise', 'Sunday'] },
+  { e: '🕶️', t: 'sun + glasses = ?', o: ['sunglasses', 'sunflower', 'sunlight'] },
+  { e: '⭐', t: 'Which word begins with “st”?', o: ['star', 'spoon', 'sky'] },
+  { e: '🥄', t: 'Which word begins with “sp”?', o: ['spoon', 'stick', 'skin'] },
+  { e: '🛼', t: 'Which word begins with “sk”?', o: ['skate', 'store', 'spin'] },
+  { e: '♻️', t: 'Which dustbin is for wet waste, like fruit peels?', o: ['the green one', 'the blue one', 'the red one'] },
+  { e: '🧑🏽‍🦯', t: 'Why does a person who cannot see use a white stick?', o: ['to find the way safely', 'to play cricket', 'to draw pictures'] },
+];
